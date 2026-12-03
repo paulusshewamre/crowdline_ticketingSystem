@@ -1,0 +1,119 @@
+package config
+
+import (
+	"fmt"
+	"net/url"
+	"strconv"
+	"strings"
+
+	"github.com/caarlos0/env/v11"
+)
+
+type Config struct {
+	AppEnv  string `env:"APP_ENV" envDefault:"development"`
+	AppPort string `env:"APP_PORT" envDefault:"8080"`
+
+	DatabaseURL string `env:"DATABASE_URL,required"`
+
+	JWTSecret     string `env:"JWT_SECRET,required"`
+	QRHMACSecrets string `env:"QR_HMAC_SECRETS,required"`
+
+	ReservationTTLMinutes int    `env:"RESERVATION_TTL_MINUTES" envDefault:"10"`
+	DefaultCurrency       string `env:"DEFAULT_CURRENCY" envDefault:"ETB"`
+
+	CookieSecure  bool `env:"COOKIE_SECURE" envDefault:"false"`
+	EnableSwagger bool `env:"ENABLE_SWAGGER" envDefault:"true"`
+
+	UploadDir string `env:"UPLOAD_DIR" envDefault:"./uploads"`
+
+	SkyPayBaseURL        string `env:"SKYPAY_BASE_URL"`
+	SkyPayMerchantID     string `env:"SKYPAY_MERCHANT_ID"`
+	SkyPayAPIKey         string `env:"SKYPAY_API_KEY"`
+	SkyPayCallbackSecret string `env:"SKYPAY_CALLBACK_SECRET"`
+
+	DBMaxOpenConns           int `env:"DB_MAX_OPEN_CONNS" envDefault:"20"`
+	DBMaxIdleConns           int `env:"DB_MAX_IDLE_CONNS" envDefault:"10"`
+	DBConnMaxLifetimeMinutes int `env:"DB_CONN_MAX_LIFETIME_MINUTES" envDefault:"30"`
+	DBConnMaxIdleTimeMinutes int `env:"DB_CONN_MAX_IDLE_TIME_MINUTES" envDefault:"5"`
+}
+
+func Load() (*Config, error) {
+	cfg := &Config{}
+
+	if err := env.Parse(cfg); err != nil {
+		return nil, fmt.Errorf("parse environment configuration: %w", err)
+	}
+
+	if err := cfg.Validate(); err != nil {
+		return nil, fmt.Errorf("validate environment configuration: %w", err)
+	}
+
+	return cfg, nil
+}
+
+func (c *Config) Validate() error {
+	if strings.TrimSpace(c.DatabaseURL) == "" {
+		return fmt.Errorf("DATABASE_URL is required")
+	}
+
+	dbURL, err := url.Parse(c.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("DATABASE_URL is invalid: %w", err)
+	}
+
+	if dbURL.Scheme != "postgres" && dbURL.Scheme != "postgresql" {
+		return fmt.Errorf("DATABASE_URL must use postgres or postgresql")
+	}
+
+	if dbURL.Host == "" {
+		return fmt.Errorf("DATABASE_URL must include a database host")
+	}
+
+	if strings.TrimSpace(c.JWTSecret) == "" {
+		return fmt.Errorf("JWT_SECRET is required")
+	}
+
+	if len(c.JWTSecret) < 32 {
+		return fmt.Errorf("JWT_SECRET must contain at least 32 characters")
+	}
+
+	if strings.TrimSpace(c.QRHMACSecrets) == "" {
+		return fmt.Errorf("QR_HMAC_SECRETS is required")
+	}
+
+	if c.ReservationTTLMinutes <= 0 {
+		return fmt.Errorf("RESERVATION_TTL_MINUTES must be greater than zero")
+	}
+
+	if len(c.DefaultCurrency) != 3 ||
+		c.DefaultCurrency != strings.ToUpper(c.DefaultCurrency) {
+		return fmt.Errorf("DEFAULT_CURRENCY must be a three-letter uppercase currency code")
+	}
+
+	port, err := strconv.Atoi(c.AppPort)
+	if err != nil || port < 1 || port > 65535 {
+		return fmt.Errorf("APP_PORT must be between 1 and 65535")
+	}
+
+	if strings.TrimSpace(c.UploadDir) == "" {
+		return fmt.Errorf("UPLOAD_DIR cannot be empty")
+	}
+
+	if c.DBMaxOpenConns <= 0 {
+		return fmt.Errorf("DB_MAX_OPEN_CONNS must be greater than zero")
+	}
+
+	if c.DBMaxIdleConns < 0 || c.DBMaxIdleConns > c.DBMaxOpenConns {
+		return fmt.Errorf("DB_MAX_IDLE_CONNS must be between zero and DB_MAX_OPEN_CONNS")
+	}
+
+	if c.DBConnMaxLifetimeMinutes <= 0 {
+		return fmt.Errorf("DB_CONN_MAX_LIFETIME_MINUTES must be greater than zero")
+	}
+
+	if c.DBConnMaxIdleTimeMinutes <= 0 {
+		return fmt.Errorf("DB_CONN_MAX_IDLE_TIME_MINUTES must be greater than zero")
+	}
+
+	return nil
+}

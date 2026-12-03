@@ -1,0 +1,38 @@
+cat > .gitignore <<'EOF'
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Go
+/backend/bin/
+/backend/tmp/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+coverage.out
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+.npm/
+
+# Uploads
+backend/uploads/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*~
+
+# Logs
+*.log
+
+# Test artifacts
+coverage/
+EOF
