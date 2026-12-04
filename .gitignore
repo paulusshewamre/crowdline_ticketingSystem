@@ -1,4 +1,3 @@
-cat > .gitignore <<'EOF'
 # Environment and secrets
 .env
 .env.*
@@ -35,4 +34,3 @@ backend/uploads/
 
 # Test artifacts
 coverage/
-EOF

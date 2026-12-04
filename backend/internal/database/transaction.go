@@ -26,6 +26,24 @@ func (tm *TransactionManager) WithinTransaction(
 		return fmt.Errorf("transaction callback cannot be nil")
 	}
 
+	if ctx == nil {
+		return fmt.Errorf("transaction context cannot be nil")
+	}
+
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+
+	// Reuse an ambient transaction from ctx so nested calls participate in
+	// the outer unit of work instead of opening an independent connection.
+	if existingTx, ok := ctx.Value(transactionContextKey{}).(*gorm.DB); ok && existingTx != nil {
+		return fn(ctx)
+	}
+
+	if tm == nil || tm.db == nil {
+		return fmt.Errorf("transaction manager database cannot be nil")
+	}
+
 	tx := tm.db.WithContext(ctx).Begin()
 	if tx.Error != nil {
 		return fmt.Errorf("begin transaction: %w", tx.Error)
@@ -66,9 +84,21 @@ func DBFromContext(
 	ctx context.Context,
 	defaultDB *gorm.DB,
 ) *gorm.DB {
+	if ctx == nil {
+		return defaultDB
+	}
+
 	tx, ok := ctx.Value(transactionContextKey{}).(*gorm.DB)
 	if ok && tx != nil {
+		if tx.Config != nil && tx.Statement != nil {
+			return tx.WithContext(ctx)
+		}
+
 		return tx
+	}
+
+	if defaultDB == nil {
+		return nil
 	}
 
 	return defaultDB.WithContext(ctx)

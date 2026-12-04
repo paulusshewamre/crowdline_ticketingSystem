@@ -7,7 +7,7 @@ type SuccessResponse struct {
 
 type Pagination struct {
 	Page       int   `json:"page"`
-	PageSize   int   `json:"page_size"`
+	Limit      int   `json:"limit"`
 	Total      int64 `json:"total"`
 	TotalPages int64 `json:"total_pages"`
 }

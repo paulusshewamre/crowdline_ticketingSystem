@@ -51,7 +51,7 @@ func RespondInternalError(c *gin.Context) {
 	RespondError(
 		c,
 		http.StatusInternalServerError,
-		"INTERNAL_SERVER_ERROR",
+		"INTERNAL_ERROR",
 		"An unexpected error occurred",
 		nil,
 	)

@@ -52,7 +52,7 @@ func TestRespondSuccessWithPagination(t *testing.T) {
 
 	pagination := dto.Pagination{
 		Page:       1,
-		PageSize:   10,
+		Limit:      10,
 		Total:      25,
 		TotalPages: 3,
 	}
@@ -77,6 +77,14 @@ func TestRespondSuccessWithPagination(t *testing.T) {
 	page, ok := response["pagination"].(map[string]any)
 	if !ok {
 		t.Fatal("expected pagination object in response")
+	}
+
+	if page["limit"] != float64(10) {
+		t.Fatalf("expected limit 10, got %v", page["limit"])
+	}
+
+	if _, exists := page["page_size"]; exists {
+		t.Fatal("unexpected legacy page_size field in pagination response")
 	}
 
 	if page["total"] != float64(25) {
@@ -143,7 +151,7 @@ func TestRespondInternalError(t *testing.T) {
 		t.Fatal("expected error object in response")
 	}
 
-	if errorBody["code"] != "INTERNAL_SERVER_ERROR" {
+	if errorBody["code"] != "INTERNAL_ERROR" {
 		t.Fatalf("unexpected error code: %v", errorBody["code"])
 	}
 }

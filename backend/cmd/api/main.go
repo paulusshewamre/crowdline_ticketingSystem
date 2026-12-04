@@ -2,7 +2,11 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
+	"fmt"
+	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -10,12 +14,13 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
+	"gorm.io/gorm"
 
 	"daftech/backend/internal/config"
-	"daftech/backend/internal/utils"
-
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
+	"daftech/backend/internal/utils"
 )
 
 func main() {
@@ -26,6 +31,10 @@ func main() {
 
 func run() error {
 	logger := utils.NewLogger()
+
+	if err := godotenv.Load(); err != nil {
+		logger.Warn("No .env file found; using system environment variables")
+	}
 
 	// Load application configuration.
 	cfg, err := config.Load()
@@ -71,8 +80,7 @@ func run() error {
 
 	logger.Info("database connected successfully")
 
-	router := gin.New()
-	router.GET("/health", handlers.HealthCheck(db))
+	router := newRouter(db, logger)
 
 	// HTTP server configuration.
 	server := &http.Server{
@@ -146,4 +154,56 @@ func run() error {
 	logger.Info("HTTP server stopped gracefully")
 
 	return nil
+}
+
+func newRouter(db *gorm.DB, logger *slog.Logger) *gin.Engine {
+	router := gin.New()
+	router.Use(requestIDMiddleware(), recoveryMiddleware(logger))
+	router.GET("/health", handlers.HealthCheck(db))
+	return router
+}
+
+func requestIDMiddleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		requestID := newRequestID()
+		c.Set("request_id", requestID)
+		c.Header("X-Request-ID", requestID)
+		c.Next()
+	}
+}
+
+func recoveryMiddleware(logger *slog.Logger) gin.HandlerFunc {
+	return gin.CustomRecoveryWithWriter(io.Discard, func(c *gin.Context, recovered any) {
+		if logger != nil {
+			logger.Error(
+				"HTTP request panic recovered",
+				"request_id", c.GetString("request_id"),
+				"method", c.Request.Method,
+				"path", c.Request.URL.Path,
+				"panic", fmt.Sprint(recovered),
+			)
+		}
+
+		handlers.RespondInternalError(c)
+		c.Abort()
+	})
+}
+
+func newRequestID() string {
+	var b [16]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		return fmt.Sprintf("req-%d", time.Now().UnixNano())
+	}
+
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+
+	return fmt.Sprintf(
+		"%08x-%04x-%04x-%04x-%012x",
+		b[0:4],
+		b[4:6],
+		b[6:8],
+		b[8:10],
+		b[10:16],
+	)
 }
