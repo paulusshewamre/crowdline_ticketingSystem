@@ -1,3 +1,8 @@
+// @title DAFTECH Event Ticketing Management System API
+// @version 1.0
+// @description REST API for the DAFTECH Event Ticketing Management System.
+// @description Provides endpoints for event ticketing, reservations, payments, and administration.
+// @BasePath /
 package main
 
 import (
@@ -21,6 +26,11 @@ import (
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
 	"daftech/backend/internal/utils"
+
+	_ "daftech/backend/docs"
+
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
 func main() {
@@ -80,7 +90,7 @@ func run() error {
 
 	logger.Info("database connected successfully")
 
-	router := newRouter(db, logger)
+	router := newRouter(db, logger, cfg.EnableSwagger)
 
 	// HTTP server configuration.
 	server := &http.Server{
@@ -156,10 +166,24 @@ func run() error {
 	return nil
 }
 
-func newRouter(db *gorm.DB, logger *slog.Logger) *gin.Engine {
+func newRouter(
+	db *gorm.DB,
+	logger *slog.Logger,
+	enableSwagger bool,
+) *gin.Engine {
 	router := gin.New()
+
 	router.Use(requestIDMiddleware(), recoveryMiddleware(logger))
+
 	router.GET("/health", handlers.HealthCheck(db))
+
+	if enableSwagger {
+		router.GET(
+			"/swagger/*any",
+			ginSwagger.WrapHandler(swaggerFiles.Handler),
+		)
+	}
+
 	return router
 }
 

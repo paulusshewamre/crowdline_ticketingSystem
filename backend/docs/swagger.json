@@ -1,0 +1,82 @@
+{
+    "swagger": "2.0",
+    "info": {
+        "description": "REST API for the DAFTECH Event Ticketing Management System.\nProvides endpoints for event ticketing, reservations, payments, and administration.",
+        "title": "DAFTECH Event Ticketing Management System API",
+        "contact": {},
+        "version": "1.0"
+    },
+    "basePath": "/",
+    "paths": {
+        "/health": {
+            "get": {
+                "description": "Checks whether the API can communicate with its database.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Health"
+                ],
+                "summary": "Check API health",
+                "responses": {
+                    "200": {
+                        "description": "API and database are healthy",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.healthSuccessResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Database is unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.healthErrorResponse"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "handlers.healthData": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "example": "ok"
+                }
+            }
+        },
+        "handlers.healthErrorBody": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "DATABASE_UNAVAILABLE"
+                },
+                "details": {},
+                "message": {
+                    "type": "string",
+                    "example": "Database is unavailable"
+                }
+            }
+        },
+        "handlers.healthErrorResponse": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "$ref": "#/definitions/handlers.healthErrorBody"
+                },
+                "request_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.healthSuccessResponse": {
+            "type": "object",
+            "properties": {
+                "data": {
+                    "$ref": "#/definitions/handlers.healthData"
+                }
+            }
+        }
+    }
+}

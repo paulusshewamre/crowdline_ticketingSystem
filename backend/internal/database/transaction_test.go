@@ -3,32 +3,61 @@ package database
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/url"
 	"os"
+	"strings"
 	"testing"
 
 	"gorm.io/gorm"
 )
 
+func validateSafeTestDSN(rawDSN string) (string, error) {
+	if strings.TrimSpace(rawDSN) == "" {
+		return "", errors.New("TEST_DATABASE_URL is empty")
+	}
+
+	parsedURL, err := url.Parse(rawDSN)
+	if err != nil {
+		return "", fmt.Errorf("parse TEST_DATABASE_URL: %w", err)
+	}
+
+	if parsedURL.Scheme != "postgres" && parsedURL.Scheme != "postgresql" {
+		return "", fmt.Errorf("TEST_DATABASE_URL scheme must be postgres or postgresql, got %q", parsedURL.Scheme)
+	}
+
+	if parsedURL.Hostname() != "127.0.0.1" {
+		return "", fmt.Errorf("TEST_DATABASE_URL host must be 127.0.0.1, got %q", parsedURL.Hostname())
+	}
+
+	if parsedURL.Port() != "15432" {
+		return "", fmt.Errorf("TEST_DATABASE_URL port must be 15432, got %q", parsedURL.Port())
+	}
+
+	dbName := strings.TrimPrefix(parsedURL.Path, "/")
+	if dbName != "daftech_isolated_test" {
+		return "", fmt.Errorf("TEST_DATABASE_URL database must be daftech_isolated_test, got %q", dbName)
+	}
+
+	return parsedURL.String(), nil
+}
+
 func setupTransactionTestDB(t *testing.T) *gorm.DB {
 	t.Helper()
 
-	databaseURL := os.Getenv("DATABASE_URL")
+	databaseURL := os.Getenv("TEST_DATABASE_URL")
 	if databaseURL == "" {
-		t.Skip("DATABASE_URL is not set; skipping PostgreSQL integration test")
+		t.Skip("TEST_DATABASE_URL is not set; skipping PostgreSQL integration test")
 	}
 
-	parsedURL, err := url.Parse(databaseURL)
+	safeDSN, err := validateSafeTestDSN(databaseURL)
 	if err != nil {
-		t.Fatalf("parse DATABASE_URL: %v", err)
+		t.Fatalf("unsafe TEST_DATABASE_URL rejected: %v", err)
 	}
-
-	// Integration tests must use the separate test database.
-	parsedURL.Path = "/daftech_test"
 
 	db, err := Connect(
 		context.Background(),
-		parsedURL.String(),
+		safeDSN,
 		PoolConfig{
 			MaxOpenConns:           5,
 			MaxIdleConns:           2,
@@ -416,5 +445,29 @@ func TestNestedTransactionPanicRollsBackOuter(t *testing.T) {
 	}
 	if count != 0 {
 		t.Fatalf("expected 0 records after nested panic rollback, got %d", count)
+	}
+}
+
+func TestValidateSafeTestDSNAllowlist(t *testing.T) {
+	valid := "postgres://daftech:pass@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
+	if _, err := validateSafeTestDSN(valid); err != nil {
+		t.Fatalf("expected valid isolated DSN to pass, got %v", err)
+	}
+
+	rejected := []string{
+		"",
+		"postgres://daftech:pass@localhost:5432/daftech_dev?sslmode=disable",
+		"postgres://daftech:pass@127.0.0.1:5432/daftech_isolated_test?sslmode=disable",
+		"postgres://daftech:pass@localhost:15432/daftech_isolated_test?sslmode=disable",
+		"postgres://daftech:pass@127.0.0.1:15432/daftech_dev?sslmode=disable",
+		"postgres://daftech:pass@127.0.0.1:15432/daftech_test?sslmode=disable",
+		"postgres://daftech:pass@127.0.0.1:15432/daftech_migration_verify?sslmode=disable",
+		"postgres://daftech:pass@127.0.0.1:15432/postgres?sslmode=disable",
+	}
+
+	for _, dsn := range rejected {
+		if _, err := validateSafeTestDSN(dsn); err == nil {
+			t.Fatalf("expected unsafe DSN %q to be rejected", dsn)
+		}
 	}
 }

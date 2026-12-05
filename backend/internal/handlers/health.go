@@ -9,6 +9,33 @@ import (
 	"gorm.io/gorm"
 )
 
+type healthData struct {
+	Status string `json:"status" example:"ok"`
+}
+
+type healthSuccessResponse struct {
+	Data healthData `json:"data"`
+}
+
+type healthErrorBody struct {
+	Code    string `json:"code" example:"DATABASE_UNAVAILABLE"`
+	Message string `json:"message" example:"Database is unavailable"`
+	Details any    `json:"details,omitempty"`
+}
+
+type healthErrorResponse struct {
+	Error     healthErrorBody `json:"error"`
+	RequestID string          `json:"request_id,omitempty"`
+}
+
+// HealthCheck godoc
+// @Summary Check API health
+// @Description Checks whether the API can communicate with its database.
+// @Tags Health
+// @Produce json
+// @Success 200 {object} healthSuccessResponse "API and database are healthy"
+// @Failure 503 {object} healthErrorResponse "Database is unavailable"
+// @Router /health [get]
 func HealthCheck(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		sqlDB, err := db.DB()

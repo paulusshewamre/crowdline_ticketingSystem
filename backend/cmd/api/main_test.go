@@ -19,7 +19,7 @@ func TestRequestIDAndRecoveryMiddleware(t *testing.T) {
 	var logBuf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logBuf, nil))
 
-	router := newRouter(nil, logger)
+	router := newRouter(nil, logger, false)
 	router.GET("/panic-test", func(c *gin.Context) {
 		panic("secret internal database error")
 	})
