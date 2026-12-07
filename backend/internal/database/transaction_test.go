@@ -78,8 +78,13 @@ func setupTransactionTestDB(t *testing.T) *gorm.DB {
 		_ = sqlDB.Close()
 	})
 
+	err = db.Exec("CREATE SCHEMA IF NOT EXISTS tx_test").Error
+	if err != nil {
+		t.Fatalf("create test schema: %v", err)
+	}
+
 	err = db.Exec(`
-		CREATE TABLE IF NOT EXISTS transaction_test_records (
+		CREATE TABLE IF NOT EXISTS tx_test.transaction_test_records (
 			id TEXT PRIMARY KEY,
 			value TEXT NOT NULL
 		)
@@ -88,7 +93,7 @@ func setupTransactionTestDB(t *testing.T) *gorm.DB {
 		t.Fatalf("create test table: %v", err)
 	}
 
-	err = db.Exec("DELETE FROM transaction_test_records").Error
+	err = db.Exec("DELETE FROM tx_test.transaction_test_records").Error
 	if err != nil {
 		t.Fatalf("clean test table: %v", err)
 	}
@@ -106,7 +111,7 @@ func TestTransactionCommit(t *testing.T) {
 			txDB := DBFromContext(ctx, db)
 
 			return txDB.Exec(
-				"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+				"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 				"commit-test",
 				"saved",
 			).Error
@@ -122,7 +127,7 @@ func TestTransactionCommit(t *testing.T) {
 		ID    string
 		Value string
 	}{}).
-		Table("transaction_test_records").
+		Table("tx_test.transaction_test_records").
 		Where("id = ?", "commit-test").
 		Count(&count).Error
 
@@ -147,7 +152,7 @@ func TestTransactionRollback(t *testing.T) {
 			txDB := DBFromContext(ctx, db)
 
 			if err := txDB.Exec(
-				"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+				"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 				"rollback-test",
 				"should not remain",
 			).Error; err != nil {
@@ -163,7 +168,7 @@ func TestTransactionRollback(t *testing.T) {
 	}
 
 	var count int64
-	err = db.Table("transaction_test_records").
+	err = db.Table("tx_test.transaction_test_records").
 		Where("id = ?", "rollback-test").
 		Count(&count).Error
 
@@ -193,7 +198,7 @@ func TestTransactionPanicRollback(t *testing.T) {
 				txDB := DBFromContext(ctx, db)
 
 				if err := txDB.Exec(
-					"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+					"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 					"panic-test",
 					"should not remain",
 				).Error; err != nil {
@@ -206,7 +211,7 @@ func TestTransactionPanicRollback(t *testing.T) {
 	}()
 
 	var count int64
-	err := db.Table("transaction_test_records").
+	err := db.Table("tx_test.transaction_test_records").
 		Where("id = ?", "panic-test").
 		Count(&count).Error
 
@@ -332,7 +337,7 @@ func TestNestedTransactionCommit(t *testing.T) {
 
 	err := manager.WithinTransaction(context.Background(), func(outerCtx context.Context) error {
 		if err := DBFromContext(outerCtx, db).Exec(
-			"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+			"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 			"nested-outer",
 			"outer",
 		).Error; err != nil {
@@ -341,7 +346,7 @@ func TestNestedTransactionCommit(t *testing.T) {
 
 		return manager.WithinTransaction(outerCtx, func(innerCtx context.Context) error {
 			return DBFromContext(innerCtx, db).Exec(
-				"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+				"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 				"nested-inner",
 				"inner",
 			).Error
@@ -352,7 +357,7 @@ func TestNestedTransactionCommit(t *testing.T) {
 	}
 
 	var count int64
-	if err := db.Table("transaction_test_records").
+	if err := db.Table("tx_test.transaction_test_records").
 		Where("id IN ?", []string{"nested-outer", "nested-inner"}).
 		Count(&count).Error; err != nil {
 		t.Fatalf("count nested committed records: %v", err)
@@ -369,7 +374,7 @@ func TestNestedTransactionErrorRollsBackOuter(t *testing.T) {
 
 	err := manager.WithinTransaction(context.Background(), func(outerCtx context.Context) error {
 		if err := DBFromContext(outerCtx, db).Exec(
-			"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+			"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 			"nested-rb-outer",
 			"outer",
 		).Error; err != nil {
@@ -378,7 +383,7 @@ func TestNestedTransactionErrorRollsBackOuter(t *testing.T) {
 
 		return manager.WithinTransaction(outerCtx, func(innerCtx context.Context) error {
 			if err := DBFromContext(innerCtx, db).Exec(
-				"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+				"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 				"nested-rb-inner",
 				"inner",
 			).Error; err != nil {
@@ -393,7 +398,7 @@ func TestNestedTransactionErrorRollsBackOuter(t *testing.T) {
 	}
 
 	var count int64
-	if err := db.Table("transaction_test_records").
+	if err := db.Table("tx_test.transaction_test_records").
 		Where("id IN ?", []string{"nested-rb-outer", "nested-rb-inner"}).
 		Count(&count).Error; err != nil {
 		t.Fatalf("count rolled-back records: %v", err)
@@ -416,7 +421,7 @@ func TestNestedTransactionPanicRollsBackOuter(t *testing.T) {
 
 		_ = manager.WithinTransaction(context.Background(), func(outerCtx context.Context) error {
 			if err := DBFromContext(outerCtx, db).Exec(
-				"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+				"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 				"nested-panic-outer",
 				"outer",
 			).Error; err != nil {
@@ -425,7 +430,7 @@ func TestNestedTransactionPanicRollsBackOuter(t *testing.T) {
 
 			return manager.WithinTransaction(outerCtx, func(innerCtx context.Context) error {
 				if err := DBFromContext(innerCtx, db).Exec(
-					"INSERT INTO transaction_test_records (id, value) VALUES (?, ?)",
+					"INSERT INTO tx_test.transaction_test_records (id, value) VALUES (?, ?)",
 					"nested-panic-inner",
 					"inner",
 				).Error; err != nil {
@@ -438,7 +443,7 @@ func TestNestedTransactionPanicRollsBackOuter(t *testing.T) {
 	}()
 
 	var count int64
-	if err := db.Table("transaction_test_records").
+	if err := db.Table("tx_test.transaction_test_records").
 		Where("id IN ?", []string{"nested-panic-outer", "nested-panic-inner"}).
 		Count(&count).Error; err != nil {
 		t.Fatalf("count records after nested panic: %v", err)

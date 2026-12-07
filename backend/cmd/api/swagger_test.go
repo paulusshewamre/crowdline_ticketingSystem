@@ -11,7 +11,10 @@ import (
 func TestSwaggerEnabled(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
-	router := newRouter(nil, nil, true)
+	router, err := newRouter(nil, nil, true)
+	if err != nil {
+		t.Fatalf("newRouter failed: %v", err)
+	}
 
 	routes := []string{
 		"/swagger/index.html",
@@ -39,7 +42,10 @@ func TestSwaggerEnabled(t *testing.T) {
 func TestSwaggerDisabled(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 
-	router := newRouter(nil, nil, false)
+	router, err := newRouter(nil, nil, false)
+	if err != nil {
+		t.Fatalf("newRouter failed: %v", err)
+	}
 
 	req := httptest.NewRequest(
 		http.MethodGet,

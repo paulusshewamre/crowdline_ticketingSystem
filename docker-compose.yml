@@ -5,19 +5,44 @@ services:
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: daftech
-      POSTGRES_PASSWORD: daftech_local_dev
-      POSTGRES_DB: daftech_dev
+      POSTGRES_USER: ${POSTGRES_USER:-daftech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daftech_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-daftech_dev}
+      DAFTECH_APP_PASSWORD: ${DAFTECH_APP_PASSWORD:-daftech_app_local_dev}
 
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
 
     volumes:
       - daftech_postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro,Z
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U daftech -d daftech_dev"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-daftech} -d ${POSTGRES_DB:-daftech_dev}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  postgres-test:
+    image: postgres:16
+    container_name: daftech-test-postgres
+    profiles: ["test"]
+    restart: "no"
+
+    environment:
+      POSTGRES_USER: ${TEST_POSTGRES_USER:-daftech_test}
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-daftech_test_local}
+      POSTGRES_DB: daftech_isolated_test
+
+    ports:
+      - "127.0.0.1:15432:5432"
+
+    tmpfs:
+      - /var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TEST_POSTGRES_USER:-daftech_test} -d daftech_isolated_test"]
       interval: 5s
       timeout: 5s
       retries: 10

@@ -38,6 +38,17 @@ type healthErrorResponse struct {
 // @Router /health [get]
 func HealthCheck(db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if db == nil {
+			RespondError(
+				c,
+				http.StatusServiceUnavailable,
+				"DATABASE_UNAVAILABLE",
+				"Database is unavailable",
+				nil,
+			)
+			return
+		}
+
 		sqlDB, err := db.DB()
 		if err != nil {
 			RespondError(

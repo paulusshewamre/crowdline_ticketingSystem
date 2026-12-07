@@ -1,0 +1,226 @@
+package config
+
+import (
+	"os"
+	"strings"
+	"testing"
+)
+
+var managedEnvKeys = []string{
+	"APP_ENV",
+	"APP_PORT",
+	"DATABASE_URL",
+	"JWT_SECRET",
+	"QR_HMAC_SECRETS",
+	"RESERVATION_TTL_MINUTES",
+	"DEFAULT_CURRENCY",
+	"COOKIE_SECURE",
+	"ENABLE_SWAGGER",
+	"UPLOAD_DIR",
+	"SKYPAY_BASE_URL",
+	"SKYPAY_MERCHANT_ID",
+	"SKYPAY_API_KEY",
+	"SKYPAY_CALLBACK_SECRET",
+	"DB_MAX_OPEN_CONNS",
+	"DB_MAX_IDLE_CONNS",
+	"DB_CONN_MAX_LIFETIME_MINUTES",
+	"DB_CONN_MAX_IDLE_TIME_MINUTES",
+}
+
+func isolateConfigEnv(t *testing.T, overrides map[string]string) {
+	t.Helper()
+
+	for _, key := range managedEnvKeys {
+		prev, existed := os.LookupEnv(key)
+		_ = os.Unsetenv(key)
+		t.Cleanup(func() {
+			if existed {
+				_ = os.Setenv(key, prev)
+			} else {
+				_ = os.Unsetenv(key)
+			}
+		})
+	}
+
+	for key, val := range overrides {
+		if err := os.Setenv(key, val); err != nil {
+			t.Fatalf("set env %s: %v", key, err)
+		}
+	}
+}
+
+func validEnvBase() map[string]string {
+	return map[string]string{
+		"DATABASE_URL":    "postgres://daftech_app:secret@localhost:5432/daftech_dev?sslmode=disable",
+		"JWT_SECRET":      "0123456789abcdef0123456789abcdef",
+		"QR_HMAC_SECRETS": "v1:0123456789abcdef0123456789abcdef",
+	}
+}
+
+func TestLoadValidConfigWithDefaults(t *testing.T) {
+	isolateConfigEnv(t, validEnvBase())
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("expected valid config with defaults, got error: %v", err)
+	}
+
+	if cfg.AppEnv != "development" {
+		t.Fatalf("expected default APP_ENV=development, got %q", cfg.AppEnv)
+	}
+	if cfg.AppPort != "8080" {
+		t.Fatalf("expected default APP_PORT=8080, got %q", cfg.AppPort)
+	}
+	if cfg.ReservationTTLMinutes != 10 {
+		t.Fatalf("expected default RESERVATION_TTL_MINUTES=10, got %d", cfg.ReservationTTLMinutes)
+	}
+	if cfg.DefaultCurrency != "ETB" {
+		t.Fatalf("expected default DEFAULT_CURRENCY=ETB, got %q", cfg.DefaultCurrency)
+	}
+	if cfg.CookieSecure {
+		t.Fatal("expected default COOKIE_SECURE=false")
+	}
+	if !cfg.EnableSwagger {
+		t.Fatal("expected default ENABLE_SWAGGER=true")
+	}
+	if cfg.UploadDir != "./uploads" {
+		t.Fatalf("expected default UPLOAD_DIR=./uploads, got %q", cfg.UploadDir)
+	}
+	if cfg.DBMaxOpenConns != 20 || cfg.DBMaxIdleConns != 10 ||
+		cfg.DBConnMaxLifetimeMinutes != 30 || cfg.DBConnMaxIdleTimeMinutes != 5 {
+		t.Fatalf("unexpected default pool settings: %+v", cfg)
+	}
+}
+
+func TestLoadMissingRequiredVars(t *testing.T) {
+	requiredKeys := []string{"DATABASE_URL", "JWT_SECRET", "QR_HMAC_SECRETS"}
+
+	for _, missingKey := range requiredKeys {
+		t.Run("missing_"+missingKey, func(t *testing.T) {
+			envMap := validEnvBase()
+			delete(envMap, missingKey)
+			isolateConfigEnv(t, envMap)
+
+			if _, err := Load(); err == nil {
+				t.Fatalf("expected error when %s is missing", missingKey)
+			}
+		})
+	}
+}
+
+func TestLoadValidationErrors(t *testing.T) {
+	tests := []struct {
+		name      string
+		overrides map[string]string
+		wantSub   string
+	}{
+		{
+			name:      "empty DATABASE_URL",
+			overrides: map[string]string{"DATABASE_URL": "   "},
+			wantSub:   "DATABASE_URL",
+		},
+		{
+			name:      "invalid DATABASE_URL scheme",
+			overrides: map[string]string{"DATABASE_URL": "mysql://user:pass@localhost:3306/db"},
+			wantSub:   "DATABASE_URL must use postgres or postgresql",
+		},
+		{
+			name:      "missing DATABASE_URL host",
+			overrides: map[string]string{"DATABASE_URL": "postgres:///daftech_dev"},
+			wantSub:   "DATABASE_URL must include a database host",
+		},
+		{
+			name:      "short JWT_SECRET",
+			overrides: map[string]string{"JWT_SECRET": "too-short-secret"},
+			wantSub:   "at least 32 characters",
+		},
+		{
+			name:      "whitespace JWT_SECRET",
+			overrides: map[string]string{"JWT_SECRET": strings.Repeat(" ", 40)},
+			wantSub:   "JWT_SECRET is required",
+		},
+		{
+			name:      "whitespace QR_HMAC_SECRETS",
+			overrides: map[string]string{"QR_HMAC_SECRETS": "   "},
+			wantSub:   "QR_HMAC_SECRETS is required",
+		},
+		{
+			name:      "zero reservation TTL",
+			overrides: map[string]string{"RESERVATION_TTL_MINUTES": "0"},
+			wantSub:   "RESERVATION_TTL_MINUTES",
+		},
+		{
+			name:      "negative reservation TTL",
+			overrides: map[string]string{"RESERVATION_TTL_MINUTES": "-5"},
+			wantSub:   "RESERVATION_TTL_MINUTES",
+		},
+		{
+			name:      "lowercase currency",
+			overrides: map[string]string{"DEFAULT_CURRENCY": "etb"},
+			wantSub:   "DEFAULT_CURRENCY",
+		},
+		{
+			name:      "non-numeric port",
+			overrides: map[string]string{"APP_PORT": "http"},
+			wantSub:   "APP_PORT",
+		},
+		{
+			name:      "port out of range zero",
+			overrides: map[string]string{"APP_PORT": "0"},
+			wantSub:   "APP_PORT",
+		},
+		{
+			name:      "port out of range high",
+			overrides: map[string]string{"APP_PORT": "65536"},
+			wantSub:   "APP_PORT",
+		},
+		{
+			name:      "empty upload dir",
+			overrides: map[string]string{"UPLOAD_DIR": "   "},
+			wantSub:   "UPLOAD_DIR",
+		},
+		{
+			name:      "DB_MAX_OPEN_CONNS zero",
+			overrides: map[string]string{"DB_MAX_OPEN_CONNS": "0"},
+			wantSub:   "DB_MAX_OPEN_CONNS",
+		},
+		{
+			name:      "DB_MAX_IDLE_CONNS negative",
+			overrides: map[string]string{"DB_MAX_IDLE_CONNS": "-1"},
+			wantSub:   "DB_MAX_IDLE_CONNS",
+		},
+		{
+			name:      "DB_MAX_IDLE_CONNS exceeds max open",
+			overrides: map[string]string{"DB_MAX_OPEN_CONNS": "5", "DB_MAX_IDLE_CONNS": "6"},
+			wantSub:   "DB_MAX_IDLE_CONNS",
+		},
+		{
+			name:      "DB_CONN_MAX_LIFETIME_MINUTES zero",
+			overrides: map[string]string{"DB_CONN_MAX_LIFETIME_MINUTES": "0"},
+			wantSub:   "DB_CONN_MAX_LIFETIME_MINUTES",
+		},
+		{
+			name:      "DB_CONN_MAX_IDLE_TIME_MINUTES zero",
+			overrides: map[string]string{"DB_CONN_MAX_IDLE_TIME_MINUTES": "0"},
+			wantSub:   "DB_CONN_MAX_IDLE_TIME_MINUTES",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			envMap := validEnvBase()
+			for k, v := range tc.overrides {
+				envMap[k] = v
+			}
+			isolateConfigEnv(t, envMap)
+
+			_, err := Load()
+			if err == nil {
+				t.Fatalf("expected validation error containing %q, got nil", tc.wantSub)
+			}
+			if !strings.Contains(err.Error(), tc.wantSub) {
+				t.Fatalf("expected error containing %q, got %v", tc.wantSub, err)
+			}
+		})
+	}
+}

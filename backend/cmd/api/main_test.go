@@ -19,7 +19,10 @@ func TestRequestIDAndRecoveryMiddleware(t *testing.T) {
 	var logBuf bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logBuf, nil))
 
-	router := newRouter(nil, logger, false)
+	router, err := newRouter(nil, logger, false)
+	if err != nil {
+		t.Fatalf("newRouter failed: %v", err)
+	}
 	router.GET("/panic-test", func(c *gin.Context) {
 		panic("secret internal database error")
 	})
@@ -61,12 +64,65 @@ func TestRequestIDAndRecoveryMiddleware(t *testing.T) {
 		t.Fatalf("expected INTERNAL_ERROR code, got %v", errBody["code"])
 	}
 
-	var logEntry map[string]any
-	if err := json.Unmarshal(logBuf.Bytes(), &logEntry); err != nil {
-		t.Fatalf("invalid JSON log entry: %v", err)
+	lines := strings.Split(strings.TrimSpace(logBuf.String()), "\n")
+	if len(lines) != 2 {
+		t.Fatalf("expected 2 JSON log lines (panic + request log), got %d: %s", len(lines), logBuf.String())
 	}
 
-	if logEntry["request_id"] != headerReqID {
-		t.Fatalf("expected log request_id %q, got %v", headerReqID, logEntry["request_id"])
+	var sawPanicLog, sawAccessLog bool
+	for _, line := range lines {
+		var entry map[string]any
+		if err := json.Unmarshal([]byte(line), &entry); err != nil {
+			t.Fatalf("invalid JSON log line %q: %v", line, err)
+		}
+
+		if entry["request_id"] != headerReqID {
+			t.Fatalf("expected log request_id %q, got %v", headerReqID, entry["request_id"])
+		}
+
+		switch entry["msg"] {
+		case "HTTP request panic recovered":
+			sawPanicLog = true
+		case "HTTP request completed":
+			sawAccessLog = true
+			if entry["status"] != float64(http.StatusInternalServerError) {
+				t.Fatalf("expected status 500 in access log, got %v", entry["status"])
+			}
+		}
+	}
+
+	if !sawPanicLog || !sawAccessLog {
+		t.Fatalf("expected both panic log (%v) and access log (%v)", sawPanicLog, sawAccessLog)
+	}
+}
+
+func TestTrustedProxiesDisabled(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	router, err := newRouter(nil, nil, false)
+	if err != nil {
+		t.Fatalf("newRouter failed: %v", err)
+	}
+
+	var observedIP string
+	router.GET("/client-ip", func(c *gin.Context) {
+		observedIP = c.ClientIP()
+		c.Status(http.StatusOK)
+	})
+
+	req := httptest.NewRequest(http.MethodGet, "/client-ip", nil)
+	req.RemoteAddr = "198.51.100.10:54321"
+	req.Header.Set("X-Forwarded-For", "203.0.113.99")
+	req.Header.Set("X-Real-IP", "203.0.113.99")
+
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected status 200, got %d", rec.Code)
+	}
+
+	if observedIP != "198.51.100.10" {
+		t.Fatalf("expected RemoteAddr IP 198.51.100.10 when proxies are untrusted, got %q", observedIP)
 	}
 }

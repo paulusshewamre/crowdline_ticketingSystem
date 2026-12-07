@@ -25,6 +25,7 @@ import (
 	"daftech/backend/internal/config"
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
+	"daftech/backend/internal/middleware"
 	"daftech/backend/internal/utils"
 
 	_ "daftech/backend/docs"
@@ -90,7 +91,11 @@ func run() error {
 
 	logger.Info("database connected successfully")
 
-	router := newRouter(db, logger, cfg.EnableSwagger)
+	router, err := newRouter(db, logger, cfg.EnableSwagger)
+	if err != nil {
+		logger.Error("router initialization failed", "error", err)
+		return err
+	}
 
 	// HTTP server configuration.
 	server := &http.Server{
@@ -170,10 +175,18 @@ func newRouter(
 	db *gorm.DB,
 	logger *slog.Logger,
 	enableSwagger bool,
-) *gin.Engine {
+) (*gin.Engine, error) {
 	router := gin.New()
 
-	router.Use(requestIDMiddleware(), recoveryMiddleware(logger))
+	if err := router.SetTrustedProxies(nil); err != nil {
+		return nil, fmt.Errorf("configure trusted proxies: %w", err)
+	}
+
+	router.Use(
+		requestIDMiddleware(),
+		middleware.RequestLogger(logger),
+		recoveryMiddleware(logger),
+	)
 
 	router.GET("/health", handlers.HealthCheck(db))
 
@@ -184,7 +197,7 @@ func newRouter(
 		)
 	}
 
-	return router
+	return router, nil
 }
 
 func requestIDMiddleware() gin.HandlerFunc {

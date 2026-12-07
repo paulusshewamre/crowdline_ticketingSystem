@@ -4,6 +4,8 @@
 !.env.example
 
 # Go
+/backend/api
+/backend/cmd/api/api
 /backend/bin/
 /backend/tmp/
 *.exe

@@ -33,6 +33,8 @@ func redactSensitiveAttributes(
 		"api_key",
 		"apikey",
 		"credential",
+		"qr_payload",
+		"qrpayload",
 	}
 
 	for _, sensitiveKey := range sensitiveKeys {
