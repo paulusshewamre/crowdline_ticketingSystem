@@ -186,6 +186,7 @@ func newRouter(
 		requestIDMiddleware(),
 		middleware.RequestLogger(logger),
 		recoveryMiddleware(logger),
+		middleware.MaxBodySize(middleware.DefaultMaxRequestBodyBytes),
 	)
 
 	router.GET("/health", handlers.HealthCheck(db))

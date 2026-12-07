@@ -453,6 +453,23 @@ func TestNestedTransactionPanicRollsBackOuter(t *testing.T) {
 	}
 }
 
+func TestTransactionIsolationReadCommitted(t *testing.T) {
+	db := setupTransactionTestDB(t)
+	manager := NewTransactionManager(db)
+
+	var isolationLevel string
+	err := manager.WithinTransaction(context.Background(), func(ctx context.Context) error {
+		return DBFromContext(ctx, db).Raw("SHOW transaction_isolation").Scan(&isolationLevel).Error
+	})
+	if err != nil {
+		t.Fatalf("query transaction isolation: %v", err)
+	}
+
+	if isolationLevel != "read committed" {
+		t.Fatalf("expected transaction isolation 'read committed', got %q", isolationLevel)
+	}
+}
+
 func TestValidateSafeTestDSNAllowlist(t *testing.T) {
 	valid := "postgres://daftech:pass@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
 	if _, err := validateSafeTestDSN(valid); err != nil {

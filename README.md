@@ -61,3 +61,32 @@ Stop and remove the isolated test container:
 ```bash
 docker compose --profile test down
 ```
+
+## Backend Verification & Run
+
+Run the Go REST API locally (requires `backend/.env` and running `postgres`):
+
+```bash
+cd backend
+go run ./cmd/api
+```
+
+- Health check: `GET http://127.0.0.1:8080/health`
+- Swagger UI (when `ENABLE_SWAGGER=true`): `http://127.0.0.1:8080/swagger/index.html`
+
+Run formatting, static analysis, and vulnerability checks:
+
+```bash
+cd backend
+gofmt -l .
+go vet ./...
+govulncheck ./...
+```
+
+## Frontend Verification & Build
+
+```bash
+cd frontend
+npx ng test --watch=false
+npx ng build
+```

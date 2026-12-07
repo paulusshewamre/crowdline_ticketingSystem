@@ -2,6 +2,7 @@ package database
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 
@@ -44,7 +45,11 @@ func (tm *TransactionManager) WithinTransaction(
 		return fmt.Errorf("transaction manager database cannot be nil")
 	}
 
-	tx := tm.db.WithContext(ctx).Begin()
+	// Phase 1 v4.0 (§9.2, §13.3): explicitly enforce READ COMMITTED so
+	// parent-row FOR UPDATE locking and triggers observe committed state.
+	tx := tm.db.WithContext(ctx).Begin(&sql.TxOptions{
+		Isolation: sql.LevelReadCommitted,
+	})
 	if tx.Error != nil {
 		return fmt.Errorf("begin transaction: %w", tx.Error)
 	}

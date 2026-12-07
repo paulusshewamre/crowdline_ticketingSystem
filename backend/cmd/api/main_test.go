@@ -126,3 +126,24 @@ func TestTrustedProxiesDisabled(t *testing.T) {
 		t.Fatalf("expected RemoteAddr IP 198.51.100.10 when proxies are untrusted, got %q", observedIP)
 	}
 }
+
+func TestRouterEnforcesDefaultMaxRequestBodySize(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	router, err := newRouter(nil, nil, false)
+	if err != nil {
+		t.Fatalf("newRouter failed: %v", err)
+	}
+	router.POST("/upload-test", func(c *gin.Context) {
+		c.Status(http.StatusOK)
+	})
+
+	req := httptest.NewRequest(http.MethodPost, "/upload-test", nil)
+	req.ContentLength = (12 << 20) + 1
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("expected status 413 for oversized body, got %d", rec.Code)
+	}
+}
