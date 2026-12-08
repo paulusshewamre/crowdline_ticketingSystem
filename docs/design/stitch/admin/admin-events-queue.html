@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Event Review &amp; Moderation — DAFTECH Admin Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#00685f",
+            "primary": "#2d4567",
+            "on-secondary-container": "#fffbff",
+            "on-surface-variant": "#434655",
+            "secondary-container": "#4069f2",
+            "inverse-on-surface": "#eff1f3",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-secondary-fixed": "#001551",
+            "on-secondary": "#ffffff",
+            "surface-container-high": "#e6e8ea",
+            "surface-tint": "#485f82",
+            "on-primary-fixed": "#001c3a",
+            "surface-container": "#eceef0",
+            "on-primary-fixed-variant": "#304869",
+            "secondary-fixed": "#dce1ff",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-error": "#ffffff",
+            "inverse-primary": "#b0c8f0",
+            "outline": "#747686",
+            "on-tertiary-fixed": "#00201d",
+            "error": "#ba1a1a",
+            "primary-fixed": "#d4e3ff",
+            "on-surface": "#191c1e",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e0e3e5",
+            "background": "#f7f9fb",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-primary-container": "#bed6ff",
+            "on-tertiary-container": "#7be7d9",
+            "on-background": "#191c1e",
+            "on-error-container": "#93000a",
+            "surface-bright": "#f7f9fb",
+            "tertiary": "#004e47",
+            "surface": "#f7f9fb",
+            "surface-dim": "#d8dadc",
+            "error-container": "#ffdad6",
+            "tertiary-fixed": "#89f5e7",
+            "secondary": "#1d4ed8",
+            "outline-variant": "#c4c5d7",
+            "primary-container": "#455d80",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-highest": "#e0e3e5",
+            "surface-container-lowest": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-fixed-variant": "#005049"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ],
+            "mono": [
+              "JetBrains Mono",
+              "monospace"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<div class="min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Deep Navy Brand Header -->
+<div class="h-16 bg-on-primary-fixed px-5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-on-secondary font-bold text-sm tracking-tight">
+              D
+            </div>
+<span class="text-on-primary font-headline font-bold text-lg tracking-tight">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-container text-on-primary-container">
+            Admin
+          </span>
+</div>
+<!-- Navigation Links -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Users</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">business_center</span>
+<span>Organizers</span>
+</span>
+<span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-surface-container-high text-on-surface-variant">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed text-on-secondary-fixed transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">event</span>
+<span>Events</span>
+</span>
+<span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-secondary text-on-secondary">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">percent</span>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</span>
+<span class="px-2 py-0.5 rounded-full text-xs font-mono font-semibold bg-error-container text-on-error-container">5</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low/50">
+<p class="text-xs font-mono text-on-surface-variant text-center">
+          ETB Currency · Phase 1 v4.0
+        </p>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Event Review &amp; Moderation</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold">
+              ZA
+            </div>
+<div class="text-left">
+<p class="text-sm font-semibold text-on-surface leading-none">Zerabruk Assefa · <span class="font-mono text-xs text-secondary">ADMIN</span></p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col gap-1">
+<h1 class="text-2xl font-headline font-bold text-on-surface tracking-tight">
+            Event Review &amp; Moderation
+          </h1>
+<p class="text-sm text-on-surface-variant">
+            Inspect submitted events, verify legal permits, approve live sales, or suspend active events.
+          </p>
+</div>
+<!-- Filter Toolbar Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 space-y-4">
+<!-- Row 1: Status Filter Pills -->
+<div class="flex flex-wrap items-center gap-2" id="status-filter-bar">
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="ALL" type="button">
+              All (86)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-secondary text-on-secondary transition-colors" data-status="PENDING_REVIEW" type="button">
+              PENDING_REVIEW (3)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="CHANGES_REQUESTED" type="button">
+              CHANGES_REQUESTED (4)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="APPROVED" type="button">
+              APPROVED (58)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="SUSPENDED" type="button">
+              SUSPENDED (5)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="DRAFT" type="button">
+              DRAFT (12)
+            </button>
+<button class="status-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-surface-container-low text-on-surface-variant hover:bg-surface-container-high transition-colors" data-status="REJECTED" type="button">
+              REJECTED (8)
+            </button>
+</div>
+<!-- Row 2: Dropdowns & Search -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-3 pt-1 border-t border-outline-variant/60">
+<div class="md:col-span-3">
+<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface px-3 py-2 focus:border-secondary focus:ring-1 focus:ring-secondary" id="organizer-filter">
+<option value="ALL">All Organizers</option>
+<option value="Abebe Events PLC">Abebe Events PLC</option>
+<option value="Sheger Live Entertainment">Sheger Live Entertainment</option>
+<option value="Abyssinia Tech Forum">Abyssinia Tech Forum</option>
+</select>
+</div>
+<div class="md:col-span-3">
+<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface px-3 py-2 focus:border-secondary focus:ring-1 focus:ring-secondary" id="category-filter">
+<option value="ALL">All Categories</option>
+<option value="CONCERT">CONCERT</option>
+<option value="FESTIVAL">FESTIVAL</option>
+<option value="EXHIBITION">EXHIBITION</option>
+<option value="SPORTS">SPORTS</option>
+<option value="CONFERENCE">CONFERENCE</option>
+<option value="OTHER">OTHER</option>
+</select>
+</div>
+<div class="md:col-span-6 relative">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface pl-9 pr-3 py-2 placeholder:text-on-surface-variant focus:border-secondary focus:ring-1 focus:ring-secondary" id="search-input" placeholder="Search event or venue..." type="text"/>
+</div>
+</div>
+</section>
+<!-- Events Moderation Table Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+<th class="py-3.5 px-4">Event &amp; Category</th>
+<th class="py-3.5 px-4">Organizer</th>
+<th class="py-3.5 px-4">Start Date &amp; Venue</th>
+<th class="py-3.5 px-4 text-right">Capacity</th>
+<th class="py-3.5 px-4">Status Pill</th>
+<th class="py-3.5 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/70 text-sm" id="events-table-body">
+<!-- Row 1 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="CONFERENCE" data-organizer="Abebe Events PLC" data-search="EthioTech Innovation Summit Ethiopian Skylight Hotel Addis Ababa" data-status="PENDING_REVIEW">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">EthioTech Innovation Summit</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">CONFERENCE</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Abebe Events PLC</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Sep 04, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Ethiopian Skylight Hotel, Addis Ababa</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">1,200</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                      PENDING_REVIEW
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-on-secondary hover:bg-secondary-container transition-colors" type="button">
+                      Review / Moderate
+                    </button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="FESTIVAL" data-organizer="Sheger Live Entertainment" data-search="Meskel Square Music Festival Ghion Hotel Grounds Addis Ababa" data-status="PENDING_REVIEW">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">Meskel Square Music Festival</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">FESTIVAL</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Sheger Live Entertainment</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Sep 26, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Ghion Hotel Grounds, Addis Ababa</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">3,000</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                      PENDING_REVIEW
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-on-secondary hover:bg-secondary-container transition-colors" type="button">
+                      Review / Moderate
+                    </button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="CONCERT" data-organizer="Abebe Events PLC" data-search="Addis Jazz &amp; Soul Night 2026 Millennium Hall Addis Ababa" data-status="APPROVED">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">Addis Jazz &amp; Soul Night 2026</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">CONCERT</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Abebe Events PLC</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Aug 18, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Millennium Hall, Addis Ababa</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">2,500</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                      APPROVED
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Review / Moderate
+                    </button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="EXHIBITION" data-organizer="Abyssinia Tech Forum" data-search="Sheger Cultural Arts Expo Addis Ababa Exhibition Center" data-status="CHANGES_REQUESTED">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">Sheger Cultural Arts Expo</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">EXHIBITION</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Abyssinia Tech Forum</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Sep 12, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Addis Ababa Exhibition Center</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">800</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-primary-fixed text-on-primary-fixed-variant">
+                      CHANGES_REQUESTED
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Review / Moderate
+                    </button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="CONCERT" data-organizer="Sheger Live Entertainment" data-search="Adama Acoustic Night Science Museum Hall" data-status="SUSPENDED">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">Adama Acoustic Night</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">CONCERT</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Sheger Live Entertainment</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Aug 30, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Science Museum Hall</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">1,000</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-error-container text-on-error-container">
+                      SUSPENDED
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Review / Moderate
+                    </button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-category="OTHER" data-organizer="Abebe Events PLC" data-search="Addis Street Food Bazaar Ghion Hotel Grounds" data-status="REJECTED">
+<td class="py-3.5 px-4">
+<div class="font-semibold text-on-surface">Addis Street Food Bazaar</div>
+<span class="inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-surface-container-high text-on-surface-variant">OTHER</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface font-medium">Abebe Events PLC</td>
+<td class="py-3.5 px-4 text-on-surface-variant">
+<span class="font-mono text-xs text-on-surface font-medium">Jul 15, 2026</span>
+<span class="mx-1 text-outline">·</span>
+<span>Ghion Hotel Grounds</span>
+</td>
+<td class="py-3.5 px-4 text-right font-mono font-medium text-on-surface">500</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-error-container text-error">
+                      REJECTED
+                    </span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-semibold border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      View Details
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-4 py-3.5 border-t border-outline-variant bg-surface-container-lowest flex flex-col sm:flex-row items-center justify-between gap-3">
+<p class="text-xs text-on-surface-variant font-medium">
+              Showing <span class="font-mono font-semibold text-on-surface">1–6</span> of <span class="font-mono font-semibold text-on-surface">86</span> events
+            </p>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+                Previous
+              </button>
+<button class="w-8 h-8 rounded-lg text-xs font-mono font-semibold bg-secondary text-on-secondary" type="button">
+                1
+              </button>
+<button class="w-8 h-8 rounded-lg text-xs font-mono font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                2
+              </button>
+<button class="w-8 h-8 rounded-lg text-xs font-mono font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                3
+              </button>
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                Next
+              </button>
+</div>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    (function () {
+      const statusPills = document.querySelectorAll('.status-pill');
+      const organizerFilter = document.getElementById('organizer-filter');
+      const categoryFilter = document.getElementById('category-filter');
+      const searchInput = document.getElementById('search-input');
+      const rows = document.querySelectorAll('.event-row');
+
+      let activeStatus = 'ALL';
+
+      function applyFilters() {
+        const org = organizerFilter.value;
+        const cat = categoryFilter.value;
+        const query = searchInput.value.trim().toLowerCase();
+
+        rows.forEach((row) => {
+          const rowStatus = row.getAttribute('data-status');
+          const rowOrg = row.getAttribute('data-organizer');
+          const rowCat = row.getAttribute('data-category');
+          const rowSearch = (row.getAttribute('data-search') || '').toLowerCase();
+
+          const matchesStatus = activeStatus === 'ALL' || rowStatus === activeStatus;
+          const matchesOrg = org === 'ALL' || rowOrg === org;
+          const matchesCat = cat === 'ALL' || rowCat === cat;
+          const matchesQuery = !query || rowSearch.includes(query) || rowOrg.toLowerCase().includes(query);
+
+          row.style.display = (matchesStatus && matchesOrg && matchesCat && matchesQuery) ? '' : 'none';
+        });
+      }
+
+      statusPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          statusPills.forEach((p) => {
+            p.classList.remove('bg-secondary', 'text-on-secondary');
+            p.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+          });
+          pill.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+          pill.classList.add('bg-secondary', 'text-on-secondary');
+          activeStatus = pill.getAttribute('data-status');
+          applyFilters();
+        });
+      });
+
+      organizerFilter.addEventListener('change', applyFilters);
+      categoryFilter.addEventListener('change', applyFilters);
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body></html>

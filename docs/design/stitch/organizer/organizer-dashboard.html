@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Organizer Dashboard — DAFTECH Event Ticketing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#b0c8f0",
+            "on-background": "#191c1e",
+            "tertiary-fixed": "#89f5e7",
+            "surface-variant": "#e0e3e5",
+            "surface-tint": "#485f82",
+            "surface-container-low": "#f2f4f6",
+            "background": "#f7f9fb",
+            "secondary-fixed-dim": "#b7c4ff",
+            "surface-container": "#eceef0",
+            "primary-fixed": "#d4e3ff",
+            "surface-container-lowest": "#ffffff",
+            "surface": "#f7f9fb",
+            "tertiary": "#004e47",
+            "on-tertiary-fixed": "#00201d",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-primary-container": "#bed6ff",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-fixed": "#001c3a",
+            "inverse-surface": "#2d3133",
+            "error-container": "#ffdad6",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#7be7d9",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-surface-variant": "#434655",
+            "outline-variant": "#c4c5d7",
+            "on-primary": "#ffffff",
+            "secondary-fixed": "#dce1ff",
+            "primary": "#2d4567",
+            "secondary": "#1d4ed8",
+            "inverse-on-surface": "#eff1f3",
+            "primary-container": "#455d80",
+            "inverse-primary": "#b0c8f0",
+            "surface-dim": "#d8dadc",
+            "on-primary-fixed-variant": "#304869",
+            "on-surface": "#191c1e",
+            "on-secondary-container": "#fffbff",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#4069f2",
+            "on-error-container": "#93000a",
+            "surface-container-high": "#e6e8ea",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-bright": "#f7f9fb",
+            "tertiary-container": "#00685f",
+            "on-secondary-fixed": "#001551",
+            "outline": "#747686"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Left Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 flex flex-col min-h-screen sticky top-0 h-screen">
+<!-- Deep Navy Brand Header Strip -->
+<div class="h-16 bg-on-primary-fixed px-5 flex items-center gap-3 shrink-0">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-on-secondary shadow-sm">
+<i class="w-4 h-4" data-lucide="ticket" stroke-width="1.75"></i>
+</div>
+<div class="flex flex-col">
+<span class="text-base font-bold tracking-tight text-on-primary leading-none">DAFTECH</span>
+<span class="text-[11px] font-medium text-primary-fixed-dim mt-0.5">Organizer Portal</span>
+</div>
+</div>
+<!-- Sidebar Navigation Links -->
+<nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-secondary-fixed/40 text-secondary font-semibold text-sm transition-colors" href="/organizer/dashboard">
+<i class="w-4 h-4 shrink-0" data-lucide="layout-dashboard" stroke-width="1.75"></i>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="calendar-days" stroke-width="1.75"></i>
+<span>My Events</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="receipt" stroke-width="1.75"></i>
+<span>Sales &amp; Transactions</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="scan-line" stroke-width="1.75"></i>
+<span>Entrance Check-In</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="bar-chart-3" stroke-width="1.75"></i>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="building-2" stroke-width="1.75"></i>
+<span>Organization Profile</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="#">
+<div class="flex items-center gap-3">
+<i class="w-4 h-4 shrink-0" data-lucide="bell" stroke-width="1.75"></i>
+<span>Notifications</span>
+</div>
+<span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-on-secondary tabular-nums">2</span>
+</a>
+</nav>
+<!-- Sidebar Footer Info -->
+<div class="p-4 border-t border-outline-variant/60">
+<div class="rounded-lg bg-surface-container-low px-3 py-2.5">
+<p class="text-xs font-medium text-on-surface-variant">Currency: <span class="font-semibold text-on-surface">ETB (Birr)</span></p>
+<p class="text-[11px] text-outline mt-0.5">Phase 1 · v4.0</p>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/60 px-6 flex items-center justify-between sticky top-0 z-20 shrink-0">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Organizer</span>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<span class="text-on-surface font-semibold">Dashboard</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center tabular-nums">2</span>
+</button>
+<div class="h-6 w-px bg-outline-variant/60"></div>
+<!-- Account Menu -->
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center shrink-0">
+            DM
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="text-sm font-medium text-on-surface">Dawit Mekonnen · <span class="text-on-surface-variant">Abebe Events PLC</span></span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-fixed-variant border border-tertiary-fixed-dim">
+              APPROVED
+            </span>
+</div>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-down" stroke-width="1.75"></i>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+<!-- Page Header + Date Range Filter Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold tracking-tight text-on-surface">Organizer Dashboard</h1>
+<p class="text-sm text-on-surface-variant mt-0.5">Isolated performance overview for Abebe Events PLC.</p>
+</div>
+<!-- Date Range Filter Bar -->
+<div class="flex flex-wrap items-center gap-2 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-1.5 shadow-sm">
+<div class="flex items-center gap-1.5 px-2">
+<span class="text-xs font-medium text-on-surface-variant">From</span>
+<input class="text-xs font-medium text-on-surface bg-surface-container-low border border-outline-variant/60 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary" type="date" value="2026-03-01"/>
+</div>
+<div class="flex items-center gap-1.5 px-2">
+<span class="text-xs font-medium text-on-surface-variant">To</span>
+<input class="text-xs font-medium text-on-surface bg-surface-container-low border border-outline-variant/60 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:border-secondary" type="date" value="2026-03-31"/>
+</div>
+<div class="h-5 w-px bg-outline-variant/60 mx-0.5"></div>
+<div class="flex items-center gap-1" id="date-presets">
+<button class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-preset="7d" type="button">Last 7 Days</button>
+<button class="preset-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-secondary text-on-secondary shadow-sm transition-colors" data-preset="30d" type="button">Last 30 Days</button>
+<button class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" data-preset="all" type="button">All Time</button>
+</div>
+</div>
+</div>
+<!-- Subtle Approval-Status Context Note -->
+<div class="bg-tertiary-fixed/25 border border-tertiary-fixed-dim rounded-xl px-4 py-2.5 flex items-center justify-between gap-4">
+<div class="flex items-center gap-2.5 text-xs sm:text-sm text-on-tertiary-fixed-variant">
+<i class="w-4 h-4 shrink-0 text-tertiary-container" data-lucide="shield-check" stroke-width="1.75"></i>
+<p><span class="font-semibold">Organization Status: APPROVED</span> — You are authorized to create, manage, and submit events. Note: Platform net earnings are tracked here; payout disbursements are settled externally.</p>
+</div>
+</div>
+<!-- 4-Column KPI Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- KPI 1: Events Overview -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Events Overview</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="calendar" stroke-width="1.75"></i>
+</div>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">12 Total</div>
+<p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+              7 Approved · 2 Pending · 1 Changes Requested · 2 Draft
+            </p>
+</div>
+</div>
+<!-- KPI 2: Tickets Sold & Available -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Tickets Sold &amp; Available</span>
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="ticket" stroke-width="1.75"></i>
+</div>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">3,420 Sold</div>
+<p class="text-xs text-on-surface-variant mt-1.5 leading-relaxed">
+              1,580 Available across active events
+            </p>
+</div>
+</div>
+<!-- KPI 3: Successful Transactions -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Successful Transactions</span>
+<div class="w-8 h-8 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="credit-card" stroke-width="1.75"></i>
+</div>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">1,845</div>
+<p class="text-xs text-on-surface-variant mt-1.5 tabular-nums">
+              Gross Revenue: <span class="font-semibold text-on-surface">ETB 4,850,000.00</span>
+</p>
+</div>
+</div>
+<!-- KPI 4: Net Organizer Revenue -->
+<div class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 flex flex-col justify-between shadow-sm">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Net Organizer Revenue</span>
+<div class="w-8 h-8 rounded-lg bg-tertiary-fixed/50 text-tertiary-container flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="wallet" stroke-width="1.75"></i>
+</div>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-tertiary-container tabular-nums">ETB 4,365,000.00</div>
+<p class="text-xs text-on-surface-variant mt-1.5 tabular-nums">
+              Platform Commission Deducted: ETB 485,000.00 (10.00%)
+            </p>
+</div>
+</div>
+</section>
+<!-- Middle Analytics Row (12-Column Grid) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+<!-- Left 5 Cols: Ticket Sales by Category -->
+<div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant/60 rounded-xl p-5 shadow-sm flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="text-base font-semibold text-on-surface">Ticket Sales by Category</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Distribution across active ticket tiers</p>
+</div>
+<span class="text-xs font-medium text-on-surface-variant bg-surface-container-low px-2.5 py-1 rounded-lg tabular-nums">3,420 Total</span>
+</div>
+<div class="flex-1 flex flex-col sm:flex-row items-center justify-center gap-6 my-auto py-2">
+<!-- Doughnut Chart SVG -->
+<div class="relative w-44 h-44 shrink-0">
+<svg class="w-full h-full -rotate-90" viewbox="0 0 100 100">
+<!-- Background Ring -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#eceef0" stroke-width="14"></circle>
+<!-- Normal: 2100 / 3420 = 61.4% (circumference = 2 * pi * 38 = 238.76) -> 146.6 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#1d4ed8" stroke-dasharray="146.6 238.76" stroke-dashoffset="0" stroke-width="14"></circle>
+<!-- VIP: 1080 / 3420 = 31.58% -> 75.4 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#00685f" stroke-dasharray="75.4 238.76" stroke-dashoffset="-146.6" stroke-width="14"></circle>
+<!-- VVIP: 240 / 3420 = 7.02% -> 16.76 -->
+<circle cx="50" cy="50" fill="none" r="38" stroke="#4069f2" stroke-dasharray="16.76 238.76" stroke-dashoffset="-222.0" stroke-width="14"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+<span class="text-[11px] font-medium text-on-surface-variant">Gross</span>
+<span class="text-sm font-bold text-on-surface tabular-nums">ETB 4.85M</span>
+</div>
+</div>
+<!-- Crisp Legend -->
+<div class="flex-1 w-full space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary shrink-0"></span>
+<div>
+<p class="text-xs font-semibold text-on-surface">Normal</p>
+<p class="text-[11px] text-on-surface-variant tabular-nums">2,100 tickets</p>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface tabular-nums">ETB 2,625,000.00</span>
+</div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-container shrink-0"></span>
+<div>
+<p class="text-xs font-semibold text-on-surface">VIP</p>
+<p class="text-[11px] text-on-surface-variant tabular-nums">1,080 tickets</p>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface tabular-nums">ETB 1,620,000.00</span>
+</div>
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container shrink-0"></span>
+<div>
+<p class="text-xs font-semibold text-on-surface">VVIP</p>
+<p class="text-[11px] text-on-surface-variant tabular-nums">240 tickets</p>
+</div>
+</div>
+<span class="text-xs font-semibold text-on-surface tabular-nums">ETB 605,000.00</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right 7 Cols: Event Performance Summary -->
+<div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm flex flex-col overflow-hidden">
+<div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+<div>
+<h2 class="text-base font-semibold text-on-surface">Event Performance Summary</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Active and pending events for Abebe Events PLC</p>
+</div>
+<a class="text-xs font-semibold text-secondary hover:underline flex items-center gap-1" href="#">
+<span>View All</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-right" stroke-width="1.75"></i>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 border-b border-outline-variant/60 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3 px-4">Event Name</th>
+<th class="py-3 px-4">Status</th>
+<th class="py-3 px-4">Sold / Capacity</th>
+<th class="py-3 px-4">Attendance (Used/Sold)</th>
+<th class="py-3 px-4 text-right">Net Revenue (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40 text-sm">
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-medium text-on-surface">Addis Jazz &amp; Soul Night 2026</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-fixed-variant">APPROVED</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant tabular-nums">1,850 / 2,500</td>
+<td class="py-3.5 px-4 text-on-surface-variant tabular-nums">92% check-in</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface tabular-nums">ETB 2,430,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-medium text-on-surface">EthioTech Innovation Summit</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-fixed-variant">APPROVED</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant tabular-nums">980 / 1,200</td>
+<td class="py-3.5 px-4 text-on-surface-variant tabular-nums">88%</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface tabular-nums">ETB 1,350,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-medium text-on-surface">Meskel Square Music Festival</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">PENDING_REVIEW</span>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant tabular-nums">0 / 3,000</td>
+<td class="py-3.5 px-4 text-outline">—</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface-variant tabular-nums">ETB 0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Bottom Table Card: Recent Transaction History -->
+<section class="bg-surface-container-lowest border border-outline-variant/60 rounded-xl shadow-sm overflow-hidden">
+<div class="px-5 py-4 border-b border-outline-variant/60 flex items-center justify-between">
+<div>
+<h2 class="text-base font-semibold text-on-surface">Recent Transaction History</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Latest ticket orders and payment gateway settlements</p>
+</div>
+<a class="text-xs font-semibold text-secondary hover:underline flex items-center gap-1" href="#">
+<span>All Transactions</span>
+<i class="w-3.5 h-3.5" data-lucide="arrow-right" stroke-width="1.75"></i>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 border-b border-outline-variant/60 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3 px-4">Order #</th>
+<th class="py-3 px-4">Payment Ref</th>
+<th class="py-3 px-4">Event</th>
+<th class="py-3 px-4">Category</th>
+<th class="py-3 px-4">Status</th>
+<th class="py-3 px-4 text-right">Gross (ETB)</th>
+<th class="py-3 px-4 text-right">Net (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40 text-sm">
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-mono text-xs font-medium text-on-surface">ORD-2026-00412</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant">PAY-2026-9F2A</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Addis Jazz &amp; Soul Night 2026</div>
+<div class="text-xs text-on-surface-variant">Millennium Hall, Addis Ababa</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">VIP (2)</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-fixed-variant">SUCCESS</span>
+</td>
+<td class="py-3.5 px-4 text-right text-on-surface-variant tabular-nums">ETB 3,000.00</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface tabular-nums">ETB 2,700.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-mono text-xs font-medium text-on-surface">ORD-2026-00411</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant">PAY-2026-8C14</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">EthioTech Innovation Summit</div>
+<div class="text-xs text-on-surface-variant">Skylight Hotel, Addis Ababa</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">VVIP (1)</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed/50 text-on-tertiary-fixed-variant">SUCCESS</span>
+</td>
+<td class="py-3.5 px-4 text-right text-on-surface-variant tabular-nums">ETB 2,500.00</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface tabular-nums">ETB 2,250.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-mono text-xs font-medium text-on-surface">ORD-2026-00410</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant">PAY-2026-7B09</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">Addis Jazz &amp; Soul Night 2026</div>
+<div class="text-xs text-on-surface-variant">Millennium Hall, Addis Ababa</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Normal (4)</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">PENDING</span>
+</td>
+<td class="py-3.5 px-4 text-right text-on-surface-variant tabular-nums">ETB 5,000.00</td>
+<td class="py-3.5 px-4 text-right font-semibold text-on-surface-variant tabular-nums">ETB 4,500.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40 transition-colors">
+<td class="py-3.5 px-4 font-mono text-xs font-medium text-on-surface">ORD-2026-00409</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant">PAY-2026-6A41</td>
+<td class="py-3.5 px-4">
+<div class="font-medium text-on-surface">EthioTech Innovation Summit</div>
+<div class="text-xs text-on-surface-variant">Skylight Hotel, Addis Ababa</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Normal (1)</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-error-container text-on-error-container">FAILED</span>
+</td>
+<td class="py-3.5 px-4 text-right text-on-surface-variant tabular-nums">ETB 1,250.00</td>
+<td class="py-3.5 px-4 text-right font-semibold text-outline tabular-nums">ETB 0.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    document.querySelectorAll('#date-presets .preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#date-presets .preset-btn').forEach((b) => {
+          b.classList.remove('bg-secondary', 'text-on-secondary', 'font-semibold', 'shadow-sm');
+          b.classList.add('text-on-surface-variant', 'font-medium');
+        });
+        btn.classList.remove('text-on-surface-variant', 'font-medium');
+        btn.classList.add('bg-secondary', 'text-on-secondary', 'font-semibold', 'shadow-sm');
+      });
+    });
+  </script>
+</body></html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Commission Rules — DAFTECH Admin Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#f7f9fb",
+            "surface-container-high": "#e6e8ea",
+            "tertiary": "#004e47",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "surface-variant": "#e0e3e5",
+            "secondary": "#1d4ed8",
+            "inverse-primary": "#b0c8f0",
+            "background": "#f7f9fb",
+            "surface-bright": "#f7f9fb",
+            "on-error": "#ffffff",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#7be7d9",
+            "on-surface-variant": "#434655",
+            "surface-container-lowest": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-low": "#f2f4f6",
+            "primary-fixed": "#d4e3ff",
+            "surface-tint": "#485f82",
+            "on-primary-fixed-variant": "#304869",
+            "on-secondary-fixed": "#001551",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#4069f2",
+            "on-primary-container": "#bed6ff",
+            "outline": "#747686",
+            "on-secondary-fixed-variant": "#0039b5",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "outline-variant": "#c4c5d7",
+            "on-tertiary-fixed-variant": "#005049",
+            "inverse-on-surface": "#eff1f3",
+            "tertiary-fixed": "#89f5e7",
+            "on-secondary": "#ffffff",
+            "primary": "#2d4567",
+            "surface-container-highest": "#e0e3e5",
+            "on-tertiary-fixed": "#00201d",
+            "primary-container": "#455d80",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-primary-fixed": "#001c3a",
+            "surface-dim": "#d8dadc",
+            "on-surface": "#191c1e",
+            "on-background": "#191c1e",
+            "error-container": "#ffdad6",
+            "on-secondary-container": "#fffbff",
+            "tertiary-container": "#00685f",
+            "secondary-fixed": "#dce1ff",
+            "surface-container": "#eceef0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col min-h-screen sticky top-0 h-screen">
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+          DT
+        </div>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-md bg-primary-fixed text-on-primary-fixed">
+        Admin
+      </span>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Users</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">business_center</span>
+<span>Organizers</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">event</span>
+<span>Events</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container-high text-on-surface-variant">3</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Transactions &amp; Refunds</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/50 text-secondary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">percent</span>
+<span>Commission Rules</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">analytics</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Audit Logs</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary-fixed text-secondary">5</span>
+</a>
+</nav>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low/50">
+<div class="flex items-center gap-2 text-xs text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span class="font-medium">ETB Settlement Ledger</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Commission Rules</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            ZA
+          </div>
+<div class="text-left">
+<p class="text-sm font-semibold text-on-surface leading-tight">Zerabruk Assefa · ADMIN</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">Commission Rules</h1>
+<p class="text-sm text-on-surface-variant mt-1">
+            Configure platform, organizer, and event commission percentages applied at verified payment confirmation.
+          </p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:bg-secondary-container active:scale-95 transition-all shrink-0" onclick="document.getElementById('rate-input').focus()" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>+ Create Commission Rule</span>
+</button>
+</div>
+<!-- Precedence Explainer Banner -->
+<div class="rounded-xl bg-secondary-fixed/40 border border-secondary-fixed-dim px-4 py-3.5 flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-on-secondary-fixed-variant shrink-0 mt-0.5">info</span>
+<p class="text-sm text-on-secondary-fixed-variant leading-relaxed">
+<span class="font-semibold">Precedence Rule: EVENT &gt; ORGANIZER &gt; GLOBAL</span> — Most specific active rule applies per transaction. Historical <code class="font-mono-code text-xs bg-surface-container-lowest/80 px-1.5 py-0.5 rounded border border-secondary-fixed-dim">commission_records</code> are immutable snapshots and are never retroactively altered.
+        </p>
+</div>
+<!-- Segmented Scope Filter & Status Bar -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-wrap items-center justify-between gap-4">
+<!-- Scope Tabs -->
+<div aria-label="Scope filter" class="flex items-center gap-1.5 bg-surface-container-low p-1 rounded-lg" role="tablist">
+<button class="scope-tab px-3.5 py-1.5 rounded-md text-sm font-semibold bg-surface-container-lowest text-secondary shadow-sm transition-all" data-scope="ALL" type="button">
+            All Scopes (6)
+          </button>
+<button class="scope-tab px-3.5 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all" data-scope="GLOBAL" type="button">
+            GLOBAL
+          </button>
+<button class="scope-tab px-3.5 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all" data-scope="ORGANIZER" type="button">
+            ORGANIZER
+          </button>
+<button class="scope-tab px-3.5 py-1.5 rounded-md text-sm font-medium text-on-surface-variant hover:text-on-surface transition-all" data-scope="EVENT" type="button">
+            EVENT
+          </button>
+</div>
+<!-- Active Filter Toggle -->
+<div class="flex items-center gap-3">
+<span class="text-xs font-medium text-on-surface-variant">Status Filter:</span>
+<div class="inline-flex items-center rounded-lg border border-outline-variant bg-surface-container-low p-0.5">
+<button class="status-filter px-3 py-1 rounded-md text-xs font-semibold bg-surface-container-lowest text-on-surface shadow-sm transition-all" id="filter-active-only" type="button">
+              Active Only
+            </button>
+<button class="status-filter px-3 py-1 rounded-md text-xs font-medium text-on-surface-variant hover:text-on-surface transition-all" id="filter-all-status" type="button">
+              All
+            </button>
+</div>
+</div>
+</div>
+<!-- Two-Column Body -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left 8 cols: Commission Rules Table Card -->
+<div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low/60 text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+<th class="py-3.5 px-4">Scope</th>
+<th class="py-3.5 px-4">Target</th>
+<th class="py-3.5 px-4 text-right">Rate</th>
+<th class="py-3.5 px-4">Status</th>
+<th class="py-3.5 px-4">Created</th>
+<th class="py-3.5 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-sm" id="rules-table-body">
+<!-- Row 1: GLOBAL -->
+<tr class="rule-row hover:bg-surface-container-low/40 transition-colors" data-scope="GLOBAL" data-status="ACTIVE">
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-primary-fixed text-on-primary-fixed">
+                      GLOBAL
+                    </span>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Platform Default (Seeded)</div>
+</td>
+<td class="py-4 px-4 text-right font-mono-code font-semibold text-on-surface tabular-nums">
+                    10.00%
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                    Jan 01, 2026
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="text-xs font-semibold text-secondary hover:text-on-secondary-fixed-variant px-2 py-1 rounded hover:bg-secondary-fixed/40 transition-colors" type="button">
+                        Edit Rate
+                      </button>
+<div class="relative group inline-flex items-center">
+<button class="inline-flex items-center gap-1 text-xs font-medium text-outline bg-surface-container-low px-2 py-1 rounded cursor-not-allowed opacity-75" disabled="" type="button">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+<span>Deactivate</span>
+</button>
+<div class="pointer-events-none absolute bottom-full right-0 mb-1.5 w-56 rounded-lg bg-inverse-surface text-inverse-on-surface text-xs px-2.5 py-1.5 shadow-md opacity-100 z-10 text-left">
+                          Cannot deactivate last active GLOBAL rule
+                        </div>
+</div>
+</div>
+</td>
+</tr>
+<!-- Row 2: ORGANIZER -->
+<tr class="rule-row hover:bg-surface-container-low/40 transition-colors" data-scope="ORGANIZER" data-status="ACTIVE">
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                      ORGANIZER
+                    </span>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Abebe Events PLC</div>
+</td>
+<td class="py-4 px-4 text-right font-mono-code font-semibold text-on-surface tabular-nums">
+                    8.50%
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                    Feb 15, 2026
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="text-xs font-semibold text-secondary hover:text-on-secondary-fixed-variant px-2 py-1 rounded hover:bg-secondary-fixed/40 transition-colors" type="button">
+                        Edit Rate
+                      </button>
+<button class="text-xs font-semibold text-error hover:bg-error-container/50 px-2 py-1 rounded transition-colors" type="button">
+                        Deactivate
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Row 3: EVENT -->
+<tr class="rule-row hover:bg-surface-container-low/40 transition-colors" data-scope="EVENT" data-status="ACTIVE">
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                      EVENT
+                    </span>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">EthioTech Innovation Summit</div>
+<div class="text-xs text-on-surface-variant">Skylight Hotel</div>
+</td>
+<td class="py-4 px-4 text-right font-mono-code font-semibold text-on-surface tabular-nums">
+                    6.00%
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                    Aug 01, 2026
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="text-xs font-semibold text-secondary hover:text-on-secondary-fixed-variant px-2 py-1 rounded hover:bg-secondary-fixed/40 transition-colors" type="button">
+                        Edit Rate
+                      </button>
+<button class="text-xs font-semibold text-error hover:bg-error-container/50 px-2 py-1 rounded transition-colors" type="button">
+                        Deactivate
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Row 4: EVENT -->
+<tr class="rule-row hover:bg-surface-container-low/40 transition-colors" data-scope="EVENT" data-status="ACTIVE">
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                      EVENT
+                    </span>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Addis Run Charity Gala</div>
+<div class="text-xs text-on-surface-variant">Millennium Hall</div>
+</td>
+<td class="py-4 px-4 text-right font-mono-code font-semibold text-on-surface tabular-nums">
+                    2.50%
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                      Active
+                    </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                    Aug 10, 2026
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="text-xs font-semibold text-secondary hover:text-on-secondary-fixed-variant px-2 py-1 rounded hover:bg-secondary-fixed/40 transition-colors" type="button">
+                        Edit Rate
+                      </button>
+<button class="text-xs font-semibold text-error hover:bg-error-container/50 px-2 py-1 rounded transition-colors" type="button">
+                        Deactivate
+                      </button>
+</div>
+</td>
+</tr>
+<!-- Row 5: ORGANIZER (Inactive) -->
+<tr class="rule-row hover:bg-surface-container-low/40 transition-colors" data-scope="ORGANIZER" data-status="INACTIVE">
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                      ORGANIZER
+                    </span>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface-variant">Rift Valley Expo Organizers</div>
+</td>
+<td class="py-4 px-4 text-right font-mono-code font-semibold text-on-surface-variant tabular-nums">
+                    12.00%
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface-variant">
+                      Inactive
+                    </span>
+</td>
+<td class="py-4 px-4 whitespace-nowrap text-on-surface-variant">
+                    Jul 05, 2026
+                  </td>
+<td class="py-4 px-4 whitespace-nowrap text-right text-on-surface-variant">
+                    —
+                  </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right 4 cols: + Create Commission Rule Panel Card -->
+<aside class="col-span-12 lg:col-span-4 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 space-y-5">
+<div>
+<h2 class="text-lg font-bold text-on-surface font-headline">Create / Replace Active Rule</h2>
+<p class="text-xs text-on-surface-variant mt-1">
+              At most one active rule per target is permitted.
+            </p>
+</div>
+<form class="space-y-4" id="create-rule-form" onsubmit="event.preventDefault();">
+<!-- Scope Type Selector -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-2">Scope Type *</label>
+<div class="grid grid-cols-3 gap-2">
+<button class="form-scope-btn py-2 px-2.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors" data-form-scope="GLOBAL" type="button">
+                  GLOBAL
+                </button>
+<button class="form-scope-btn py-2 px-2.5 rounded-lg border border-outline-variant text-xs font-semibold text-on-surface-variant hover:bg-surface-container-low transition-colors" data-form-scope="ORGANIZER" type="button">
+                  ORGANIZER
+                </button>
+<button class="form-scope-btn py-2 px-2.5 rounded-lg border-2 border-secondary bg-secondary-fixed/40 text-xs font-semibold text-secondary transition-colors" data-form-scope="EVENT" type="button">
+                  EVENT
+                </button>
+</div>
+</div>
+<!-- Target Event Dropdown -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="target-event">Select Event *</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface px-3 py-2.5 focus:border-secondary focus:ring-secondary" id="target-event">
+<option selected="">Addis Jazz &amp; Soul Night 2026 · Abebe Events PLC</option>
+<option>EthioTech Innovation Summit · Skylight Hotel</option>
+<option>Addis Run Charity Gala · Millennium Hall</option>
+</select>
+</div>
+<!-- Commission Rate Input -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="rate-input">Rate (%) *</label>
+<div class="relative">
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-mono-code font-semibold text-on-surface px-3 py-2.5 pr-9 focus:border-secondary focus:ring-secondary tabular-nums" id="rate-input" max="100" min="0" step="0.01" type="number" value="7.50"/>
+<span class="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-mono-code text-on-surface-variant">%</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1.5">0.00% to 100.00%</p>
+</div>
+<!-- Primary CTA -->
+<button class="w-full py-2.5 px-4 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:bg-secondary-container active:scale-95 transition-all" type="submit">
+              Save Commission Rule
+            </button>
+</form>
+</aside>
+</div>
+</main>
+</div>
+<script>
+    (function () {
+      const scopeTabs = document.querySelectorAll('.scope-tab');
+      const statusButtons = document.querySelectorAll('.status-filter');
+      const rows = document.querySelectorAll('.rule-row');
+      const formScopeBtns = document.querySelectorAll('.form-scope-btn');
+
+      let currentScope = 'ALL';
+      let activeOnly = true;
+
+      function applyFilters() {
+        rows.forEach((row) => {
+          const rowScope = row.getAttribute('data-scope');
+          const rowStatus = row.getAttribute('data-status');
+          const scopeMatch = currentScope === 'ALL' || rowScope === currentScope;
+          const statusMatch = !activeOnly || rowStatus === 'ACTIVE';
+          row.style.display = scopeMatch && statusMatch ? '' : 'none';
+        });
+      }
+
+      scopeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          currentScope = tab.getAttribute('data-scope');
+          scopeTabs.forEach((t) => {
+            t.classList.remove('bg-surface-container-lowest', 'text-secondary', 'shadow-sm', 'font-semibold');
+            t.classList.add('text-on-surface-variant', 'font-medium');
+          });
+          tab.classList.add('bg-surface-container-lowest', 'text-secondary', 'shadow-sm', 'font-semibold');
+          tab.classList.remove('text-on-surface-variant', 'font-medium');
+          applyFilters();
+        });
+      });
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeOnly = btn.id === 'filter-active-only';
+          statusButtons.forEach((b) => {
+            b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm', 'font-semibold');
+            b.classList.add('text-on-surface-variant', 'font-medium');
+          });
+          btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm', 'font-semibold');
+          btn.classList.remove('text-on-surface-variant', 'font-medium');
+          applyFilters();
+        });
+      });
+
+      formScopeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          formScopeBtns.forEach((b) => {
+            b.classList.remove('border-2', 'border-secondary', 'bg-secondary-fixed/40', 'text-secondary');
+            b.classList.add('border', 'border-outline-variant', 'text-on-surface-variant');
+          });
+          btn.classList.add('border-2', 'border-secondary', 'bg-secondary-fixed/40', 'text-secondary');
+          btn.classList.remove('border', 'border-outline-variant', 'text-on-surface-variant');
+        });
+      });
+
+      applyFilters();
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TKT-8F3A-92C1 — Electronic Ticket Pass | DAFTECH</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-fixed-variant": "#005049",
+            "on-secondary": "#ffffff",
+            "on-secondary-fixed": "#001551",
+            "on-tertiary-container": "#7be7d9",
+            "on-primary": "#ffffff",
+            "primary-container": "#455d80",
+            "surface-container-high": "#e6e8ea",
+            "error": "#ba1a1a",
+            "surface-variant": "#e0e3e5",
+            "on-error-container": "#93000a",
+            "primary-fixed": "#d4e3ff",
+            "secondary": "#1d4ed8",
+            "surface-container-low": "#f2f4f6",
+            "surface": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#434655",
+            "inverse-surface": "#2d3133",
+            "inverse-primary": "#b0c8f0",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-background": "#191c1e",
+            "tertiary-fixed": "#89f5e7",
+            "on-primary-fixed-variant": "#304869",
+            "on-error": "#ffffff",
+            "outline-variant": "#c4c5d7",
+            "error-container": "#ffdad6",
+            "inverse-on-surface": "#eff1f3",
+            "outline": "#747686",
+            "on-tertiary": "#ffffff",
+            "secondary-container": "#4069f2",
+            "on-secondary-fixed-variant": "#0039b5",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "background": "#f7f9fb",
+            "on-secondary-container": "#fffbff",
+            "surface-container": "#eceef0",
+            "primary": "#2d4567",
+            "surface-container-highest": "#e0e3e5",
+            "tertiary-container": "#00685f",
+            "surface-tint": "#485f82",
+            "tertiary": "#004e47",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-primary-container": "#bed6ff",
+            "surface-bright": "#f7f9fb",
+            "on-tertiary-fixed": "#00201d",
+            "on-surface": "#191c1e",
+            "on-primary-fixed": "#001c3a",
+            "surface-dim": "#d8dadc",
+            "secondary-fixed": "#dce1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+<header class="bg-surface-container-lowest border-b border-outline-variant sticky top-0 z-30 h-16">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-xl font-bold tracking-tight text-primary font-headline" href="#">
+<span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center text-sm font-extrabold">D</span>
+<span>DAFTECH</span>
+</a>
+<nav class="hidden md:flex items-center gap-6 text-sm">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150" href="#">Browse Events</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150" href="#">My Orders</a>
+<a class="text-secondary font-semibold transition-colors duration-150" href="#">My Tickets</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors duration-150" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-on-secondary text-[11px] font-semibold flex items-center justify-center leading-none">3</span>
+</button>
+<div class="h-6 w-px bg-outline-variant hidden sm:block"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">ST</span>
+<span class="hidden sm:inline text-sm font-medium text-on-surface">Selamawit Tadesse</span>
+<i class="w-4 h-4 text-on-surface-variant hidden sm:inline" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-4xl mx-auto px-4 md:px-6 py-8">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-on-surface-variant mb-4">
+<a class="hover:text-primary transition-colors" href="#">My Tickets</a>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<span class="font-mono font-medium text-on-surface">TKT-8F3A-92C1</span>
+</nav>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<a class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-medium text-on-surface hover:bg-surface-container-low transition-colors duration-150 w-fit" href="#">
+<i class="w-4 h-4" data-lucide="arrow-left" stroke-width="1.75"></i>
+<span>Back to My Tickets</span>
+</a>
+<button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:bg-secondary-container active:scale-95 transition-all duration-150 shadow-sm" onclick="window.print()" type="button">
+<i class="w-4 h-4" data-lucide="download" stroke-width="1.75"></i>
+<span>Download PDF Ticket</span>
+</button>
+</div>
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+<div class="bg-primary text-on-primary p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<p class="text-xs font-semibold tracking-wider uppercase text-primary-fixed mb-1">DAFTECH ELECTRONIC PASS</p>
+<h1 class="text-2xl font-bold tracking-tight text-on-primary font-headline">Addis Jazz &amp; Soul Night 2026</h1>
+</div>
+<div class="shrink-0">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide bg-tertiary-fixed text-on-tertiary-fixed-variant border border-tertiary-fixed-dim">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            VALID
+          </span>
+</div>
+</div>
+<div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+<div class="md:col-span-7 flex flex-col justify-between gap-6">
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex items-center justify-between">
+<div>
+<p class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant mb-1">TICKET NUMBER</p>
+<p class="font-mono text-xl font-bold text-on-surface tracking-tight">TKT-8F3A-92C1</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface-variant hover:text-primary transition-colors" id="copyTicketBtn" title="Copy Ticket Number" type="button">
+<i class="w-3.5 h-3.5" data-lucide="copy" stroke-width="1.75"></i>
+<span id="copyTicketText">Copy</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+<div>
+<p class="text-xs font-medium text-on-surface-variant mb-1.5 flex items-center gap-1.5">
+<i class="w-4 h-4 text-primary" data-lucide="calendar" stroke-width="1.75"></i>
+<span>Event Date &amp; Time</span>
+</p>
+<p class="text-sm font-semibold text-on-surface">Aug 18, 2026 · 6:00 PM – 11:00 PM</p>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant mb-1.5 flex items-center gap-1.5">
+<i class="w-4 h-4 text-primary" data-lucide="map-pin" stroke-width="1.75"></i>
+<span>Venue</span>
+</p>
+<p class="text-sm font-semibold text-on-surface">Millennium Hall, Addis Ababa</p>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant mb-1">Ticket Category</p>
+<p class="text-sm font-semibold text-on-surface">VIP Package</p>
+<p class="text-xs text-on-surface-variant mt-0.5 leading-relaxed">Reserved seating, priority gate entry, welcome drink</p>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant mb-1">Attendee / Holder</p>
+<p class="text-sm font-semibold text-on-surface">Selamawit Tadesse</p>
+</div>
+</div>
+<div class="border-t border-surface-container-high pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-on-surface-variant">
+<span>Order Reference: <strong class="font-mono font-semibold text-on-surface">ORD-2026-00412</strong></span>
+<span class="text-outline-variant">·</span>
+<span>Amount Paid: <strong class="font-semibold text-on-surface">ETB 3,000.00</strong></span>
+<span class="text-outline-variant">·</span>
+<span>Issued: <strong class="font-medium text-on-surface">Aug 18, 2026 · 14:22</strong></span>
+</div>
+</div>
+<div class="md:col-span-5">
+<div class="bg-surface-container-low rounded-xl border border-outline-variant p-6 flex flex-col items-center justify-center text-center h-full">
+<div class="bg-surface-container-lowest p-5 border border-outline-variant rounded-xl mb-4">
+<svg aria-label="QR Code for TKT-8F3A-92C1" class="w-40 h-40 text-on-surface" fill="currentColor" viewbox="0 0 21 21">
+<path d="M0 0h7v7H0V0zm1 1v5h5V1H1zm1 1h3v3H2V2z"></path>
+<path d="M14 0h7v7h-7V0zm1 1v5h5V1h-5zm1 1h3v3h-3V2z"></path>
+<path d="M0 14h7v7H0v-7zm1 1v5h5v-5H1zm1 1h3v3H2v-3z"></path>
+<path d="M8 0h1v1H8V0zm2 0h2v1h-2V0zm1 2h1v2h-1V2zm-3 1h2v1H8V3zm1 2h1v2H9V5zm2 1h2v1h-2V6z"></path>
+<path d="M0 8h1v2H0V8zm2 0h1v1H2V8zm2 0h2v1H4V8zm3 0h1v2H7V8zm2 0h2v1H9V8zm3 0h1v2h-1V8zm2 0h2v1h-2V8zm3 0h2v2h-2V8z"></path>
+<path d="M1 10h2v1H1v-1zm3 0h1v2H4v-2zm2 1h2v1H6v-1zm3-1h2v2H9v-2zm3 1h2v1h-2v-1zm3-1h2v1h-2v-1zm3 1h2v2h-2v-2z"></path>
+<path d="M0 12h2v1H0v-1zm3 0h2v1H3v-1zm3 0h1v1H6v-1zm2 0h2v1H8v-1zm3 0h2v1h-2v-1zm3 0h1v1h-1v-1zm2 0h2v1h-2v-1z"></path>
+<path d="M8 14h1v2H8v-2zm2 0h2v1h-2v-1zm3 0h2v2h-2v-2zm3 0h2v1h-2v-1zm3 0h2v2h-2v-2z"></path>
+<path d="M8 17h2v1H8v-1zm3-1h1v2h-1v-2zm2 1h2v1h-2v-1zm3-1h2v2h-2v-2zm3 1h2v1h-2v-1z"></path>
+<path d="M8 19h1v2H8v-2zm2 0h2v2h-2v-2zm3 0h1v2h-1v-2zm2 0h2v1h-2v-1zm3 0h3v2h-3v-2z"></path>
+</svg>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed max-w-[240px] mb-3">
+              Present this QR code at the Millennium Hall entrance for verification.
+            </p>
+<span class="font-mono text-[11px] text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-lg border border-outline-variant">
+              v1.TKT-8F3A-92C1.hmac
+            </span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low border-t border-outline-variant px-6 md:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2 text-xs text-on-surface-variant">
+<i class="w-4 h-4 text-tertiary shrink-0" data-lucide="shield-check" stroke-width="1.75"></i>
+<span>Cryptographically signed electronic ticket · Valid for single entrance check-in.</span>
+</div>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container active:scale-95 transition-all duration-150 shrink-0" onclick="window.print()" type="button">
+<i class="w-3.5 h-3.5" data-lucide="download" stroke-width="1.75"></i>
+<span>Download PDF Ticket</span>
+</button>
+</div>
+</section>
+</main>
+<script>
+    lucide.createIcons();
+
+    const copyBtn = document.getElementById('copyTicketBtn');
+    const copyText = document.getElementById('copyTicketText');
+    if (copyBtn && copyText) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText('TKT-8F3A-92C1');
+        copyText.textContent = 'Copied';
+        setTimeout(() => {
+          copyText.textContent = 'Copy';
+        }, 1800);
+      });
+    }
+  </script>
+</body></html>

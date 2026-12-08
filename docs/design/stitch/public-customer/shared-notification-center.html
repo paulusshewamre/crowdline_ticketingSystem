@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Notifications — DAFTECH Event Ticketing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#e0e3e5",
+            "on-primary-fixed": "#001c3a",
+            "surface": "#f7f9fb",
+            "tertiary-container": "#00685f",
+            "surface-tint": "#485f82",
+            "surface-bright": "#f7f9fb",
+            "background": "#f7f9fb",
+            "surface-container-high": "#e6e8ea",
+            "secondary": "#1d4ed8",
+            "inverse-primary": "#b0c8f0",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-container-lowest": "#ffffff",
+            "inverse-on-surface": "#eff1f3",
+            "surface-container-highest": "#e0e3e5",
+            "on-error": "#ffffff",
+            "on-primary-fixed-variant": "#304869",
+            "on-background": "#191c1e",
+            "on-primary-container": "#bed6ff",
+            "on-secondary-fixed-variant": "#0039b5",
+            "tertiary": "#004e47",
+            "on-secondary-fixed": "#001551",
+            "on-primary": "#ffffff",
+            "secondary-container": "#4069f2",
+            "tertiary-fixed": "#89f5e7",
+            "primary-fixed-dim": "#b0c8f0",
+            "outline-variant": "#c4c5d7",
+            "outline": "#747686",
+            "inverse-surface": "#2d3133",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#7be7d9",
+            "on-surface-variant": "#434655",
+            "surface-dim": "#d8dadc",
+            "on-surface": "#191c1e",
+            "surface-container": "#eceef0",
+            "on-secondary": "#ffffff",
+            "primary": "#2d4567",
+            "surface-container-low": "#f2f4f6",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-secondary-container": "#fffbff",
+            "primary-fixed": "#d4e3ff",
+            "secondary-fixed": "#dce1ff",
+            "primary-container": "#455d80",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-fixed-dim": "#b7c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-id {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<!-- Top Navigation Bar -->
+<header class="sticky top-0 z-30 w-full bg-surface-container-lowest border-b border-outline-variant/60">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
+<!-- Left: Brand + Nav Links -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 group" href="#">
+<span class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-on-primary font-bold text-sm tracking-tight">
+            D
+          </span>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">Browse Events</a>
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">My Orders</a>
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">My Tickets</a>
+</nav>
+</div>
+<!-- Right: Active Notification Bell + User Menu -->
+<div class="flex items-center gap-4">
+<a aria-label="Notifications" class="relative p-2 rounded-lg bg-secondary-fixed/50 text-secondary transition-colors duration-150" href="#">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center rounded-full bg-error text-on-error text-[11px] font-semibold leading-none" id="nav-unread-badge">3</span>
+</a>
+<div class="h-5 w-px bg-outline-variant/60 hidden sm:block"></div>
+<button class="flex items-center gap-2.5 pl-1 pr-2 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-semibold flex items-center justify-center tracking-wide">
+            ST
+          </span>
+<span class="hidden sm:inline text-sm font-medium text-on-surface">Selamawit Tadesse</span>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="max-w-4xl mx-auto px-4 md:px-6 py-8">
+<!-- Page Header -->
+<div class="mb-6">
+<div class="flex items-center gap-3 mb-1.5">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">Notifications</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-fixed/60 text-secondary" id="header-unread-badge">
+          3 Unread
+        </span>
+</div>
+<p class="text-sm text-on-surface-variant">
+        Stay updated on ticket confirmations, event changes, and review decisions.
+      </p>
+</div>
+<!-- Filter Toolbar -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+<div aria-label="Filter notifications" class="inline-flex items-center p-1 rounded-lg bg-surface-container-low" role="tablist">
+<button class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="all" type="button">
+          All (6)
+        </button>
+<button class="filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-lowest text-secondary shadow-sm transition-colors duration-150" data-filter="unread" type="button">
+          Unread (3)
+        </button>
+<button class="filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter="read" type="button">
+          Read (3)
+        </button>
+</div>
+<span class="text-xs font-medium text-on-surface-variant px-1">
+        Page 1 of 1
+      </span>
+</div>
+<!-- Notifications List Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 divide-y divide-surface-container overflow-hidden" id="notifications-list">
+<!-- 1. UNREAD: Ticket Purchase Confirmed -->
+<article class="notification-row bg-secondary-fixed/25 px-5 py-4 flex items-start gap-4 transition-colors duration-150" data-status="unread">
+<div class="relative mt-0.5 flex-shrink-0 w-9 h-9 rounded-lg bg-tertiary-fixed/50 text-tertiary flex items-center justify-center">
+<i class="w-5 h-5" data-lucide="check-circle" stroke-width="1.75"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="unread-dot w-2 h-2 rounded-full bg-secondary flex-shrink-0"></span>
+<h2 class="text-sm font-semibold text-on-surface">
+                Ticket Purchase Confirmed — <span class="font-mono-id font-medium">ORD-2026-00398</span>
+</h2>
+</div>
+<button class="mark-read-btn flex-shrink-0 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:border-secondary hover:text-secondary transition-colors duration-150 active:scale-95" type="button">
+              Mark as Read
+            </button>
+</div>
+<p class="mt-1 text-sm text-on-surface-variant leading-relaxed">
+            Your SkyPay payment (ETB 2,200.00) for EthioTech Innovation Summit at Ethiopian Skylight Hotel is verified. 1 electronic ticket is ready to download.
+          </p>
+<p class="mt-2 text-xs text-outline font-medium">
+            12 minutes ago · Aug 18, 2026
+          </p>
+</div>
+</article>
+<!-- 2. UNREAD: Refund Required -->
+<article class="notification-row bg-secondary-fixed/25 px-5 py-4 flex items-start gap-4 transition-colors duration-150" data-status="unread">
+<div class="relative mt-0.5 flex-shrink-0 w-9 h-9 rounded-lg bg-error-container/50 text-on-error-container flex items-center justify-center">
+<i class="w-5 h-5" data-lucide="alert-triangle" stroke-width="1.75"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="unread-dot w-2 h-2 rounded-full bg-secondary flex-shrink-0"></span>
+<h2 class="text-sm font-semibold text-on-surface">
+                Refund Required — Order <span class="font-mono-id font-medium">ORD-2026-00412</span>
+</h2>
+</div>
+<button class="mark-read-btn flex-shrink-0 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:border-secondary hover:text-secondary transition-colors duration-150 active:scale-95" type="button">
+              Mark as Read
+            </button>
+</div>
+<p class="mt-1 text-sm text-on-surface-variant leading-relaxed">
+            Your SkyPay payment for Addis Jazz &amp; Soul Night 2026 succeeded, but tickets could not be issued. An administrator has been alerted to process your manual refund of ETB 6,000.00.
+          </p>
+<p class="mt-2 text-xs text-outline font-medium">
+            1 hour ago · Aug 18, 2026
+          </p>
+</div>
+</article>
+<!-- 3. UNREAD: Event Suspended -->
+<article class="notification-row bg-secondary-fixed/25 px-5 py-4 flex items-start gap-4 transition-colors duration-150" data-status="unread">
+<div class="relative mt-0.5 flex-shrink-0 w-9 h-9 rounded-lg bg-error-container/60 text-error flex items-center justify-center">
+<i class="w-5 h-5" data-lucide="pause-circle" stroke-width="1.75"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-4">
+<div class="flex items-center gap-2">
+<span aria-hidden="true" class="unread-dot w-2 h-2 rounded-full bg-secondary flex-shrink-0"></span>
+<h2 class="text-sm font-semibold text-on-surface">
+                Event Suspended: Meskel Square Music Festival
+              </h2>
+</div>
+<button class="mark-read-btn flex-shrink-0 px-2.5 py-1 rounded-lg border border-outline-variant bg-surface-container-lowest text-xs font-medium text-on-surface hover:border-secondary hover:text-secondary transition-colors duration-150 active:scale-95" type="button">
+              Mark as Read
+            </button>
+</div>
+<p class="mt-1 text-sm text-on-surface-variant leading-relaxed">
+            An administrator temporarily suspended Meskel Square Music Festival at Ghion Hotel Grounds. Your valid ticket <span class="font-mono-id text-on-surface font-medium">TKT-7C2D-55A4</span> is currently suspended pending resolution.
+          </p>
+<p class="mt-2 text-xs text-outline font-medium">
+            Yesterday · Aug 17, 2026
+          </p>
+</div>
+</article>
+<!-- 4. READ: Organizer Profile Approved -->
+<article class="notification-row bg-surface-container-lowest px-5 py-4 flex items-start gap-4 transition-colors duration-150" data-status="read">
+<div class="mt-0.5 flex-shrink-0 w-9 h-9 rounded-lg bg-tertiary-fixed/40 text-tertiary flex items-center justify-center">
+<i class="w-5 h-5" data-lucide="building-2" stroke-width="1.75"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-4">
+<h2 class="text-sm font-medium text-on-surface">
+              Organizer Profile Approved — Abebe Events PLC
+            </h2>
+<span class="read-label flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium text-outline">
+<i class="w-3.5 h-3.5" data-lucide="check" stroke-width="1.75"></i>
+              Read
+            </span>
+</div>
+<p class="mt-1 text-sm text-on-surface-variant leading-relaxed">
+            Your organization profile and legal documents have been approved by an administrator. You can now create and submit events.
+          </p>
+<p class="mt-2 text-xs text-outline font-medium">
+            Aug 10, 2026
+          </p>
+</div>
+</article>
+<!-- 5. READ: Event Corrections Requested -->
+<article class="notification-row bg-surface-container-lowest px-5 py-4 flex items-start gap-4 transition-colors duration-150" data-status="read">
+<div class="mt-0.5 flex-shrink-0 w-9 h-9 rounded-lg bg-surface-container-low text-on-surface-variant flex items-center justify-center">
+<i class="w-5 h-5" data-lucide="file-edit" stroke-width="1.75"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-start justify-between gap-4">
+<h2 class="text-sm font-medium text-on-surface">
+              Event Corrections Requested — Sheger Cultural Arts Expo
+            </h2>
+<span class="read-label flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium text-outline">
+<i class="w-3.5 h-3.5" data-lucide="check" stroke-width="1.75"></i>
+              Read
+            </span>
+</div>
+<p class="mt-1 text-sm text-on-surface-variant leading-relaxed">
+            Admin requested updates to venue capacity breakdown before final approval.
+          </p>
+<p class="mt-2 text-xs text-outline font-medium">
+            Aug 04, 2026
+          </p>
+</div>
+</article>
+</div>
+<!-- Pagination Footer -->
+<div class="mt-4 flex items-center justify-between px-1">
+<p class="text-xs font-medium text-on-surface-variant" id="pagination-summary">
+        Showing 1–5 of 5 notifications
+      </p>
+</div>
+</main>
+<script>
+    lucide.createIcons();
+
+    (function () {
+      const rows = Array.from(document.querySelectorAll('.notification-row'));
+      const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+      const navBadge = document.getElementById('nav-unread-badge');
+      const headerBadge = document.getElementById('header-unread-badge');
+      const paginationSummary = document.getElementById('pagination-summary');
+
+      let currentFilter = 'all';
+
+      function updateCounts() {
+        const unreadCount = rows.filter(r => r.dataset.status === 'unread').length;
+        const readCount = rows.filter(r => r.dataset.status === 'read').length;
+
+        if (unreadCount > 0) {
+          navBadge.textContent = unreadCount;
+          navBadge.classList.remove('hidden');
+          headerBadge.textContent = `${unreadCount} Unread`;
+          headerBadge.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+          headerBadge.textContent = '0 Unread';
+        }
+
+        filterTabs.forEach(tab => {
+          const type = tab.dataset.filter;
+          if (type === 'all') tab.textContent = `All (${rows.length + 1})`;
+          if (type === 'unread') tab.textContent = `Unread (${unreadCount})`;
+          if (type === 'read') tab.textContent = `Read (${readCount + 1})`;
+        });
+      }
+
+      function applyFilter(filter) {
+        currentFilter = filter;
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+          const status = row.dataset.status;
+          const show = filter === 'all' || status === filter;
+          row.classList.toggle('hidden', !show);
+          if (show) visibleCount++;
+        });
+
+        filterTabs.forEach(tab => {
+          const isActive = tab.dataset.filter === filter;
+          if (isActive) {
+            tab.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-lowest text-secondary shadow-sm transition-colors duration-150';
+          } else {
+            tab.className = 'filter-tab px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150';
+          }
+        });
+
+        paginationSummary.textContent = visibleCount > 0
+          ? `Showing 1–${visibleCount} of ${visibleCount} notifications`
+          : 'No notifications in this view';
+      }
+
+      rows.forEach(row => {
+        const btn = row.querySelector('.mark-read-btn');
+        if (!btn) return;
+
+        btn.addEventListener('click', () => {
+          row.dataset.status = 'read';
+          row.classList.remove('bg-secondary-fixed/25');
+          row.classList.add('bg-surface-container-lowest');
+
+          const dot = row.querySelector('.unread-dot');
+          if (dot) dot.remove();
+
+          const title = row.querySelector('h2');
+          if (title) {
+            title.classList.remove('font-semibold');
+            title.classList.add('font-medium');
+          }
+
+          const readSpan = document.createElement('span');
+          readSpan.className = 'read-label flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium text-outline';
+          readSpan.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5" stroke-width="1.75"></i> Read';
+          btn.replaceWith(readSpan);
+          lucide.createIcons();
+
+          updateCounts();
+          if (currentFilter === 'unread') {
+            applyFilter('unread');
+          }
+        });
+      });
+
+      filterTabs.forEach(tab => {
+        tab.addEventListener('click', () => applyFilter(tab.dataset.filter));
+      });
+    })();
+  </script>
+</body></html>

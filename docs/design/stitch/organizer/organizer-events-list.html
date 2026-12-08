@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>My Events — DAFTECH Organizer Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#b0c8f0",
+            "on-background": "#191c1e",
+            "on-secondary-fixed": "#001551",
+            "surface": "#f7f9fb",
+            "on-tertiary-fixed-variant": "#005049",
+            "outline-variant": "#c4c5d7",
+            "primary": "#2d4567",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "error-container": "#ffdad6",
+            "surface-dim": "#d8dadc",
+            "surface-container-high": "#e6e8ea",
+            "primary-container": "#455d80",
+            "primary-fixed": "#d4e3ff",
+            "surface-bright": "#f7f9fb",
+            "inverse-on-surface": "#eff1f3",
+            "background": "#f7f9fb",
+            "on-primary-fixed-variant": "#304869",
+            "secondary-container": "#4069f2",
+            "on-primary-container": "#bed6ff",
+            "tertiary": "#004e47",
+            "tertiary-container": "#00685f",
+            "inverse-surface": "#2d3133",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#b7c4ff",
+            "surface-container-highest": "#e0e3e5",
+            "surface-variant": "#e0e3e5",
+            "tertiary-fixed": "#89f5e7",
+            "on-primary-fixed": "#001c3a",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#7be7d9",
+            "on-surface-variant": "#434655",
+            "secondary": "#1d4ed8",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#485f82",
+            "on-secondary-container": "#fffbff",
+            "on-surface": "#191c1e",
+            "on-tertiary-fixed": "#00201d",
+            "primary-fixed-dim": "#b0c8f0",
+            "surface-container": "#eceef0",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "outline": "#747686",
+            "secondary-fixed": "#dce1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0">
+<div>
+<!-- Deep Navy Brand Header -->
+<div class="bg-primary px-5 py-4 flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-bold text-lg tracking-tight">
+          D
+        </div>
+<div>
+<div class="text-on-primary font-bold text-lg tracking-tight leading-tight">DAFTECH</div>
+<div class="text-on-primary-container text-xs font-medium tracking-wide">Organizer Portal</div>
+</div>
+</div>
+<!-- Sidebar Navigation -->
+<nav aria-label="Organizer Navigation" class="p-3 space-y-1 mt-2">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed text-secondary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">event</span>
+<span>My Events</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Sales &amp; Transactions</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+<span>Entrance Check-In</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">business</span>
+<span>Organization Profile</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</div>
+<span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-error text-on-error tabular-nums">2</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low">
+<div class="flex items-center justify-between text-xs text-on-surface-variant font-medium">
+<span>ETB Currency · Phase 1 v4.0</span>
+<span class="w-2 h-2 rounded-full bg-tertiary" title="System Online"></span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Organizer</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">My Events</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<!-- Account Menu -->
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-bold tracking-wider">
+            DM
+          </div>
+<div class="flex items-center gap-2.5">
+<span class="text-sm font-semibold text-on-surface">Dawit Mekonnen</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed tracking-wide">
+              APPROVED
+            </span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">expand_more</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold text-on-surface tracking-tight">My Events</h1>
+<p class="text-sm text-on-surface-variant mt-1">Manage your draft, submitted, approved, and suspended events.</p>
+</div>
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:bg-on-secondary-fixed-variant transition-colors shadow-sm active:scale-95" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Create Event</span>
+</button>
+</div>
+<!-- Filter Bar Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<!-- Status Filter Pills -->
+<div class="flex flex-wrap items-center gap-2" id="status-filters">
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-on-primary transition-colors" data-status="ALL" type="button">
+            All (6)
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="DRAFT" type="button">
+            DRAFT
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="PENDING_REVIEW" type="button">
+            PENDING_REVIEW
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="CHANGES_REQUESTED" type="button">
+            CHANGES_REQUESTED
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="APPROVED" type="button">
+            APPROVED
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="REJECTED" type="button">
+            REJECTED
+          </button>
+<button class="filter-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors" data-status="SUSPENDED" type="button">
+            SUSPENDED
+          </button>
+</div>
+<!-- Search Input -->
+<div class="relative w-full lg:w-72 shrink-0">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary" id="event-search" placeholder="Search event name or venue..." type="text"/>
+</div>
+</div>
+<!-- Events Table Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3.5 px-5">Event &amp; Category</th>
+<th class="py-3.5 px-4">Date &amp; Venue</th>
+<th class="py-3.5 px-4">Sold / Capacity</th>
+<th class="py-3.5 px-4">Status</th>
+<th class="py-3.5 px-4">Review / Suspension Notes</th>
+<th class="py-3.5 px-5 text-right">Quick Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-sm" id="events-table-body">
+<!-- Row 1: APPROVED -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="addis jazz &amp; soul night 2026 millennium hall addis ababa concert" data-status="APPROVED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Addis Jazz &amp; Soul Night 2026</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">CONCERT</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Aug 18, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Millennium Hall, Addis Ababa</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface text-xs">1,850 / 2,500 sold</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-tertiary rounded-full" style="width: 74%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed">
+                    APPROVED
+                  </span>
+</td>
+<td class="py-4 px-4">
+<span class="text-xs text-on-tertiary-fixed-variant font-medium">Approved · Live for ticket sales</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Edit
+                    </button>
+<button class="px-3 py-1.5 rounded-lg bg-tertiary text-on-tertiary text-xs font-semibold hover:bg-tertiary-container transition-colors" type="button">
+                      Verify Tickets
+                    </button>
+</div>
+</td>
+</tr>
+<!-- Row 2: PENDING_REVIEW -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="ethiotech innovation summit ethiopian skylight hotel conference" data-status="PENDING_REVIEW">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">EthioTech Innovation Summit</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">CONFERENCE</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Sep 04, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Ethiopian Skylight Hotel</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface-variant text-xs">0 / 1,200</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 0%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed-variant">
+                    PENDING_REVIEW
+                  </span>
+</td>
+<td class="py-4 px-4">
+<span class="text-xs text-on-surface-variant">Edits locked during admin review</span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+<!-- Row 3: CHANGES_REQUESTED -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="sheger cultural arts expo addis ababa exhibition center exhibition" data-status="CHANGES_REQUESTED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Sheger Cultural Arts Expo</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">EXHIBITION</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Sep 12, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Addis Ababa Exhibition Center</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface-variant text-xs">0 / 800</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 0%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-fixed text-on-primary-fixed-variant">
+                    CHANGES_REQUESTED
+                  </span>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-start gap-1.5 text-xs text-on-primary-fixed-variant font-medium">
+<span class="material-symbols-outlined text-[15px] shrink-0 mt-0.5">info</span>
+<span>Admin comment: Upload updated municipal venue permit</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-secondary text-secondary text-xs font-semibold hover:bg-secondary-fixed transition-colors" type="button">
+                    Edit &amp; Resubmit
+                  </button>
+</td>
+</tr>
+<!-- Row 4: SUSPENDED -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="meskel square music festival ghion hotel grounds festival" data-status="SUSPENDED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Meskel Square Music Festival</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">FESTIVAL</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Sep 26, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Ghion Hotel Grounds</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface text-xs">420 / 3,000</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-error rounded-full" style="width: 14%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-error-container text-on-error-container">
+                    SUSPENDED
+                  </span>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-start gap-1.5 text-xs text-on-error-container font-medium">
+<span class="material-symbols-outlined text-[15px] shrink-0 mt-0.5">warning</span>
+<span>Suspended: Pending sound permit verification</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+<!-- Row 5: DRAFT -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="east africa fintech forum science museum hall conference" data-status="DRAFT">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">East Africa FinTech Forum</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">CONFERENCE</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Oct 08, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Science Museum Hall</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface-variant text-xs">0 / 600</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 0%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface-variant">
+                    DRAFT
+                  </span>
+</td>
+<td class="py-4 px-4">
+<span class="text-xs text-on-surface-variant">Ready to submit (2 categories, 1 doc)</span>
+</td>
+<td class="py-4 px-5 text-right">
+<div class="inline-flex items-center justify-end gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Edit
+                    </button>
+<button class="px-3 py-1.5 rounded-lg border border-primary text-primary text-xs font-semibold hover:bg-primary-fixed transition-colors" type="button">
+                      Submit
+                    </button>
+</div>
+</td>
+</tr>
+<!-- Row 6: REJECTED -->
+<tr class="event-row hover:bg-surface-container-low/60 transition-colors" data-search="addis street food bazaar ghion hotel grounds other" data-status="REJECTED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Addis Street Food Bazaar</div>
+<div class="mt-1">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container text-on-surface-variant font-mono-code">OTHER</span>
+</div>
+</td>
+<td class="py-4 px-4">
+<div class="font-medium text-on-surface">Jul 15, 2026</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Ghion Hotel Grounds</div>
+</td>
+<td class="py-4 px-4">
+<div class="tabular-nums font-medium text-on-surface-variant text-xs">0 / 500</div>
+<div class="w-28 h-1.5 bg-surface-container-high rounded-full mt-1.5 overflow-hidden">
+<div class="h-full bg-outline rounded-full" style="width: 0%"></div>
+</div>
+</td>
+<td class="py-4 px-4">
+<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-error-container text-error">
+                    REJECTED
+                  </span>
+</td>
+<td class="py-4 px-4">
+<div class="flex items-start gap-1.5 text-xs text-error font-medium">
+<span class="material-symbols-outlined text-[15px] shrink-0 mt-0.5">cancel</span>
+<span>Rejected: Duplicate event submission</span>
+</div>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-5 py-3.5 bg-surface-container-low border-t border-outline-variant flex items-center justify-between text-xs text-on-surface-variant">
+<div class="font-medium" id="pagination-summary">Showing 1–6 of 6 events</div>
+<div class="flex items-center gap-2">
+<button class="px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-outline cursor-not-allowed" disabled="" type="button">Previous</button>
+<button class="px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-outline cursor-not-allowed" disabled="" type="button">Next</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    (function () {
+      const pills = document.querySelectorAll('.filter-pill');
+      const searchInput = document.getElementById('event-search');
+      const rows = document.querySelectorAll('.event-row');
+      const summary = document.getElementById('pagination-summary');
+
+      let activeStatus = 'ALL';
+
+      function applyFilters() {
+        const query = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const rowStatus = row.getAttribute('data-status');
+          const rowSearch = row.getAttribute('data-search') || '';
+          const matchesStatus = activeStatus === 'ALL' || rowStatus === activeStatus;
+          const matchesSearch = !query || rowSearch.includes(query);
+
+          if (matchesStatus && matchesSearch) {
+            row.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        if (visibleCount === 0) {
+          summary.textContent = 'Showing 0 of 6 events';
+        } else {
+          summary.textContent = `Showing 1–${visibleCount} of ${visibleCount} events`;
+        }
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          activeStatus = pill.getAttribute('data-status');
+
+          pills.forEach((p) => {
+            p.classList.remove('bg-primary', 'text-on-primary', 'font-semibold');
+            p.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
+          });
+
+          pill.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
+          pill.classList.add('bg-primary', 'text-on-primary', 'font-semibold');
+
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+    })();
+  </script>
+</body></html>

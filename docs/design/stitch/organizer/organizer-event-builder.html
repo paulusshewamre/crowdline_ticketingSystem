@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH — Unified Event Builder &amp; Detail | Organizer Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-primary": "#b0c8f0",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-primary": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "on-tertiary-container": "#7be7d9",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-surface": "#191c1e",
+            "secondary-fixed": "#dce1ff",
+            "on-background": "#191c1e",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-container": "#4069f2",
+            "surface-variant": "#e0e3e5",
+            "surface-tint": "#485f82",
+            "on-secondary": "#ffffff",
+            "tertiary": "#004e47",
+            "surface-container-highest": "#e0e3e5",
+            "surface-container": "#eceef0",
+            "outline": "#747686",
+            "surface-bright": "#f7f9fb",
+            "on-error-container": "#93000a",
+            "surface-dim": "#d8dadc",
+            "on-secondary-fixed-variant": "#0039b5",
+            "surface-container-low": "#f2f4f6",
+            "tertiary-fixed": "#89f5e7",
+            "primary": "#2d4567",
+            "on-primary-fixed-variant": "#304869",
+            "inverse-surface": "#2d3133",
+            "secondary": "#1d4ed8",
+            "outline-variant": "#c4c5d7",
+            "on-secondary-container": "#fffbff",
+            "on-primary-container": "#bed6ff",
+            "surface-container-high": "#e6e8ea",
+            "error": "#ba1a1a",
+            "primary-container": "#455d80",
+            "on-primary-fixed": "#001c3a",
+            "tertiary-container": "#00685f",
+            "primary-fixed": "#d4e3ff",
+            "on-surface-variant": "#434655",
+            "on-secondary-fixed": "#001551",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "surface": "#f7f9fb",
+            "inverse-on-surface": "#eff1f3",
+            "error-container": "#ffdad6",
+            "background": "#f7f9fb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<div class="min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between sticky top-0 h-screen">
+<div>
+<!-- Deep Navy Brand Header -->
+<div class="bg-primary text-on-primary px-5 h-16 flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-on-secondary text-[20px]">confirmation_number</span>
+</div>
+<div class="leading-tight">
+<div class="text-base font-bold tracking-tight font-headline">DAFTECH</div>
+<div class="text-xs text-on-primary-container font-medium">Organizer Portal</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Organizer Navigation" class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed text-on-secondary-fixed transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">event</span>
+<span>My Events</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Sales &amp; Transactions</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+<span>Entrance Check-In</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">corporate_fare</span>
+<span>Organization Profile</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</span>
+<span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold bg-secondary text-on-secondary">2</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low">
+<div class="text-xs font-medium text-on-surface-variant flex items-center justify-between">
+<span>ETB Currency · Phase 1 v4.0</span>
+<span class="w-2 h-2 rounded-full bg-tertiary-container" title="System Online"></span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-on-surface-variant">
+<a class="hover:text-on-surface transition-colors" href="#">Organizer</a>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<a class="hover:text-on-surface transition-colors" href="#">My Events</a>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<span class="font-semibold text-on-surface truncate">Addis Jazz &amp; Soul Night 2026</span>
+</nav>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">DM</div>
+<div class="text-left">
+<div class="text-sm font-semibold text-on-surface leading-none">Dawit Mekonnen</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">APPROVED</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 bg-surface p-6">
+<div class="max-w-6xl mx-auto space-y-5">
+<!-- Page Header -->
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">Addis Jazz &amp; Soul Night 2026</h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold font-mono-code bg-error-container text-on-error-container">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                CHANGES_REQUESTED
+              </span>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-outline-variant bg-surface-container-lowest text-on-surface hover:bg-surface-container-low active:scale-95 transition-all" id="saveBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save Changes</span>
+</button>
+<button class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-secondary text-on-secondary hover:bg-secondary-container active:scale-95 transition-all shadow-sm" id="submitReviewBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">send</span>
+<span>Submit for Admin Review</span>
+</button>
+</div>
+</div>
+<!-- Top Review Comments / Lock Banner -->
+<div class="rounded-xl border border-outline-variant bg-error-container/40 p-4 flex items-start gap-3">
+<span class="material-symbols-outlined text-error text-[22px] mt-0.5 shrink-0">feedback</span>
+<div class="space-y-1 text-sm">
+<p class="font-semibold text-on-error-container">
+                Changes Requested by Admin (Aug 10, 2026):
+                <span class="font-normal">Please add VIP package benefits description and attach the signed Bole municipal venue permit before resubmission.</span>
+</p>
+<p class="text-xs text-on-surface-variant">
+                Note: Edits are locked while <span class="font-mono-code font-medium">PENDING_REVIEW</span>; once <span class="font-mono-code font-medium">APPROVED</span> with ticket sales, core fields and prices are locked.
+              </p>
+</div>
+</div>
+<!-- Pre-Submission Readiness & Capacity Bar Card -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-wrap items-center justify-between gap-4">
+<!-- Left: Readiness Checklist Pills -->
+<div class="flex flex-wrap items-center gap-3">
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-tertiary-fixed/60 text-on-tertiary-fixed-variant text-xs font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>1+ Active Ticket Category (3 active)</span>
+</div>
+<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-tertiary-fixed/60 text-on-tertiary-fixed-variant text-xs font-semibold">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span>1+ Legal Document (2 uploaded)</span>
+</div>
+</div>
+<!-- Right: Capacity Allocation Progress Bar -->
+<div class="flex-1 min-w-[280px] max-w-md">
+<div class="flex items-center justify-between text-xs font-medium mb-1.5">
+<span class="text-on-surface-variant">Allocated: <strong class="text-on-surface">2,300 / 2,500</strong> Event Capacity</span>
+<span class="text-tertiary-container font-semibold">200 remaining</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full rounded-full bg-gradient-to-r from-secondary to-tertiary-container" style="width: 92%;"></div>
+</div>
+</div>
+</div>
+<!-- Tabbed Builder Workspace -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<!-- Underline Tabs Header -->
+<div class="border-b border-outline-variant px-6 flex items-center gap-6 overflow-x-auto" role="tablist">
+<button class="tab-btn py-3.5 text-sm font-semibold border-b-2 border-secondary text-secondary whitespace-nowrap" data-tab="details" type="button">
+                1. Event Details
+              </button>
+<button class="tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-tab="tickets" type="button">
+                2. Ticket Categories (3)
+              </button>
+<button class="tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-tab="images" type="button">
+                3. Promotional Images (3/5)
+              </button>
+<button class="tab-btn py-3.5 text-sm font-medium border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap" data-tab="documents" type="button">
+                4. Legal Documents (2)
+              </button>
+</div>
+<div class="p-6 space-y-8">
+<!-- Section A: Core Event Details Form -->
+<section class="space-y-5" id="section-details">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-base font-bold text-on-surface">Core Event Details</h2>
+<p class="text-xs text-on-surface-variant">Publicly visible event metadata and venue capacity.</p>
+</div>
+<span class="text-xs font-mono-code text-on-surface-variant">EVT-2026-0818</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<!-- Event Name -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="eventName">Event Name *</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="eventName" type="text" value="Addis Jazz &amp; Soul Night 2026"/>
+</div>
+<!-- Event Category -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="eventCategory">Event Category *</label>
+<select class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="eventCategory">
+<option selected="" value="CONCERT">CONCERT</option>
+<option value="FESTIVAL">FESTIVAL</option>
+<option value="EXHIBITION">EXHIBITION</option>
+<option value="SPORTS">SPORTS</option>
+<option value="CONFERENCE">CONFERENCE</option>
+<option value="OTHER">OTHER</option>
+</select>
+</div>
+<!-- Start Date & Time -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="startDateTime">Start Date &amp; Time *</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm font-mono-code text-on-surface focus:border-secondary focus:ring-secondary" id="startDateTime" type="text" value="2026-08-18 18:00"/>
+</div>
+<!-- End Date & Time -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="endDateTime">End Date &amp; Time (Optional)</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm font-mono-code text-on-surface focus:border-secondary focus:ring-secondary" id="endDateTime" type="text" value="2026-08-18 23:00"/>
+</div>
+<!-- Venue / Location -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="venueLocation">Venue / Location *</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="venueLocation" type="text" value="Millennium Hall, Bole Sub-City, Addis Ababa"/>
+</div>
+<!-- Total Attendance Capacity -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="totalCapacity">Total Attendance Capacity *</label>
+<input class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm font-mono-code text-on-surface focus:border-secondary focus:ring-secondary" id="totalCapacity" type="number" value="2500"/>
+</div>
+</div>
+<!-- Event Description -->
+<div>
+<label class="block text-xs font-semibold text-on-surface mb-1.5" for="eventDescription">Event Description *</label>
+<textarea class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="eventDescription" rows="3">Experience an unforgettable evening of Ethio-Jazz and contemporary soul at Millennium Hall. Featuring live performances by Addis Ababa's premier horn ensembles, guest vocalists, and curated acoustic sets in a world-class concert setting.</textarea>
+</div>
+</section>
+<hr class="border-outline-variant"/>
+<!-- Section B: Ticket Categories Panel -->
+<section class="space-y-4" id="section-tickets">
+<div class="flex items-center justify-between">
+<div>
+<h2 class="text-base font-bold text-on-surface">Ticket Categories</h2>
+<p class="text-xs text-on-surface-variant">Configure pricing in ETB, ticket allocations, and package benefits.</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-primary text-on-primary hover:bg-primary-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">add</span>
+<span>+ Add Category</span>
+</button>
+</div>
+<div class="overflow-x-auto rounded-xl border border-outline-variant">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3 px-4">Category</th>
+<th class="py-3 px-4">Price (ETB)</th>
+<th class="py-3 px-4">Quantity</th>
+<th class="py-3 px-4">Package Benefits</th>
+<th class="py-3 px-4">Status</th>
+<th class="py-3 px-4 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-sm">
+<!-- Row 1: VIP -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface">VIP</td>
+<td class="py-3.5 px-4 font-mono-code font-medium text-on-surface">ETB 3,000.00</td>
+<td class="py-3.5 px-4">
+<div class="font-mono-code font-medium text-on-surface">300</div>
+<div class="text-[11px] text-on-surface-variant">Sold: 0, Reserved: 0</div>
+</td>
+<td class="py-3.5 px-4 text-xs text-on-surface-variant max-w-xs">Reserved seating near stage, priority gate entry, complimentary welcome drink.</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">Active</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit VIP" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Delete VIP" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Normal -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface">Normal</td>
+<td class="py-3.5 px-4 font-mono-code font-medium text-on-surface">ETB 1,500.00</td>
+<td class="py-3.5 px-4">
+<div class="font-mono-code font-medium text-on-surface">2,000</div>
+</td>
+<td class="py-3.5 px-4 text-xs text-on-surface-variant max-w-xs">General floor standing access, main stage view.</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">Active</span>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Normal" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Delete Normal" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Early Bird -->
+<tr class="bg-surface-container-low/40 hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3.5 px-4 font-semibold text-on-surface-variant">Early Bird</td>
+<td class="py-3.5 px-4 font-mono-code font-medium text-on-surface-variant">ETB 1,000.00</td>
+<td class="py-3.5 px-4 font-mono-code text-on-surface-variant">0</td>
+<td class="py-3.5 px-4 text-xs text-on-surface-variant max-w-xs">Discounted early access pass.</td>
+<td class="py-3.5 px-4">
+<div class="flex flex-col items-start gap-1">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container-high text-on-surface-variant">Inactive</span>
+<span class="text-[11px] text-on-surface-variant italic">Soft-deactivated (historical orders exist)</span>
+</div>
+</td>
+<td class="py-3.5 px-4 text-right">
+<div class="inline-flex items-center gap-1">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Edit Early Bird" type="button">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<hr class="border-outline-variant"/>
+<!-- Section C: Promotional Images & Legal Permits Split Row -->
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="section-media">
+<!-- Left: Promotional Images -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-bold text-on-surface">Promotional Images (3 / 5 max · JPEG/PNG/WEBP &lt;= 5 MB)</h2>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<!-- Image 1 (Primary) -->
+<div class="relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low aspect-[4/3] group">
+<img class="w-full h-full object-cover" data-alt="A vibrant live jazz concert stage inside a modern Ethiopian concert hall, featuring warm golden spotlights, brass saxophones, and an enthusiastic audience in a clean, contemporary light-mode editorial photography style with deep navy and subtle teal lighting accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJfQNUK5Wy6GDDp8mmc8X-0Mm6qTJ4b1zoqFRJGWHvZZSf6qGrormo3PYmsmYVrNM2zAHC-nAywdzTB9K_r-8GVIYBq-DVpcUlJLH5rO_bu21OnhZn3_49U23JO0YCek53KHQjJ0aOlNK8I2zUdqff0UH523dnhXmBG6A88QUaHkVNr9lmcY2je2NYhvOQFetcbSqGXRNutUnTljeGymWMb4KAFdxmldvuka18DraTjM19AAkhQ_cagW5V4VDVGg"/>
+<span class="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                        Primary
+                      </span>
+</div>
+<!-- Image 2 -->
+<div class="relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Close-up of a soulful vocalist performing with a vintage microphone on stage, illuminated by crisp studio lighting, deep navy shadows, and cobalt blue rim light, capturing an intimate and high-energy live music atmosphere in Addis Ababa." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDOzIDNBn_LoNCaEXax299LZON9Ya-OjnigSiDgVfad7gg7aeZeCqaOByYxepzZlLx0KwMLRXvKLhTgmsvNZLbUVv30Q0poA2bgpF7_JY7r4jCgLfSUolchXyu6o-AT231-sWlPIJEwWkE2T5OoxnRhxfSwo7hiKS15pvqnoG-3T2IpARo2TdPKOgxhw8yMxTrdxZvW3ymOP3wNaEckSFTGuzpaqnQaAYB0I-XI0-V0Ox-n-NdkqLNYWNpy3uE76g"/>
+</div>
+<!-- Image 3 -->
+<div class="relative rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low aspect-[4/3]">
+<img class="w-full h-full object-cover" data-alt="Wide-angle architectural view of Millennium Hall concert venue interior prepared for an evening gala, featuring sleek stage rigging, warm ambient lighting, and organized VIP seating areas in a clean modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFl1K-R3JZf4oIg0VOIiZ7LcEFKZzIOEmxWskSxJfZdh0LGZbPCP8wILuKIrTVawxJJ7kTVefulzmlJwcvp6lfHPGvfczp67ZFBobGutSaQbyDQg_O9sZUWNgRhFYwywl9ZJudXWhBSGyyI7Cf0YUs8wArplBJ6ugZPcDx3PL3P4BT3ZFpQLs6FbDKgrdMs5bdhnqYYfafCvoFlfnXWImvRUnkmyXIQpkNnIcrBvnH5u8nbXTwXKuesXcNHEu6tA"/>
+</div>
+<!-- Upload Image Slot -->
+<button class="rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low/50 hover:bg-surface-container-low hover:border-secondary transition-colors aspect-[4/3] flex flex-col items-center justify-center gap-1 text-xs font-semibold text-on-surface-variant hover:text-secondary p-2 text-center" type="button">
+<span class="material-symbols-outlined text-[22px]">add_photo_alternate</span>
+<span>+ Upload Image</span>
+</button>
+</div>
+</div>
+<!-- Right: Legal Permits & Documents -->
+<div class="space-y-3">
+<div class="flex items-center justify-between">
+<h2 class="text-sm font-bold text-on-surface">Legal Permits &amp; Documents (Private · PDF/JPEG/PNG &lt;= 10 MB)</h2>
+</div>
+<div class="space-y-2.5">
+<!-- Uploaded Document Row -->
+<div class="flex items-center justify-between p-3 rounded-xl border border-outline-variant bg-surface-container-low/60">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px]">description</span>
+</div>
+<div class="min-w-0">
+<div class="text-sm font-semibold text-on-surface truncate font-mono-code">bole-venue-permit.pdf</div>
+<div class="text-xs text-on-surface-variant">3.2 MB · Uploaded Aug 10, 2026</div>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" title="Download" type="button">
+<span class="material-symbols-outlined text-[18px]">download</span>
+</button>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Delete" type="button">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Upload Document Dropzone -->
+<button class="w-full rounded-xl border-2 border-dashed border-outline-variant bg-surface-container-low/40 hover:bg-surface-container-low hover:border-secondary transition-colors py-3.5 px-4 flex items-center justify-center gap-2 text-xs font-semibold text-on-surface-variant hover:text-secondary" type="button">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>+ Upload Document</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<script>
+    // Subtle tab highlight & scroll-to-section interaction
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const sectionMap = {
+      details: document.getElementById('section-details'),
+      tickets: document.getElementById('section-tickets'),
+      images: document.getElementById('section-media'),
+      documents: document.getElementById('section-media')
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach((b) => {
+          b.classList.remove('border-secondary', 'text-secondary', 'font-semibold');
+          b.classList.add('border-transparent', 'text-on-surface-variant', 'font-medium');
+        });
+        btn.classList.add('border-secondary', 'text-secondary', 'font-semibold');
+        btn.classList.remove('border-transparent', 'text-on-surface-variant', 'font-medium');
+
+        const target = sectionMap[btn.dataset.tab];
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+  </script>
+</body></html>

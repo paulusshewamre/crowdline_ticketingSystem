@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH Admin — Lalibela Cultural Events PLC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-container": "#fffbff",
+            "on-primary-fixed-variant": "#304869",
+            "primary": "#2d4567",
+            "surface-container-high": "#e6e8ea",
+            "on-tertiary-container": "#7be7d9",
+            "on-primary-fixed": "#001c3a",
+            "tertiary": "#004e47",
+            "surface-bright": "#f7f9fb",
+            "on-secondary-fixed-variant": "#0039b5",
+            "surface-container": "#eceef0",
+            "surface-container-highest": "#e0e3e5",
+            "on-surface": "#191c1e",
+            "primary-fixed-dim": "#b0c8f0",
+            "secondary": "#1d4ed8",
+            "outline": "#747686",
+            "on-primary": "#ffffff",
+            "primary-container": "#455d80",
+            "inverse-on-surface": "#eff1f3",
+            "error-container": "#ffdad6",
+            "primary-fixed": "#d4e3ff",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-variant": "#e0e3e5",
+            "tertiary-fixed": "#89f5e7",
+            "on-secondary-fixed": "#001551",
+            "tertiary-container": "#00685f",
+            "secondary-fixed": "#dce1ff",
+            "outline-variant": "#c4c5d7",
+            "on-primary-container": "#bed6ff",
+            "surface-dim": "#d8dadc",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#191c1e",
+            "inverse-surface": "#2d3133",
+            "secondary-fixed-dim": "#b7c4ff",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "surface": "#f7f9fb",
+            "on-surface-variant": "#434655",
+            "on-tertiary-fixed": "#00201d",
+            "inverse-primary": "#b0c8f0",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#485f82",
+            "secondary-container": "#4069f2",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-error-container": "#93000a",
+            "background": "#f7f9fb",
+            "on-error": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant/50">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+            D
+          </div>
+<span class="text-xl font-extrabold tracking-tight text-primary font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-primary-fixed text-on-primary-fixed tracking-wide">
+          Admin
+        </span>
+</div>
+<!-- Navigation Links -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="layout-dashboard" stroke-width="1.75"></i>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="users" stroke-width="1.75"></i>
+<span>Users</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed text-secondary transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="building-2" stroke-width="1.75"></i>
+<span>Organizers</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="calendar-days" stroke-width="1.75"></i>
+<span>Events</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="receipt" stroke-width="1.75"></i>
+<span>Transactions &amp; Refunds</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="percent" stroke-width="1.75"></i>
+<span>Commission Rules</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="bar-chart-3" stroke-width="1.75"></i>
+<span>Reports</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="shield-check" stroke-width="1.75"></i>
+<span>Audit Logs</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="bell" stroke-width="1.75"></i>
+<span>Notifications</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant/50">
+<div class="rounded-lg bg-surface-container-low p-3 flex items-center gap-2.5">
+<i class="w-4 h-4 text-primary shrink-0" data-lucide="lock" stroke-width="1.75"></i>
+<div class="text-xs text-on-surface-variant leading-tight">
+<p class="font-semibold text-on-surface">Admin Portal v4.0</p>
+<p class="text-[11px]">Authenticated Session</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/60 px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm">
+<a class="text-on-surface-variant hover:text-primary font-medium transition-colors" href="#">Admin</a>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<a class="text-on-surface-variant hover:text-primary font-medium transition-colors" href="#">Organizers</a>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<span class="text-on-surface font-semibold truncate">Lalibela Cultural Events PLC</span>
+</nav>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant/60"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            ZA
+          </div>
+<div class="text-left">
+<p class="text-xs font-semibold text-on-surface leading-none">Zerabruk Assefa <span class="text-on-surface-variant font-normal">· ADMIN</span></p>
+</div>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 bg-surface p-6">
+<div class="max-w-6xl mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col gap-2">
+<div>
+<a class="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:text-on-secondary-fixed-variant transition-colors" href="#">
+<i class="w-4 h-4" data-lucide="arrow-left" stroke-width="1.75"></i>
+<span>Back to Queue</span>
+</a>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex items-center gap-3.5">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">
+                Lalibela Cultural Events PLC
+              </h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant border border-outline-variant" id="status-badge">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                PENDING
+              </span>
+</div>
+<div class="text-xs text-on-surface-variant font-mono">
+              Application ID: ORG-2026-0818-04
+            </div>
+</div>
+</div>
+<!-- Dedicated Split Two-Column Review Workspace -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left Column (7 cols — Organization Profile & Review History) -->
+<div class="col-span-12 lg:col-span-7 space-y-6">
+<!-- 1. Organization Profile Details Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6">
+<div class="flex items-center justify-between pb-4 mb-5 border-b border-outline-variant/40">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed/60 text-primary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="building-2" stroke-width="1.75"></i>
+</div>
+<h2 class="text-base font-semibold text-on-surface font-headline">Organization Information</h2>
+</div>
+<span class="text-xs font-medium text-on-surface-variant">Verified Form Submission</span>
+</div>
+<dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 text-sm">
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Organization Name</dt>
+<dd class="font-semibold text-on-surface">Lalibela Cultural Events PLC</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Organization Type</dt>
+<dd class="font-medium text-on-surface">Cultural &amp; Performing Arts Organizer</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Registration Number</dt>
+<dd class="font-mono text-xs font-semibold text-primary bg-surface-container-low px-2.5 py-1 rounded-md inline-block border border-outline-variant/50">
+                    ET-AA-CR-2026-11904
+                  </dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Contact Email</dt>
+<dd class="font-medium text-secondary">
+<a class="hover:underline" href="mailto:contact@lalibelacultural.et">contact@lalibelacultural.et</a>
+</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Contact Phone</dt>
+<dd class="font-medium text-on-surface font-mono text-xs">+251 911 778 899</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Business Address</dt>
+<dd class="font-medium text-on-surface">Kirkos Sub-City, Woreda 02, Addis Ababa, Ethiopia</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Submitted By User</dt>
+<dd class="font-medium text-on-surface">
+                    Tigist Alemu <span class="text-on-surface-variant font-normal">(tigist.alemu@lalibelacultural.et)</span>
+</dd>
+</div>
+<div>
+<dt class="text-xs font-medium text-on-surface-variant mb-1">Submitted At</dt>
+<dd class="font-medium text-on-surface">Aug 18, 2026 · 10:15 AM</dd>
+</div>
+</dl>
+</section>
+<!-- 2. Approval & Audit History Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6">
+<div class="flex items-center gap-2.5 pb-4 mb-5 border-b border-outline-variant/40">
+<div class="w-8 h-8 rounded-lg bg-surface-container text-primary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="history" stroke-width="1.75"></i>
+</div>
+<h2 class="text-base font-semibold text-on-surface font-headline">Approval &amp; Audit History</h2>
+</div>
+<div class="relative pl-6 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-0.5 before:bg-outline-variant/60">
+<!-- Timeline Item 1 -->
+<div class="relative">
+<span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-tertiary-fixed border-2 border-surface-container-lowest flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</span>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<p class="text-sm font-semibold text-on-surface">Application Submitted</p>
+<span class="text-xs font-mono text-on-surface-variant">Aug 18, 2026 · 10:15</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">
+                    Submitted by Tigist Alemu with 3 required legal documents attached.
+                  </p>
+</div>
+<!-- Timeline Item 2 -->
+<div class="relative">
+<span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-secondary-fixed border-2 border-surface-container-lowest flex items-center justify-center">
+<span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+</span>
+<div class="flex flex-wrap items-center justify-between gap-2">
+<p class="text-sm font-semibold text-secondary">Awaiting Admin Decision (Current)</p>
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed">In Review</span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">
+                    Assigned to Admin Verification Queue. Decision will trigger organizer email &amp; immutable audit log entry.
+                  </p>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column (5 cols — Private Legal Documents & Sticky Review Action Bar) -->
+<div class="col-span-12 lg:col-span-5 space-y-6">
+<!-- 1. Private Legal Documents Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<i class="w-4 h-4 text-primary" data-lucide="folder-lock" stroke-width="1.75"></i>
+<h2 class="text-base font-semibold text-on-surface font-headline">Private Organizer Documents (3)</h2>
+</div>
+</div>
+<p class="text-xs text-on-surface-variant mb-4 leading-relaxed bg-surface-container-low p-2.5 rounded-lg border border-outline-variant/40">
+                Streamed via authenticated admin endpoint with <span class="font-mono text-[11px] text-on-surface">Content-Disposition: attachment</span>.
+              </p>
+<div class="space-y-3">
+<!-- Document Row 1 -->
+<div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:border-secondary/40 transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0 mt-0.5">
+<i class="w-4 h-4" data-lucide="file-text" stroke-width="1.75"></i>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-on-surface truncate">Commercial Registration License</p>
+<p class="text-xs font-mono text-on-surface-variant truncate">commercial-registration-lalibela.pdf</p>
+<p class="text-[11px] text-on-surface-variant mt-0.5">3.1 MB</p>
+</div>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-secondary bg-secondary-fixed/60 hover:bg-secondary-fixed transition-colors" onclick="downloadDoc(this, 'commercial-registration-lalibela.pdf')" type="button">
+<i class="w-3.5 h-3.5" data-lucide="download" stroke-width="1.75"></i>
+<span>Download</span>
+</button>
+</div>
+<!-- Document Row 2 -->
+<div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:border-secondary/40 transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0 mt-0.5">
+<i class="w-4 h-4" data-lucide="file-text" stroke-width="1.75"></i>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-on-surface truncate">TIN Certificate</p>
+<p class="text-xs font-mono text-on-surface-variant truncate">tin-certificate-lalibela.pdf</p>
+<p class="text-[11px] text-on-surface-variant mt-0.5">1.4 MB</p>
+</div>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-secondary bg-secondary-fixed/60 hover:bg-secondary-fixed transition-colors" onclick="downloadDoc(this, 'tin-certificate-lalibela.pdf')" type="button">
+<i class="w-3.5 h-3.5" data-lucide="download" stroke-width="1.75"></i>
+<span>Download</span>
+</button>
+</div>
+<!-- Document Row 3 -->
+<div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-outline-variant/60 bg-surface-container-lowest hover:border-secondary/40 transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-primary-fixed/50 text-primary flex items-center justify-center shrink-0 mt-0.5">
+<i class="w-4 h-4" data-lucide="file-text" stroke-width="1.75"></i>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-semibold text-on-surface truncate">Tax Clearance Certificate</p>
+<p class="text-xs font-mono text-on-surface-variant truncate">tax-clearance-2026.png</p>
+<p class="text-[11px] text-on-surface-variant mt-0.5">2.2 MB</p>
+</div>
+</div>
+<button class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-secondary bg-secondary-fixed/60 hover:bg-secondary-fixed transition-colors" onclick="downloadDoc(this, 'tax-clearance-2026.png')" type="button">
+<i class="w-3.5 h-3.5" data-lucide="download" stroke-width="1.75"></i>
+<span>Download</span>
+</button>
+</div>
+</div>
+</section>
+<!-- 2. Sticky Admin Review Decision Card -->
+<section class="bg-surface-container-lowest rounded-xl border-2 border-secondary/20 p-6 sticky top-20 shadow-sm">
+<div class="flex items-center justify-between mb-4">
+<h2 class="text-base font-semibold text-on-surface font-headline">Review Decision</h2>
+<span class="text-[11px] font-medium text-on-surface-variant">Action Required</span>
+</div>
+<!-- Optional Approval Comments -->
+<div class="mb-4">
+<label class="block text-xs font-medium text-on-surface-variant mb-1.5" for="approval-comments">
+                  Approval Comments <span class="text-outline">(Optional)</span>
+</label>
+<textarea class="w-full rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface placeholder:text-outline focus:border-secondary focus:ring-secondary/20" id="approval-comments" placeholder="Optional comments for audit log &amp; notification..." rows="3"></textarea>
+</div>
+<!-- Action Bar -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold bg-tertiary text-on-tertiary hover:bg-tertiary-container transition-colors active:scale-95" onclick="handleApprove()" type="button">
+<i class="w-4 h-4" data-lucide="check-circle" stroke-width="1.75"></i>
+<span>Approve Organizer</span>
+</button>
+<button class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-error border border-error/30 bg-surface-container-lowest hover:bg-error-container/40 transition-colors active:scale-95" onclick="toggleRejectPreview()" type="button">
+<i class="w-4 h-4" data-lucide="x-circle" stroke-width="1.75"></i>
+<span>Reject Application</span>
+</button>
+</div>
+<!-- Compact Inline Preview of Rejection Reason Field -->
+<div class="rounded-lg bg-error-container/30 border border-error/20 p-3" id="rejection-preview">
+<label class="block text-xs font-semibold text-on-error-container mb-1" for="rejection-reason">
+                  Rejection Reason (Required on Reject)
+                </label>
+<input class="w-full rounded-lg border-error/30 bg-surface-container-lowest text-xs text-on-surface placeholder:text-on-surface-variant/70 focus:border-error focus:ring-error/20" id="rejection-reason" placeholder="Rejection requires a non-empty reason sent in organizer notification &amp; audit log" type="text"/>
+</div>
+<!-- Inline Feedback Banner (Hidden by default) -->
+<div class="hidden mt-4 p-3 rounded-lg text-xs font-medium" id="decision-feedback"></div>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    function downloadDoc(btn, filename) {
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = '<span class="animate-pulse">Streaming...</span>';
+      btn.disabled = true;
+      setTimeout(() => {
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+        lucide.createIcons();
+      }, 900);
+    }
+
+    function handleApprove() {
+      const feedback = document.getElementById('decision-feedback');
+      const badge = document.getElementById('status-badge');
+      feedback.className = 'mt-4 p-3 rounded-lg text-xs font-medium bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary/20';
+      feedback.textContent = 'Organizer approved. Notification email & audit log entry queued.';
+      feedback.classList.remove('hidden');
+      badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary/20';
+      badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-tertiary"></span>APPROVED';
+    }
+
+    function toggleRejectPreview() {
+      const input = document.getElementById('rejection-reason');
+      const feedback = document.getElementById('decision-feedback');
+      if (!input.value.trim()) {
+        input.focus();
+        feedback.className = 'mt-4 p-3 rounded-lg text-xs font-medium bg-error-container text-on-error-container border border-error/20';
+        feedback.textContent = 'Please enter a non-empty rejection reason before confirming rejection.';
+        feedback.classList.remove('hidden');
+      } else {
+        const badge = document.getElementById('status-badge');
+        feedback.className = 'mt-4 p-3 rounded-lg text-xs font-medium bg-error-container text-on-error-container border border-error/20';
+        feedback.textContent = 'Application rejected. Reason sent to organizer & recorded in audit log.';
+        feedback.classList.remove('hidden');
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-error-container text-on-error-container border border-error/20';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-error"></span>REJECTED';
+      }
+    }
+  </script>
+</body></html>

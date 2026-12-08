@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Organization Profile &amp; Legal Documents — DAFTECH Organizer Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f7f9fb",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-tertiary-fixed-variant": "#005049",
+            "outline": "#747686",
+            "inverse-primary": "#b0c8f0",
+            "surface-container-high": "#e6e8ea",
+            "secondary": "#1d4ed8",
+            "outline-variant": "#c4c5d7",
+            "on-secondary-container": "#fffbff",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-tertiary-fixed": "#00201d",
+            "on-tertiary-container": "#7be7d9",
+            "tertiary-container": "#00685f",
+            "on-primary-container": "#bed6ff",
+            "on-error-container": "#93000a",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#d4e3ff",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#455d80",
+            "on-error": "#ffffff",
+            "primary": "#2d4567",
+            "surface-bright": "#f7f9fb",
+            "error-container": "#ffdad6",
+            "on-primary-fixed-variant": "#304869",
+            "surface-tint": "#485f82",
+            "surface-variant": "#e0e3e5",
+            "on-primary-fixed": "#001c3a",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "tertiary": "#004e47",
+            "surface": "#f7f9fb",
+            "surface-container": "#eceef0",
+            "secondary-fixed-dim": "#b7c4ff",
+            "secondary-container": "#4069f2",
+            "surface-container-highest": "#e0e3e5",
+            "on-secondary": "#ffffff",
+            "on-background": "#191c1e",
+            "on-surface": "#191c1e",
+            "on-primary": "#ffffff",
+            "on-surface-variant": "#434655",
+            "surface-dim": "#d8dadc",
+            "inverse-on-surface": "#eff1f3",
+            "on-secondary-fixed": "#001551",
+            "error": "#ba1a1a",
+            "tertiary-fixed": "#89f5e7",
+            "secondary-fixed": "#dce1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Deep Navy Brand Header -->
+<div class="h-16 bg-primary px-5 flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-on-primary/15 flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+          DT
+        </div>
+<div class="flex flex-col">
+<span class="text-on-primary font-bold text-base tracking-tight leading-tight">DAFTECH</span>
+<span class="text-on-primary-container text-xs font-medium leading-tight">Organizer Portal</span>
+</div>
+</div>
+<!-- Sidebar Navigation -->
+<nav aria-label="Organizer Portal Navigation" class="p-3 space-y-1 mt-2">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="layout-dashboard" stroke-width="1.75"></i>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="calendar-days" stroke-width="1.75"></i>
+<span>My Events</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="receipt" stroke-width="1.75"></i>
+<span>Sales &amp; Transactions</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="scan-line" stroke-width="1.75"></i>
+<span>Entrance Check-In</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="bar-chart-3" stroke-width="1.75"></i>
+<span>Reports</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/60 text-secondary transition-colors" href="#">
+<i class="w-4 h-4 shrink-0" data-lucide="building-2" stroke-width="1.75"></i>
+<span>Organization Profile</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4 shrink-0" data-lucide="bell" stroke-width="1.75"></i>
+<span>Notifications</span>
+</span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-on-secondary">2</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant">
+<div class="flex items-center gap-2.5 text-xs text-on-surface-variant">
+<i class="w-4 h-4 text-tertiary shrink-0" data-lucide="shield-check" stroke-width="1.75"></i>
+<span>ETB Currency · Phase 1 v4.0</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Organizer</span>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-semibold">Organization Profile</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center">2</span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            DM
+          </div>
+<span class="text-sm font-medium text-on-surface">Dawit Mekonnen</span>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6">
+<div class="max-w-5xl mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface">Organization Profile &amp; Legal Documents</h1>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-error-container text-on-error-container border border-error/30">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+              REJECTED
+            </span>
+</div>
+<div class="text-xs text-on-surface-variant flex items-center gap-1.5">
+<i class="w-3.5 h-3.5 text-on-surface-variant" data-lucide="clock" stroke-width="1.75"></i>
+<span>Resubmission returns status to <strong class="font-semibold text-on-surface">PENDING</strong> review</span>
+</div>
+</div>
+<!-- Prominent Approval Status Banner -->
+<section class="rounded-xl bg-error-container/70 border border-error/30 p-5 text-on-error-container" role="alert">
+<div class="flex items-start gap-3.5">
+<i class="w-5 h-5 text-error shrink-0 mt-0.5" data-lucide="alert-circle" stroke-width="1.75"></i>
+<div class="space-y-2.5 flex-1">
+<h2 class="text-sm font-bold text-on-error-container">
+                Organization Application Rejected — Action Required Before Event Creation
+              </h2>
+<div class="rounded-lg bg-surface-container-lowest/80 border border-error/20 px-3.5 py-2.5 text-sm text-on-error-container">
+<span class="font-semibold">Reason:</span> Commercial registration certificate scan was cropped and missing TIN seal. Please update your details or upload a clear replacement document and resubmit for administrator review.
+              </div>
+<p class="text-xs text-on-error-container/90">
+                Once resubmitted, your status returns to PENDING while an administrator reviews your documents. Unapproved organizations cannot create or submit events.
+              </p>
+</div>
+</div>
+</section>
+<!-- Two-Column Content Layout (12-column grid: 7 cols Form, 5 cols Documents) -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left Column: Organization Details Form Card (7 cols) -->
+<section class="col-span-12 lg:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant p-6">
+<div class="mb-5">
+<h2 class="text-base font-semibold text-on-surface">Organization Information</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Verify your legal business details before resubmitting for approval.</p>
+</div>
+<form class="space-y-4" id="org-profile-form">
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="org-name">
+                  Organization Name <span class="text-error">*</span>
+</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="org-name" required="" type="text" value="Abebe Events PLC"/>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="org-type">
+                    Organization Type
+                  </label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="org-type" type="text" value="Event Management &amp; Entertainment PLC"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="reg-number">
+                    Registration Number
+                  </label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-mono-code text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="reg-number" type="text" value="ET-AA-CR-2021-88412"/>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="contact-email">
+                    Contact Email <span class="text-error">*</span>
+</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="contact-email" required="" type="email" value="info@abebeevents.et"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="contact-phone">
+                    Contact Phone <span class="text-error">*</span>
+</label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="contact-phone" required="" type="tel" value="+251 911 456 789"/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="business-address">
+                  Business Address
+                </label>
+<input class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="business-address" type="text" value="Bole Sub-City, Woreda 03, Addis Ababa, Ethiopia"/>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between gap-4">
+<span class="text-xs text-tertiary font-medium hidden" id="form-feedback">
+                  Profile updated &amp; resubmitted. Status is now PENDING.
+                </span>
+<button class="ml-auto h-10 px-5 rounded-lg bg-secondary hover:bg-on-secondary-fixed-variant text-on-secondary text-sm font-semibold transition-colors inline-flex items-center gap-2 active:scale-95" type="submit">
+<i class="w-4 h-4" data-lucide="send" stroke-width="1.75"></i>
+<span>Update &amp; Resubmit for Approval</span>
+</button>
+</div>
+</form>
+</section>
+<!-- Right Column: Legal & Supporting Documents Card (5 cols) -->
+<section class="col-span-12 lg:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 space-y-5">
+<div>
+<h2 class="text-base font-semibold text-on-surface">Legal &amp; Supporting Documents</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Accepted formats: PDF, JPEG, PNG · Max 10 MB per file.</p>
+</div>
+<!-- Document Type Select + Dropzone -->
+<div class="space-y-3">
+<div>
+<label class="block text-xs font-medium text-on-surface-variant mb-1.5" for="doc-type">Document Type</label>
+<select class="w-full h-10 px-3 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="doc-type">
+<option value="Commercial Registration License">Commercial Registration License</option>
+<option value="TIN Certificate">TIN Certificate</option>
+<option value="Event Organizer Permit">Event Organizer Permit</option>
+</select>
+</div>
+<label class="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-outline-variant bg-background hover:bg-surface-container-low transition-colors p-5 text-center cursor-pointer" for="file-upload">
+<div class="w-10 h-10 rounded-full bg-secondary-fixed/60 text-secondary flex items-center justify-center mb-2.5">
+<i class="w-5 h-5" data-lucide="upload-cloud" stroke-width="1.75"></i>
+</div>
+<span class="text-sm font-semibold text-secondary">Choose File or Drag &amp; Drop</span>
+<span class="text-xs text-on-surface-variant mt-1">PDF, JPEG, or PNG up to 10 MB</span>
+<input accept=".pdf,.jpg,.jpeg,.png" class="hidden" id="file-upload" type="file"/>
+</label>
+</div>
+<!-- Uploaded Documents List -->
+<div class="space-y-2.5">
+<div class="flex items-center justify-between">
+<h3 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Uploaded Documents</h3>
+<span class="text-xs text-on-surface-variant" id="doc-count">2 files</span>
+</div>
+<ul class="divide-y divide-outline-variant border border-outline-variant rounded-xl overflow-hidden bg-surface-container-lowest" id="documents-list">
+<!-- Row 1 -->
+<li class="p-3.5 flex items-start justify-between gap-3 hover:bg-background transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+<i class="w-4 h-4" data-lucide="file-text" stroke-width="1.75"></i>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate font-mono-code">commercial-registration-2026.pdf</p>
+<p class="text-xs text-on-surface-variant mt-0.5">Commercial Registration License</p>
+<p class="text-[11px] text-on-surface-variant mt-0.5">2.4 MB · Uploaded Aug 02, 2026</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Download commercial-registration-2026.pdf" class="p-1.5 rounded-lg text-on-surface-variant hover:text-secondary hover:bg-secondary-fixed/40 transition-colors" title="Download document" type="button">
+<i class="w-4 h-4" data-lucide="download" stroke-width="1.75"></i>
+</button>
+<button aria-label="Delete commercial-registration-2026.pdf" class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" onclick="removeDoc(this)" title="Delete document" type="button">
+<i class="w-4 h-4" data-lucide="trash-2" stroke-width="1.75"></i>
+</button>
+</div>
+</li>
+<!-- Row 2 -->
+<li class="p-3.5 flex items-start justify-between gap-3 hover:bg-background transition-colors">
+<div class="flex items-start gap-3 min-w-0">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed/50 text-secondary flex items-center justify-center shrink-0 mt-0.5">
+<i class="w-4 h-4" data-lucide="file-image" stroke-width="1.75"></i>
+</div>
+<div class="min-w-0">
+<p class="text-sm font-medium text-on-surface truncate font-mono-code">tin-certificate-abebe.png</p>
+<p class="text-xs text-on-surface-variant mt-0.5">TIN Certificate</p>
+<p class="text-[11px] text-on-surface-variant mt-0.5">1.1 MB · Uploaded Aug 02, 2026</p>
+</div>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Download tin-certificate-abebe.png" class="p-1.5 rounded-lg text-on-surface-variant hover:text-secondary hover:bg-secondary-fixed/40 transition-colors" title="Download document" type="button">
+<i class="w-4 h-4" data-lucide="download" stroke-width="1.75"></i>
+</button>
+<button aria-label="Delete tin-certificate-abebe.png" class="p-1.5 rounded-lg text-on-surface-variant hover:text-error hover:bg-error-container/50 transition-colors" onclick="removeDoc(this)" title="Delete document" type="button">
+<i class="w-4 h-4" data-lucide="trash-2" stroke-width="1.75"></i>
+</button>
+</div>
+</li>
+</ul>
+</div>
+</section>
+</div>
+</div>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    document.getElementById('org-profile-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const feedback = document.getElementById('form-feedback');
+      feedback.classList.remove('hidden');
+    });
+
+    function removeDoc(btn) {
+      const item = btn.closest('li');
+      if (item) {
+        item.remove();
+        const count = document.querySelectorAll('#documents-list li').length;
+        document.getElementById('doc-count').textContent = count + (count === 1 ? ' file' : ' files');
+      }
+    }
+  </script>
+</body></html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Audit Logs — DAFTECH Admin Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "background": "#f7f9fb",
+            "on-tertiary-container": "#7be7d9",
+            "on-background": "#191c1e",
+            "secondary-fixed": "#dce1ff",
+            "primary-container": "#455d80",
+            "surface-tint": "#485f82",
+            "surface-container-high": "#e6e8ea",
+            "outline-variant": "#c4c5d7",
+            "secondary": "#1d4ed8",
+            "surface": "#f7f9fb",
+            "on-secondary-fixed-variant": "#0039b5",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-container": "#00685f",
+            "on-primary-container": "#bed6ff",
+            "inverse-surface": "#2d3133",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-container-lowest": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "on-surface": "#191c1e",
+            "on-secondary-fixed": "#001551",
+            "on-primary-fixed-variant": "#304869",
+            "tertiary-fixed": "#89f5e7",
+            "inverse-primary": "#b0c8f0",
+            "outline": "#747686",
+            "surface-container-low": "#f2f4f6",
+            "secondary-container": "#4069f2",
+            "primary-fixed": "#d4e3ff",
+            "error": "#ba1a1a",
+            "surface-variant": "#e0e3e5",
+            "on-tertiary-fixed": "#00201d",
+            "tertiary": "#004e47",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-surface-variant": "#434655",
+            "on-error": "#ffffff",
+            "surface-bright": "#f7f9fb",
+            "surface-container": "#eceef0",
+            "primary": "#2d4567",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e0e3e5",
+            "on-primary-fixed": "#001c3a",
+            "on-tertiary": "#ffffff",
+            "on-secondary-container": "#fffbff",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "inverse-on-surface": "#eff1f3",
+            "secondary-fixed-dim": "#b7c4ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex overflow-x-hidden">
+<!-- Locked Admin Portal Sidebar (260px) -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col min-h-screen sticky top-0 h-screen">
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+          D
+        </div>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant">
+        Admin
+      </span>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><rect height="9" rx="1" width="7" x="3" y="3"></rect><rect height="5" rx="1" width="7" x="14" y="3"></rect><rect height="9" rx="1" width="7" x="14" y="12"></rect><rect height="5" rx="1" width="7" x="3" y="16"></rect></svg>
+<span>Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+<span>Users</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+<span>Organizers</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><rect height="18" rx="2" ry="2" width="18" x="3" y="4"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+<span>Events</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant">3</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+<span>Transactions &amp; Refunds</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><line x1="19" x2="5" y1="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+<span>Commission Rules</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+<span>Reports</span>
+</a>
+<!-- ACTIVE: Audit Logs -->
+<a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/50 text-secondary transition-colors" href="#">
+<svg class="w-[18px] h-[18px] shrink-0 text-secondary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><path d="m9 12 2 2 4-4"></path></svg>
+<span>Audit Logs</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<div class="flex items-center gap-3">
+<svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<span>Notifications</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-error-container text-on-error-container">5</span>
+</a>
+</nav>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant text-xs text-on-surface-variant flex items-center justify-between">
+<span>ETB Currency · v2.4.0</span>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+</aside>
+<!-- Main Column -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Audit Logs</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<!-- Account Menu -->
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            ZA
+          </div>
+<div class="text-left">
+<div class="text-sm font-semibold text-on-surface leading-tight">Zerabruk Assefa · <span class="text-secondary font-bold">ADMIN</span></div>
+</div>
+<svg class="w-4 h-4 text-on-surface-variant" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 bg-background p-6">
+<div class="max-w-[1440px] mx-auto space-y-5">
+<!-- Page Header -->
+<div class="flex flex-col gap-2">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface">Audit Logs</h1>
+<!-- Immutable Append-Only Badge -->
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-tertiary-fixed/40 border border-tertiary-fixed-dim text-tertiary">
+<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><path d="m9 12 2 2 4-4"></path></svg>
+<span>Append-Only Trail · UPDATE/DELETE Blocked at DB</span>
+</span>
+</div>
+<p class="text-sm text-on-surface-variant">
+            Chronological record of administrative moderation, user status, commission, and financial events.
+          </p>
+</div>
+<!-- Filter Toolbar Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<form class="flex flex-wrap items-end gap-3" onsubmit="event.preventDefault();">
+<!-- Entity Type -->
+<div class="flex flex-col gap-1.5 min-w-[170px] flex-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="entity_type">Entity Type</label>
+<select class="h-10 rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="entity_type" name="entity_type">
+<option value="">All Entities</option>
+<option value="event">event</option>
+<option value="organizer_profile">organizer_profile</option>
+<option value="order">order</option>
+<option value="payment">payment</option>
+<option value="commission_rule">commission_rule</option>
+<option value="user">user</option>
+</select>
+</div>
+<!-- Action -->
+<div class="flex flex-col gap-1.5 min-w-[210px] flex-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="action">Action</label>
+<select class="h-10 rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="action" name="action">
+<option value="">All Actions</option>
+<option value="EVENT_SUSPENDED">EVENT_SUSPENDED</option>
+<option value="ORGANIZER_APPROVED">ORGANIZER_APPROVED</option>
+<option value="REFUND_RESOLVED">REFUND_RESOLVED</option>
+<option value="COMMISSION_RULE_CREATED">COMMISSION_RULE_CREATED</option>
+<option value="USER_DEACTIVATED">USER_DEACTIVATED</option>
+</select>
+</div>
+<!-- Actor / User ID -->
+<div class="flex flex-col gap-1.5 min-w-[200px] flex-1">
+<label class="text-xs font-semibold text-on-surface-variant" for="actor_search">Actor / User ID</label>
+<div class="relative">
+<input class="w-full h-10 pl-9 pr-3 rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface placeholder:text-outline focus:border-secondary focus:ring-secondary" id="actor_search" placeholder="user_id or name" type="text"/>
+<svg class="w-4 h-4 text-outline absolute left-3 top-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+</div>
+</div>
+<!-- Date From -->
+<div class="flex flex-col gap-1.5 w-[150px]">
+<label class="text-xs font-semibold text-on-surface-variant" for="date_from">Date From</label>
+<input class="h-10 rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="date_from" type="date" value="2026-08-01"/>
+</div>
+<!-- Date To -->
+<div class="flex flex-col gap-1.5 w-[150px]">
+<label class="text-xs font-semibold text-on-surface-variant" for="date_to">Date To</label>
+<input class="h-10 rounded-lg border-outline-variant bg-surface-container-lowest text-sm text-on-surface focus:border-secondary focus:ring-secondary" id="date_to" type="date" value="2026-08-18"/>
+</div>
+<!-- Buttons -->
+<div class="flex items-center gap-2">
+<button class="h-10 px-4 rounded-lg bg-secondary text-on-secondary text-sm font-semibold hover:bg-on-secondary-fixed-variant transition-colors" type="submit">
+                Filter Logs
+              </button>
+<button class="h-10 px-4 rounded-lg bg-surface-container-low text-on-surface border border-outline-variant text-sm font-medium hover:bg-surface-container transition-colors" type="reset">
+                Reset
+              </button>
+</div>
+</form>
+</section>
+<!-- Strictly Read-Only Audit Logs Table -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+<th class="py-3.5 px-4">Timestamp</th>
+<th class="py-3.5 px-4">Actor</th>
+<th class="py-3.5 px-4">Action</th>
+<th class="py-3.5 px-4">Entity Type &amp; ID</th>
+<th class="py-3.5 px-4">IP Address</th>
+<th class="py-3.5 px-4 text-right">Details</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-sm">
+<!-- Row 1 (Active / Selected) -->
+<tr class="bg-secondary-fixed/20 hover:bg-secondary-fixed/30 transition-colors" data-row="1">
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">2026-08-18 14:25:11</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-medium text-on-surface">Zerabruk Assefa</span>
+<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-primary-fixed text-on-primary-fixed">ADMIN</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container">
+                      EVENT_SUSPENDED
+                    </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">
+                    event · e84a9b12...3f01
+                  </td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">196.188.45.12</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-on-secondary shadow-sm transition-colors" onclick="openAuditDrawer(1)" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+<span>Inspect JSON</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-row="2">
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">2026-08-18 13:10:04</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-medium text-on-surface">Zerabruk Assefa</span>
+<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-primary-fixed text-on-primary-fixed">ADMIN</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed">
+                      REFUND_RESOLVED
+                    </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">
+                    order · ORD-2026-00412
+                  </td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">196.188.45.12</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors" onclick="openAuditDrawer(2)" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+<span>Inspect JSON</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-row="3">
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">2026-08-18 11:42:39</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-medium text-on-surface-variant">System Backend</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed/60 text-on-tertiary-fixed">
+                      PAYMENT_VERIFIED
+                    </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">
+                    payment · PAY-2026-9F2A
+                  </td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">10.0.4.18</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors" onclick="openAuditDrawer(3)" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+<span>Inspect JSON</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-row="4">
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">2026-08-17 16:05:22</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-medium text-on-surface">Zerabruk Assefa</span>
+<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-primary-fixed text-on-primary-fixed">ADMIN</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-fixed text-on-primary-fixed-variant">
+                      COMMISSION_RULE_CREATED
+                    </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">
+                    commission_rule · c91d4a02...8b12
+                  </td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">196.188.45.12</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors" onclick="openAuditDrawer(4)" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+<span>Inspect JSON</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-row="5">
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">2026-08-17 09:18:47</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="font-medium text-on-surface">Zerabruk Assefa</span>
+<span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold rounded bg-primary-fixed text-on-primary-fixed">ADMIN</span>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container">
+                      USER_DEACTIVATED
+                    </span>
+</td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">
+                    user · u42f1c09...7a44
+                  </td>
+<td class="py-3.5 px-4 font-mono text-xs text-on-surface-variant whitespace-nowrap">196.188.45.12</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors" onclick="openAuditDrawer(5)" type="button">
+<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+<span>Inspect JSON</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-4 py-3.5 bg-surface-container-lowest border-t border-outline-variant flex flex-wrap items-center justify-between gap-3">
+<p class="text-xs text-on-surface-variant">
+              Showing <span class="font-semibold text-on-surface">1–5</span> of <span class="font-semibold text-on-surface">1,284</span> audit records
+            </p>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant text-outline bg-surface-container-low cursor-not-allowed" disabled="" type="button">
+                Previous
+              </button>
+<button class="w-8 h-8 rounded-lg text-xs font-semibold bg-secondary text-on-secondary" type="button">1</button>
+<button class="w-8 h-8 rounded-lg text-xs font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded-lg text-xs font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">3</button>
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                Next
+              </button>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+<!-- Open Right-Side JSONB Details Inspection Drawer (440px wide) -->
+<aside class="fixed top-0 right-0 h-screen w-[440px] bg-surface-container-lowest shadow-2xl border-l border-outline-variant z-30 flex flex-col" id="auditDrawer">
+<!-- Drawer Header -->
+<div class="h-16 px-6 border-b border-outline-variant flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2.5">
+<h2 class="text-base font-bold text-on-surface">Audit Record Details</h2>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container" id="drawerActionBadge">
+          EVENT_SUSPENDED
+        </span>
+</div>
+<button aria-label="Close drawer" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" onclick="closeAuditDrawer()" type="button">
+<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+</button>
+</div>
+<!-- Drawer Body -->
+<div class="flex-1 overflow-y-auto p-6 space-y-6">
+<!-- Metadata Summary -->
+<div class="bg-surface-container-low rounded-xl border border-outline-variant p-4 space-y-3 text-xs">
+<div class="flex items-start justify-between gap-4">
+<span class="text-on-surface-variant font-medium">Timestamp</span>
+<span class="font-mono font-medium text-on-surface text-right" id="drawerTimestamp">2026-08-18 14:25:11 UTC</span>
+</div>
+<div class="flex items-start justify-between gap-4">
+<span class="text-on-surface-variant font-medium">Actor</span>
+<span class="font-semibold text-on-surface text-right" id="drawerActor">Zerabruk Assefa</span>
+</div>
+<div class="flex items-start justify-between gap-4">
+<span class="text-on-surface-variant font-medium">Entity</span>
+<span class="font-mono text-on-surface text-right break-all" id="drawerEntity">event (e84a9b12-7c4b-4a91-9e12-11904a8c3f01)</span>
+</div>
+<div class="flex items-start justify-between gap-4">
+<span class="text-on-surface-variant font-medium">IP Address</span>
+<span class="font-mono text-on-surface text-right" id="drawerIp">196.188.45.12</span>
+</div>
+</div>
+<!-- Sanitized JSONB Details -->
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider">Sanitized JSONB Payload</span>
+<button class="text-xs font-semibold text-secondary hover:underline" onclick="copyJsonPayload()" type="button">Copy JSON</button>
+</div>
+<pre class="text-on-surface bg-background rounded-lg border border-outline-variant p-4 font-mono text-xs leading-relaxed overflow-x-auto" id="drawerJsonBlock">{
+  "previous_status": "APPROVED",
+  "new_status": "SUSPENDED",
+  "reason": "Pending municipal sound permit verification",
+  "cancelled_reservations": 4,
+  "suspended_tickets": 128,
+  "notified_customers": 86
+}</pre>
+</div>
+</div>
+<!-- Drawer Footer Note -->
+<div class="px-6 py-4 border-t border-outline-variant bg-surface-container-low shrink-0">
+<div class="flex items-start gap-2 text-xs text-on-surface-variant">
+<svg class="w-4 h-4 text-tertiary shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" viewbox="0 0 24 24"><rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+<p>Secrets, passwords, tokens, and <code class="font-mono text-on-surface">qr_payload</code> are strictly excluded from audit logs.</p>
+</div>
+</div>
+</aside>
+<script>
+    const auditRecords = {
+      1: {
+        action: "EVENT_SUSPENDED",
+        badgeClass: "bg-error-container text-on-error-container",
+        timestamp: "2026-08-18 14:25:11 UTC",
+        actor: "Zerabruk Assefa",
+        entity: "event (e84a9b12-7c4b-4a91-9e12-11904a8c3f01)",
+        ip: "196.188.45.12",
+        json: {
+          previous_status: "APPROVED",
+          new_status: "SUSPENDED",
+          reason: "Pending municipal sound permit verification",
+          cancelled_reservations: 4,
+          suspended_tickets: 128,
+          notified_customers: 86
+        }
+      },
+      2: {
+        action: "REFUND_RESOLVED",
+        badgeClass: "bg-secondary-fixed text-on-secondary-fixed",
+        timestamp: "2026-08-18 13:10:04 UTC",
+        actor: "Zerabruk Assefa",
+        entity: "order (ORD-2026-00412)",
+        ip: "196.188.45.12",
+        json: {
+          refund_status: "APPROVED",
+          amount_etb: 1500.00,
+          currency: "ETB",
+          payment_gateway: "Telebirr",
+          resolution_note: "Duplicate charge verified via gateway reconciliation"
+        }
+      },
+      3: {
+        action: "PAYMENT_VERIFIED",
+        badgeClass: "bg-tertiary-fixed/60 text-on-tertiary-fixed",
+        timestamp: "2026-08-18 11:42:39 UTC",
+        actor: "System Backend",
+        entity: "payment (PAY-2026-9F2A)",
+        ip: "10.0.4.18",
+        json: {
+          provider: "Chapa",
+          amount_etb: 3200.00,
+          currency: "ETB",
+          verification_method: "WEBHOOK_SIGNATURE_SHA256",
+          tickets_issued: 2
+        }
+      },
+      4: {
+        action: "COMMISSION_RULE_CREATED",
+        badgeClass: "bg-primary-fixed text-on-primary-fixed-variant",
+        timestamp: "2026-08-17 16:05:22 UTC",
+        actor: "Zerabruk Assefa",
+        entity: "commission_rule (c91d4a02-11a0-4c88-9012-8b12)",
+        ip: "196.188.45.12",
+        json: {
+          rule_name: "Addis Music Festival Tier",
+          rate_percentage: 7.5,
+          min_fee_etb: 50.00,
+          effective_from: "2026-09-01T00:00:00Z"
+        }
+      },
+      5: {
+        action: "USER_DEACTIVATED",
+        badgeClass: "bg-error-container text-on-error-container",
+        timestamp: "2026-08-17 09:18:47 UTC",
+        actor: "Zerabruk Assefa",
+        entity: "user (u42f1c09-33b1-4d22-a910-7a44)",
+        ip: "196.188.45.12",
+        json: {
+          previous_status: "ACTIVE",
+          new_status: "DEACTIVATED",
+          reason: "Repeated chargeback abuse flagged by risk engine",
+          revoked_sessions: 3
+        }
+      }
+    };
+
+    function openAuditDrawer(id) {
+      const record = auditRecords[id];
+      if (!record) return;
+
+      document.getElementById('drawerActionBadge').textContent = record.action;
+      document.getElementById('drawerActionBadge').className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${record.badgeClass}`;
+      document.getElementById('drawerTimestamp').textContent = record.timestamp;
+      document.getElementById('drawerActor').textContent = record.actor;
+      document.getElementById('drawerEntity').textContent = record.entity;
+      document.getElementById('drawerIp').textContent = record.ip;
+      document.getElementById('drawerJsonBlock').textContent = JSON.stringify(record.json, null, 2);
+
+      document.querySelectorAll('tbody tr').forEach(row => {
+        const btn = row.querySelector('.inspect-btn');
+        if (Number(row.dataset.row) === id) {
+          row.className = "bg-secondary-fixed/20 hover:bg-secondary-fixed/30 transition-colors";
+          btn.className = "inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-on-secondary shadow-sm transition-colors";
+        } else {
+          row.className = "hover:bg-surface-container-low/60 transition-colors";
+          btn.className = "inspect-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface border border-outline-variant hover:bg-surface-container transition-colors";
+        }
+      });
+
+      document.getElementById('auditDrawer').classList.remove('hidden');
+    }
+
+    function closeAuditDrawer() {
+      document.getElementById('auditDrawer').classList.add('hidden');
+    }
+
+    function copyJsonPayload() {
+      const text = document.getElementById('drawerJsonBlock').textContent;
+      navigator.clipboard.writeText(text);
+    }
+  </script>
+</body></html>

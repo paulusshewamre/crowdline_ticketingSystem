@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH Admin — Event Review &amp; Suspension</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-tint": "#485f82",
+            "surface-bright": "#f7f9fb",
+            "on-surface-variant": "#434655",
+            "primary": "#2d4567",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#001c3a",
+            "surface-container-high": "#e6e8ea",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#b0c8f0",
+            "tertiary-container": "#00685f",
+            "secondary-container": "#4069f2",
+            "on-primary-fixed-variant": "#304869",
+            "outline": "#747686",
+            "surface-dim": "#d8dadc",
+            "tertiary": "#004e47",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-container": "#eceef0",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#b7c4ff",
+            "tertiary-fixed": "#89f5e7",
+            "on-primary-container": "#bed6ff",
+            "on-secondary-container": "#fffbff",
+            "surface-variant": "#e0e3e5",
+            "primary-fixed-dim": "#b0c8f0",
+            "secondary-fixed": "#dce1ff",
+            "inverse-on-surface": "#eff1f3",
+            "on-secondary-fixed-variant": "#0039b5",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#455d80",
+            "on-tertiary-container": "#7be7d9",
+            "on-surface": "#191c1e",
+            "surface": "#f7f9fb",
+            "background": "#f7f9fb",
+            "on-secondary-fixed": "#001551",
+            "surface-container-low": "#f2f4f6",
+            "inverse-surface": "#2d3133",
+            "on-background": "#191c1e",
+            "outline-variant": "#c4c5d7",
+            "surface-container-highest": "#e0e3e5",
+            "secondary": "#1d4ed8",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-tertiary-fixed": "#00201d",
+            "primary-fixed": "#d4e3ff",
+            "tertiary-fixed-dim": "#6bd8cb"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed">
+<div class="min-h-screen flex bg-surface">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 flex flex-col justify-between">
+<div>
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant/60">
+<div class="flex items-center gap-2.5">
+<span class="text-xl font-extrabold tracking-tight text-primary font-headline">DAFTECH</span>
+<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-container text-on-surface-variant border border-outline-variant/60">Admin</span>
+</div>
+</div>
+<!-- Navigation Items -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">group</span>
+<span>Users</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">business_center</span>
+<span>Organizers</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant font-mono-code">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/70 text-secondary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">event</span>
+<span>Events</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-on-secondary font-mono-code">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">percent</span>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant font-mono-code">5</span>
+</a>
+</nav>
+</div>
+<div class="p-4 border-t border-outline-variant/60">
+<div class="flex items-center gap-2 text-xs text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+<span>ETB Settlement Gateway Active</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/60 px-6 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 text-sm text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer">Admin</span>
+<span class="text-outline-variant">/</span>
+<span class="hover:text-primary cursor-pointer">Events</span>
+<span class="text-outline-variant">/</span>
+<span class="font-semibold text-on-surface">EthioTech Innovation Summit</span>
+</div>
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant/60"></div>
+<button class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">ZA</span>
+<span class="text-sm font-medium text-on-surface">Zerabruk Assefa · <span class="font-mono-code text-xs text-on-surface-variant">ADMIN</span></span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 bg-surface p-6 overflow-y-auto">
+<div class="max-w-6xl mx-auto space-y-6">
+<!-- Page Header -->
+<div class="space-y-3">
+<a class="inline-flex items-center gap-1.5 text-sm font-medium text-secondary hover:underline" href="#">
+<span>← Back to Events Queue</span>
+</a>
+<div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">EthioTech Innovation Summit</h1>
+<span class="px-3 py-1 rounded-full text-xs font-semibold bg-secondary-fixed text-secondary font-mono-code">PENDING_REVIEW</span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-surface-container-lowest border border-outline-variant/70 text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] text-tertiary">verified</span>
+<span>Abebe Events PLC (APPROVED)</span>
+</span>
+</div>
+<div class="text-xs text-on-surface-variant font-mono-code">
+                ID: EVT-2026-0842
+              </div>
+</div>
+</div>
+<!-- Split-Panel Review Workspace -->
+<div class="grid grid-cols-12 gap-6 items-start">
+<!-- Left Column (7 cols) -->
+<div class="col-span-12 lg:col-span-7 space-y-6">
+<!-- 1. Event Core Metadata & Description Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 space-y-5">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-semibold text-on-surface">Event Core Metadata &amp; Description</h2>
+<span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-surface-container text-primary font-mono-code">CONFERENCE</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40">
+<div class="text-xs font-medium text-on-surface-variant">Start Date &amp; Time</div>
+<div class="mt-1 text-sm font-semibold text-on-surface">Sep 04, 2026 · 9:00 AM</div>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40">
+<div class="text-xs font-medium text-on-surface-variant">End Date &amp; Time</div>
+<div class="mt-1 text-sm font-semibold text-on-surface">Sep 04, 2026 · 5:00 PM</div>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40">
+<div class="text-xs font-medium text-on-surface-variant">Venue</div>
+<div class="mt-1 text-sm font-semibold text-on-surface">Ethiopian Skylight Hotel, Addis Ababa</div>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/40">
+<div class="text-xs font-medium text-on-surface-variant">Total Capacity</div>
+<div class="mt-1 text-sm font-semibold text-on-surface font-mono-code">1,200 attendees</div>
+</div>
+</div>
+<div class="space-y-2 pt-1">
+<h3 class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Event Description</h3>
+<p class="text-sm leading-relaxed text-on-surface-variant">
+                    The EthioTech Innovation Summit brings together founders, software engineers, fintech leaders, and institutional investors across East Africa for a full-day program of keynotes, technical workshops, and curated networking. Sessions cover digital public infrastructure, mobile payment interoperability, AI adoption in enterprise workflows, and cross-border startup scaling.
+                  </p>
+</div>
+</section>
+<!-- 2. Ticket Categories & Capacity Allocation Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 space-y-5">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-semibold text-on-surface">Ticket Categories &amp; Capacity Allocation</h2>
+<span class="text-xs font-medium text-tertiary font-mono-code">2 Tiers Configured</span>
+</div>
+<!-- Allocation Bar -->
+<div class="space-y-2">
+<div class="flex items-center justify-between text-xs font-medium">
+<span class="text-on-surface-variant">Allocated: <span class="font-semibold text-on-surface font-mono-code">1,200 / 1,200</span> Capacity</span>
+<span class="font-semibold text-tertiary font-mono-code">100%</span>
+</div>
+<div class="w-full h-2.5 rounded-full bg-surface-container overflow-hidden">
+<div class="h-full bg-tertiary rounded-full w-full"></div>
+</div>
+</div>
+<!-- Table -->
+<div class="overflow-x-auto border border-outline-variant/50 rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant/50 text-xs font-semibold text-on-surface-variant">
+<th class="py-3 px-4">Tier</th>
+<th class="py-3 px-4">Price (ETB)</th>
+<th class="py-3 px-4">Quantity</th>
+<th class="py-3 px-4">Package Benefits</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40 text-sm">
+<tr>
+<td class="py-3.5 px-4 font-semibold text-on-surface">Normal</td>
+<td class="py-3.5 px-4 font-mono-code font-medium text-on-surface whitespace-nowrap">ETB 2,200.00</td>
+<td class="py-3.5 px-4 font-mono-code text-on-surface-variant">1,000</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Full-day conference pass, lunch buffet, networking session</td>
+</tr>
+<tr>
+<td class="py-3.5 px-4 font-semibold text-on-surface">VIP</td>
+<td class="py-3.5 px-4 font-mono-code font-medium text-on-surface whitespace-nowrap">ETB 4,000.00</td>
+<td class="py-3.5 px-4 font-mono-code text-on-surface-variant">200</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Front-row seating, speaker lounge access, VIP dinner</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- 3. Promotional Image Gallery Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-semibold text-on-surface">Promotional Image Gallery</h2>
+<span class="text-xs text-on-surface-variant">3 Assets Uploaded</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="relative rounded-lg overflow-hidden border border-outline-variant/60 aspect-video bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A bright, modern enterprise technology conference keynote stage in Addis Ababa with a large LED screen, crisp white and deep navy lighting, and an engaged audience seated in a sleek convention hall. The visual style is clean, high-key, and professional, matching a light-mode corporate event aesthetic with subtle cobalt blue and teal accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDu7YSzmZTX8dZtt8_6lv5zO0hltl7XzrGwMH13Rcki7pM7ibwb_PejiErbyatJSeX08Pta8EiyMFShGuFVwKkuXtuFR43EHQyuCPjE0AW7S4SqX8WkVKHou2oEIPYqkiUXefOMR5QhEAtbwOyQcH186vQ-CJ_02-qxn-LonjqBrsqmSSr_RDcmZB2IjCKk3kR19MuGajLOwlJX63OeOQ0vTLOe819RU3DytAV0J-5WNKadL332L826x0XC1PIXxw"/>
+<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary text-on-primary shadow-sm">Primary</span>
+</div>
+<div class="relative rounded-lg overflow-hidden border border-outline-variant/60 aspect-video bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A modern tech summit networking lounge with professionals conversing near minimalist registration kiosks, bathed in natural daylight and soft white architectural lighting. The scene features clean surfaces, deep navy signage, and subtle teal accents, conveying an optimistic and high-trust enterprise conference atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8FcuWoIbILnhBZypSjr3PFIK5T2_mICrD4oAiZWr34wWSnbC3aszCVJqtqGJVpynOMJo9NaJJrbGukLwZYVPyNpFKq475MG-r8PsqbvSJjyQ9o1AWN2_UgO3ikHvS0Q8Vo0-0eMnkblQIGwv3chC4RdfBuudwjvlBFWiYyGqrLsNr9Vb2ChEemCrYRkaAINcyD_D08Sd5jQq4dvCS1l8LEdazSHwB8L8rVaIg_QdaG1rPMUMoQaudKvkHMFiPdA"/>
+</div>
+<div class="relative rounded-lg overflow-hidden border border-outline-variant/60 aspect-video bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A panel discussion of East African fintech and software engineering leaders seated on a contemporary stage with clean white furniture, deep navy backdrop, and cobalt blue accent lighting. The photography is sharp, bright, and editorial, reflecting a premier enterprise technology summit." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-3cTqqBTkbHFONbhQMC7jY4ZJ7sG_mY4ACa4e69A0X8zQcrXizlxX15Y2zJQAYgHqBsvkzZDvtuN5DPc5WlFQhnYPQMY_vuWFHpvwAxHgjSZE2A5Vst-yBK-EOmOlJyaaRcsEa5uMUe4caOflYisRlAKS9aelZ6qFhB8wKwA-aVly3m5aP_BtYLbCQflgnx5IINo6G6i1Rus36CG5L4q31I5xtgj6Ek3tV1gNA_9CoNVlCfTUeuaJXHf7NXfP9Q"/>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column (5 cols) -->
+<div class="col-span-12 lg:col-span-5 space-y-6">
+<!-- 1. Private Legal Permits Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 space-y-4">
+<div class="flex items-center justify-between">
+<h2 class="text-base font-semibold text-on-surface">Private Event Legal Permits (2)</h2>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">lock</span>
+</div>
+<div class="space-y-3">
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/50">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[22px] text-primary shrink-0">description</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate font-mono-code">skylight-venue-contract.pdf</div>
+<div class="text-xs text-on-surface-variant font-mono-code">4.1 MB · Verified</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-lowest border border-outline-variant text-primary hover:bg-surface-container transition-colors shrink-0" type="button">
+                      Download
+                    </button>
+</div>
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container-low/70 border border-outline-variant/50">
+<div class="flex items-center gap-3 min-w-0">
+<span class="material-symbols-outlined text-[22px] text-primary shrink-0">verified_user</span>
+<div class="min-w-0">
+<div class="text-sm font-medium text-on-surface truncate font-mono-code">event-security-clearance.pdf</div>
+<div class="text-xs text-on-surface-variant font-mono-code">1.8 MB · Verified</div>
+</div>
+</div>
+<button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-lowest border border-outline-variant text-primary hover:bg-surface-container transition-colors shrink-0" type="button">
+                      Download
+                    </button>
+</div>
+</div>
+</section>
+<!-- 2. Moderation Controls Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 space-y-5">
+<div class="space-y-1">
+<h2 class="text-base font-semibold text-on-surface">State Moderation Actions</h2>
+<p class="text-xs text-on-surface-variant">Current state: <span class="font-mono-code font-semibold text-secondary">PENDING_REVIEW</span></p>
+</div>
+<div class="space-y-2.5">
+<button class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-on-primary bg-tertiary hover:bg-tertiary-container transition-colors flex items-center justify-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Approve Event (Publish Live)</span>
+</button>
+<div class="grid grid-cols-2 gap-2.5">
+<button class="py-2.5 px-3 rounded-lg text-sm font-semibold border border-outline text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+                      Request Changes
+                    </button>
+<button class="py-2.5 px-3 rounded-lg text-sm font-semibold border border-error/60 text-error hover:bg-error-container/40 transition-colors" type="button">
+                      Reject Event
+                    </button>
+</div>
+</div>
+<div class="pt-4 border-t border-outline-variant/60 space-y-3">
+<div class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Post-Approval Moderation</div>
+<div class="space-y-2">
+<button class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-error-container text-on-error-container border border-error/30 hover:bg-error hover:text-on-error transition-colors flex items-center justify-center gap-2" id="open-suspend-modal-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Suspend Event</span>
+</button>
+<p class="text-[11px] text-on-surface-variant">Available when <span class="font-mono-code font-semibold">APPROVED</span>. Triggers mandatory reason &amp; ticket freeze.</p>
+</div>
+<div class="space-y-1.5">
+<button class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold bg-surface-container text-outline border border-outline-variant/60 cursor-not-allowed" disabled="" type="button">
+                      Unsuspend / Reinstate
+                    </button>
+<p class="text-[11px] text-on-surface-variant">Available when <span class="font-mono-code font-semibold">SUSPENDED</span>.</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
+</main>
+</div>
+</div>
+<!-- Open/Previewed Mandatory-Reason Suspension Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-[2px] p-4" id="suspension-modal">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/80 shadow-2xl w-full max-w-lg overflow-hidden">
+<!-- Modal Header -->
+<div class="px-6 pt-6 pb-4 border-b border-outline-variant/50 space-y-2.5">
+<div class="flex items-center justify-between">
+<h3 class="text-lg font-bold text-on-surface font-headline">Suspend Approved Event?</h3>
+<button aria-label="Close modal" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" id="close-suspend-modal-x" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-surface-container text-primary font-mono-code border border-outline-variant/60">
+            Addis Jazz &amp; Soul Night 2026 · APPROVED → SUSPENDED
+          </span>
+</div>
+</div>
+<!-- Modal Body -->
+<div class="p-6 space-y-5">
+<div class="space-y-2">
+<label class="block text-sm font-semibold text-on-surface" for="suspension-reason">
+            Suspension Reason <span class="text-error">*</span>
+</label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-secondary focus:ring-2 focus:ring-secondary/20 outline-none" id="suspension-reason" placeholder="e.g., Pending municipal sound &amp; safety permit re-verification..." rows="3"></textarea>
+</div>
+<!-- High-visibility Rose Impact Warning -->
+<div class="p-4 rounded-lg bg-error-container/70 border border-error/40 text-on-error-container text-xs leading-relaxed flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5">warning</span>
+<div>
+<span class="font-semibold">Suspension Impact:</span> Immediately blocks new ticket sales, cancels all <span class="font-mono-code font-semibold">ACTIVE</span> reservations and <span class="font-mono-code font-semibold">PENDING</span> orders (releasing <span class="font-mono-code">reserved_quantity</span>), transitions <span class="font-mono-code font-semibold">VALID</span> tickets on <span class="font-mono-code font-semibold">CONFIRMED</span> orders to <span class="font-mono-code font-semibold">SUSPENDED</span> (leaving <span class="font-mono-code">USED/CANCELLED</span> untouched), and notifies the organizer &amp; affected ticket holders.
+          </div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant/50 flex items-center justify-end gap-3">
+<button class="px-4 py-2 rounded-lg text-sm font-semibold text-on-surface bg-surface-container-lowest border border-outline-variant hover:bg-surface-container transition-colors" id="cancel-suspend-modal-btn" type="button">
+          Cancel
+        </button>
+<button class="px-4 py-2 rounded-lg text-sm font-semibold text-on-error bg-error hover:bg-on-error-container transition-colors" type="button">
+          Confirm Suspension
+        </button>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const modal = document.getElementById('suspension-modal');
+      const openBtn = document.getElementById('open-suspend-modal-btn');
+      const closeX = document.getElementById('close-suspend-modal-x');
+      const cancelBtn = document.getElementById('cancel-suspend-modal-btn');
+
+      function closeModal() {
+        modal.classList.add('hidden');
+      }
+
+      function openModal() {
+        modal.classList.remove('hidden');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', openModal);
+      if (closeX) closeX.addEventListener('click', closeModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+    })();
+  </script>
+</body></html>

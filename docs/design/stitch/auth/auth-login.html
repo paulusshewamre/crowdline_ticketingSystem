@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sign In — DAFTECH Event Ticketing Management System</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed-dim": "#b0c8f0",
+            "primary": "#2d4567",
+            "tertiary-fixed": "#89f5e7",
+            "surface-variant": "#e0e3e5",
+            "secondary-fixed-dim": "#b7c4ff",
+            "surface-tint": "#485f82",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f7f9fb",
+            "surface-container-low": "#f2f4f6",
+            "secondary-fixed": "#dce1ff",
+            "on-error": "#ffffff",
+            "inverse-primary": "#b0c8f0",
+            "on-background": "#191c1e",
+            "secondary-container": "#4069f2",
+            "primary-container": "#455d80",
+            "tertiary-container": "#00685f",
+            "on-surface-variant": "#434655",
+            "outline": "#747686",
+            "inverse-on-surface": "#eff1f3",
+            "on-secondary-fixed": "#001551",
+            "background": "#f7f9fb",
+            "on-tertiary-container": "#7be7d9",
+            "on-primary-fixed-variant": "#304869",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "on-secondary-fixed-variant": "#0039b5",
+            "surface": "#f7f9fb",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-surface": "#191c1e",
+            "on-primary-container": "#bed6ff",
+            "outline-variant": "#c4c5d7",
+            "surface-container-highest": "#e0e3e5",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#d4e3ff",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "surface-container-high": "#e6e8ea",
+            "surface-container": "#eceef0",
+            "on-tertiary-fixed": "#00201d",
+            "on-error-container": "#93000a",
+            "secondary": "#1d4ed8",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed": "#001c3a",
+            "tertiary": "#004e47",
+            "on-secondary-container": "#fffbff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased min-h-screen flex flex-col">
+<header class="bg-surface docked full-width top-0 flat no shadows">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
+<a class="inline-flex items-center gap-2 text-sm text-on-surface-variant font-medium hover:text-primary transition-colors duration-150 active:scale-95 transition-transform duration-150" href="/events">
+<i class="w-4 h-4" data-lucide="arrow-left" stroke-width="1.75"></i>
+<span>Back to Public Events</span>
+</a>
+<div class="hidden sm:flex items-center gap-2">
+<span class="text-xs font-medium text-on-surface-variant">Enterprise Ticketing Portal</span>
+</div>
+</div>
+</header>
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+<div class="w-full max-w-[440px] flex flex-col items-center">
+<div class="flex flex-col items-center text-center mb-7">
+<div class="w-11 h-11 rounded-xl bg-primary flex items-center justify-center shadow-sm mb-3">
+<svg aria-hidden="true" fill="none" height="24" viewbox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2L4 5.5V11.5C4 16.74 7.41 21.62 12 23C16.59 21.62 20 16.74 20 11.5V5.5L12 2Z" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+<path d="M8.5 10.5H15.5V14.5H8.5V10.5Z" stroke="#89F5E7" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75"></path>
+</svg>
+</div>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+<p class="text-xs font-medium text-on-surface-variant mt-0.5">Event Ticketing Management System</p>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-sm p-8">
+<div aria-label="Authentication mode" class="grid grid-cols-2 p-1 bg-surface-container-low rounded-lg mb-6" role="tablist">
+<button aria-selected="true" class="py-1.5 px-3 text-sm font-semibold rounded-md bg-surface-container-lowest text-on-surface shadow-sm transition-all duration-150" role="tab" type="button">
+            Sign In
+          </button>
+<a aria-selected="false" class="py-1.5 px-3 text-sm font-medium rounded-md text-on-surface-variant hover:text-on-surface text-center transition-colors duration-150" href="/auth/register" role="tab">
+            Create Account
+          </a>
+</div>
+<div class="mb-6">
+<h1 class="text-2xl font-bold text-on-surface font-headline tracking-tight">Sign in to your account</h1>
+<p class="text-sm text-on-surface-variant mt-1.5 leading-relaxed">Access your tickets, event workspace, or administration portal.</p>
+</div>
+<form class="space-y-4" id="login-form" novalidate="">
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="email">
+              Email Address <span class="text-error">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline">
+<i class="w-4 h-4" data-lucide="mail" stroke-width="1.75"></i>
+</div>
+<input autocomplete="email" class="block w-full h-10 pl-9 pr-3 text-sm text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg placeholder:text-outline/70 focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors" id="email" name="email" placeholder="selamawit.tadesse@example.et" required="" type="email"/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-on-surface mb-1.5" for="password">
+              Password <span class="text-error">*</span>
+</label>
+<div class="relative">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-outline">
+<i class="w-4 h-4" data-lucide="lock" stroke-width="1.75"></i>
+</div>
+<input autocomplete="current-password" class="block w-full h-10 pl-9 pr-10 text-sm text-on-surface bg-surface-container-lowest border border-outline-variant rounded-lg placeholder:text-outline/70 focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors" id="password" name="password" placeholder="Enter your password" required="" type="password"/>
+<button aria-label="Toggle password visibility" class="absolute inset-y-0 right-0 pr-3 flex items-center text-outline hover:text-on-surface transition-colors" id="toggle-password" type="button">
+<i class="w-4 h-4" data-lucide="eye" id="eye-icon" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+<div class="pt-2">
+<button class="w-full h-10 bg-secondary hover:bg-secondary-container text-on-secondary text-sm font-semibold rounded-lg shadow-sm transition-all duration-150 active:scale-[0.99] focus:outline-none focus:ring-2 focus:ring-secondary/40 focus:ring-offset-1" type="submit">
+              Sign In
+            </button>
+</div>
+</form>
+<div class="mt-6 pt-5 border-t border-outline-variant/60 text-center">
+<p class="text-sm text-on-surface-variant">
+            New to DAFTECH?
+            <a class="text-secondary hover:text-secondary-container font-semibold ml-1 transition-colors" href="/auth/register">
+              Create an account
+            </a>
+</p>
+</div>
+</div>
+</div>
+</main>
+<script>
+    lucide.createIcons();
+
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const passwordInput = document.getElementById('password');
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      
+      togglePasswordBtn.innerHTML = isPassword
+        ? '<i data-lucide="eye-off" stroke-width="1.75" class="w-4 h-4"></i>'
+        : '<i data-lucide="eye" stroke-width="1.75" class="w-4 h-4"></i>';
+      lucide.createIcons();
+    });
+  </script>
+</body></html>

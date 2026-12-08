@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Organizer Applications — DAFTECH Admin Portal</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-tertiary-container": "#7be7d9",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "surface-bright": "#f7f9fb",
+            "primary-fixed-dim": "#b0c8f0",
+            "tertiary-container": "#00685f",
+            "on-secondary-container": "#fffbff",
+            "on-primary-container": "#bed6ff",
+            "surface-container": "#eceef0",
+            "secondary-fixed": "#dce1ff",
+            "primary": "#2d4567",
+            "surface-tint": "#485f82",
+            "surface-container-highest": "#e0e3e5",
+            "surface-container-low": "#f2f4f6",
+            "on-tertiary-fixed": "#00201d",
+            "secondary-container": "#4069f2",
+            "on-error": "#ffffff",
+            "surface-container-high": "#e6e8ea",
+            "on-primary-fixed-variant": "#304869",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#89f5e7",
+            "outline": "#747686",
+            "secondary-fixed-dim": "#b7c4ff",
+            "outline-variant": "#c4c5d7",
+            "on-primary-fixed": "#001c3a",
+            "secondary": "#1d4ed8",
+            "on-error-container": "#93000a",
+            "inverse-primary": "#b0c8f0",
+            "tertiary": "#004e47",
+            "inverse-surface": "#2d3133",
+            "primary-fixed": "#d4e3ff",
+            "background": "#f7f9fb",
+            "primary-container": "#455d80",
+            "error-container": "#ffdad6",
+            "surface": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary-fixed": "#001551",
+            "on-surface-variant": "#434655",
+            "on-surface": "#191c1e",
+            "error": "#ba1a1a",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-dim": "#d8dadc",
+            "surface-variant": "#e0e3e5",
+            "on-secondary-fixed-variant": "#0039b5",
+            "inverse-on-surface": "#eff1f3",
+            "on-background": "#191c1e",
+            "on-secondary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter", "sans-serif"],
+            "display": ["Inter", "sans-serif"],
+            "body": ["Inter", "sans-serif"],
+            "label": ["Inter", "sans-serif"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant/50">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+            DF
+          </div>
+<span class="text-lg font-extrabold tracking-tight text-primary font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-surface-container-low text-on-surface-variant border border-outline-variant/60">
+          Admin
+        </span>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Admin Navigation" class="p-3 space-y-1">
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="layout-dashboard" stroke-width="1.75"></i>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="users" stroke-width="1.75"></i>
+<span>Users</span>
+</span>
+</a>
+<!-- Active State: Organizers -->
+<a aria-current="page" class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/70 text-secondary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4 text-secondary" data-lucide="building-2" stroke-width="1.75"></i>
+<span>Organizers</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-on-secondary">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="calendar-days" stroke-width="1.75"></i>
+<span>Events</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="receipt" stroke-width="1.75"></i>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="percent" stroke-width="1.75"></i>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="bar-chart-3" stroke-width="1.75"></i>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="shield-alert" stroke-width="1.75"></i>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" href="#">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="bell" stroke-width="1.75"></i>
+<span>Notifications</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-surface-container text-on-surface-variant">5</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant/50">
+<div class="flex items-center justify-between text-xs text-on-surface-variant font-medium">
+<span>ETB Currency · Phase 1 v4.0</span>
+<span class="w-2 h-2 rounded-full bg-tertiary-container" title="System Online"></span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant/60 px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline-variant">/</span>
+<span class="text-on-surface font-semibold">Organizer Applications</span>
+</nav>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary ring-2 ring-surface-container-lowest"></span>
+</button>
+<div class="h-6 w-px bg-outline-variant/60"></div>
+<!-- Account Menu -->
+<button class="flex items-center gap-2.5 pl-1 pr-2 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            ZA
+          </div>
+<div class="text-left hidden sm:block">
+<div class="text-sm font-semibold text-on-surface leading-tight">Zerabruk Assefa · ADMIN</div>
+</div>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header -->
+<div class="flex flex-col gap-1">
+<h1 class="text-2xl font-bold tracking-tight text-on-surface font-headline">Organizer Applications</h1>
+<p class="text-sm text-on-surface-variant">
+          Review organization registrations and legal permits before granting event-creation privileges.
+        </p>
+</div>
+<!-- Filter Bar Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-4 flex flex-wrap items-center justify-between gap-4">
+<!-- Segmented Status Tabs -->
+<div aria-label="Application status filter" class="inline-flex flex-wrap items-center gap-1.5 bg-surface-container-low p-1 rounded-lg" role="tablist">
+<button class="filter-tab px-3.5 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors" data-filter="ALL" type="button">
+            All (42)
+          </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-md text-xs font-semibold bg-secondary-fixed text-secondary shadow-sm transition-colors" data-filter="PENDING" type="button">
+            PENDING (4)
+          </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors" data-filter="APPROVED" type="button">
+            APPROVED (34)
+          </button>
+<button class="filter-tab px-3.5 py-1.5 rounded-md text-xs font-semibold text-on-surface-variant hover:text-on-surface transition-colors" data-filter="REJECTED" type="button">
+            REJECTED (4)
+          </button>
+</div>
+<!-- Search Input -->
+<div class="relative w-full sm:w-80">
+<i class="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-lucide="search" stroke-width="1.75"></i>
+<input class="w-full pl-9 pr-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant/80 rounded-lg text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary transition-colors" id="searchInput" name="q" placeholder="Search organization name, email, or reg #..." type="search"/>
+</div>
+</section>
+<!-- Queue Table Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low/70 border-b border-outline-variant/60 text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="py-3.5 px-5">Organization &amp; Reg #</th>
+<th class="py-3.5 px-5">Contact Info</th>
+<th class="py-3.5 px-5">Legal Docs</th>
+<th class="py-3.5 px-5">Submitted Date</th>
+<th class="py-3.5 px-5">Approval Status</th>
+<th class="py-3.5 px-5 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/50 text-sm" id="applicationsTableBody">
+<!-- Row 1: PENDING -->
+<tr class="hover:bg-surface-container-low/40 transition-colors" data-status="PENDING">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Lalibela Cultural Events PLC</div>
+<div class="font-mono-code text-xs text-on-surface-variant mt-0.5">ET-AA-CR-2026-11904</div>
+</td>
+<td class="py-4 px-5">
+<div class="text-on-surface">contact@lalibelacultural.et</div>
+<div class="text-xs text-on-surface-variant mt-0.5">+251 911 778 899</div>
+</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center gap-1.5 text-on-surface font-medium">
+<i class="w-4 h-4 text-tertiary-container" data-lucide="file-check" stroke-width="1.75"></i>
+<span>3 documents</span>
+</span>
+</td>
+<td class="py-4 px-5 text-on-surface-variant">Aug 18, 2026</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                    PENDING
+                  </span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-semibold transition-colors shadow-sm" type="button">
+                    Review Application
+                  </button>
+</td>
+</tr>
+<!-- Row 2: PENDING -->
+<tr class="hover:bg-surface-container-low/40 transition-colors" data-status="PENDING">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Entoto Sound &amp; Stage Co.</div>
+<div class="font-mono-code text-xs text-on-surface-variant mt-0.5">ET-AA-CR-2026-10422</div>
+</td>
+<td class="py-4 px-5">
+<div class="text-on-surface">ops@entotosound.et</div>
+<div class="text-xs text-on-surface-variant mt-0.5">+251 912 334 455</div>
+</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center gap-1.5 text-on-surface font-medium">
+<i class="w-4 h-4 text-tertiary-container" data-lucide="file-check" stroke-width="1.75"></i>
+<span>2 documents</span>
+</span>
+</td>
+<td class="py-4 px-5 text-on-surface-variant">Aug 17, 2026</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/80">
+                    PENDING
+                  </span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3.5 py-1.5 rounded-lg bg-secondary hover:bg-secondary/90 text-on-secondary text-xs font-semibold transition-colors shadow-sm" type="button">
+                    Review Application
+                  </button>
+</td>
+</tr>
+<!-- Row 3: APPROVED -->
+<tr class="hover:bg-surface-container-low/40 transition-colors" data-status="APPROVED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Abebe Events PLC</div>
+<div class="font-mono-code text-xs text-on-surface-variant mt-0.5">ET-AA-CR-2021-88412</div>
+</td>
+<td class="py-4 px-5">
+<div class="text-on-surface">info@abebeevents.et</div>
+<div class="text-xs text-on-surface-variant mt-0.5">+251 911 456 789</div>
+</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center gap-1.5 text-on-surface font-medium">
+<i class="w-4 h-4 text-tertiary-container" data-lucide="file-check" stroke-width="1.75"></i>
+<span>2 documents</span>
+</span>
+</td>
+<td class="py-4 px-5 text-on-surface-variant">Aug 02, 2026</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                    APPROVED
+                  </span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+<!-- Row 4: APPROVED -->
+<tr class="hover:bg-surface-container-low/40 transition-colors" data-status="APPROVED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Sheger Live Entertainment</div>
+<div class="font-mono-code text-xs text-on-surface-variant mt-0.5">ET-AA-CR-2023-55210</div>
+</td>
+<td class="py-4 px-5">
+<div class="text-on-surface">hello@shegerlive.et</div>
+<div class="text-xs text-on-surface-variant mt-0.5">+251 933 112 233</div>
+</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center gap-1.5 text-on-surface font-medium">
+<i class="w-4 h-4 text-tertiary-container" data-lucide="file-check" stroke-width="1.75"></i>
+<span>4 documents</span>
+</span>
+</td>
+<td class="py-4 px-5 text-on-surface-variant">Jul 19, 2026</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                    APPROVED
+                  </span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+<!-- Row 5: REJECTED -->
+<tr class="hover:bg-surface-container-low/40 transition-colors" data-status="REJECTED">
+<td class="py-4 px-5">
+<div class="font-semibold text-on-surface">Rift Valley Expo Organizers</div>
+<div class="font-mono-code text-xs text-on-surface-variant mt-0.5">ET-OR-CR-2025-33019</div>
+</td>
+<td class="py-4 px-5">
+<div class="text-on-surface">admin@riftvalleyexpo.et</div>
+<div class="text-xs text-on-surface-variant mt-0.5">+251 944 556 677</div>
+</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center gap-1.5 text-on-surface font-medium">
+<i class="w-4 h-4 text-tertiary-container" data-lucide="file-check" stroke-width="1.75"></i>
+<span>1 document</span>
+</span>
+</td>
+<td class="py-4 px-5 text-on-surface-variant">Jul 12, 2026</td>
+<td class="py-4 px-5">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container/60 text-error border border-error/20">
+                    REJECTED
+                  </span>
+</td>
+<td class="py-4 px-5 text-right">
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-semibold transition-colors" type="button">
+                    View Details
+                  </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-5 py-3.5 border-t border-outline-variant/60 bg-surface-container-lowest flex flex-wrap items-center justify-between gap-4">
+<p class="text-xs text-on-surface-variant font-medium">
+            Showing <span class="font-semibold text-on-surface">1–5</span> of <span class="font-semibold text-on-surface">42</span> applications
+          </p>
+<nav aria-label="Pagination" class="inline-flex items-center gap-1">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant/80 text-xs font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors" type="button">
+              Previous
+            </button>
+<button class="w-8 h-8 rounded-lg bg-secondary text-on-secondary text-xs font-semibold flex items-center justify-center" type="button">
+              1
+            </button>
+<button class="w-8 h-8 rounded-lg border border-outline-variant/80 text-xs font-medium text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors" type="button">
+              2
+            </button>
+<button class="w-8 h-8 rounded-lg border border-outline-variant/80 text-xs font-medium text-on-surface hover:bg-surface-container-low flex items-center justify-center transition-colors" type="button">
+              3
+            </button>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant/80 text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors" type="button">
+              Next
+            </button>
+</nav>
+</div>
+</section>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const searchInput = document.getElementById('searchInput');
+    const tableRows = document.querySelectorAll('#applicationsTableBody tr');
+
+    let activeFilter = 'ALL';
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      tableRows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        const text = row.textContent.toLowerCase();
+        const matchesStatus = activeFilter === 'ALL' || status === activeFilter;
+        const matchesQuery = !query || text.includes(query);
+        row.style.display = matchesStatus && matchesQuery ? '' : 'none';
+      });
+    }
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => {
+          t.classList.remove('bg-secondary-fixed', 'text-secondary', 'shadow-sm');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.classList.add('bg-secondary-fixed', 'text-secondary', 'shadow-sm');
+        tab.classList.remove('text-on-surface-variant');
+        activeFilter = tab.getAttribute('data-filter');
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+  </script>
+</body></html>

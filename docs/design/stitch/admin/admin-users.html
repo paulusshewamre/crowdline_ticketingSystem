@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH — Admin User Management</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#747686",
+            "inverse-on-surface": "#eff1f3",
+            "on-surface-variant": "#434655",
+            "surface": "#f7f9fb",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-secondary-container": "#fffbff",
+            "secondary": "#1d4ed8",
+            "on-background": "#191c1e",
+            "on-surface": "#191c1e",
+            "error": "#ba1a1a",
+            "surface-bright": "#f7f9fb",
+            "on-primary-fixed-variant": "#304869",
+            "background": "#f7f9fb",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#001551",
+            "surface-container-highest": "#e0e3e5",
+            "primary-fixed": "#d4e3ff",
+            "secondary-fixed": "#dce1ff",
+            "primary-container": "#455d80",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#485f82",
+            "surface-container-high": "#e6e8ea",
+            "tertiary": "#004e47",
+            "surface-dim": "#d8dadc",
+            "surface-variant": "#e0e3e5",
+            "surface-container-low": "#f2f4f6",
+            "on-primary-container": "#bed6ff",
+            "on-tertiary-fixed": "#00201d",
+            "on-tertiary-container": "#7be7d9",
+            "tertiary-container": "#00685f",
+            "secondary-container": "#4069f2",
+            "on-secondary": "#ffffff",
+            "primary": "#2d4567",
+            "on-tertiary": "#ffffff",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-tertiary-fixed-variant": "#005049",
+            "error-container": "#ffdad6",
+            "on-primary-fixed": "#001c3a",
+            "outline-variant": "#c4c5d7",
+            "tertiary-fixed": "#89f5e7",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "inverse-primary": "#b0c8f0",
+            "on-primary": "#ffffff",
+            "inverse-surface": "#2d3133",
+            "surface-container": "#eceef0"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono"]
+          },
+          "fontSize": {}
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Light Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0">
+<div>
+<!-- Brand Header -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-extrabold text-sm tracking-tight">
+            DF
+          </div>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-primary-fixed text-on-primary-fixed-variant">
+          Admin
+        </span>
+</div>
+<!-- Navigation Links -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold bg-secondary-fixed/60 text-secondary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">group</span>
+<span>Users</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+<span>Organizers</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-error text-on-error">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">event</span>
+<span>Events</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-error text-on-error">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">receipt_long</span>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">percent</span>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">bar_chart</span>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span>Notifications</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary text-on-secondary">5</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low/50">
+<div class="flex items-center gap-2 text-xs font-medium text-on-surface-variant font-mono-code">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span>
+<span>ETB Currency · Phase 1 v4.0</span>
+</div>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">User Management</span>
+</div>
+<!-- Right Controls -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" type="button">
+<span class="material-symbols-outlined text-[22px]">notifications</span>
+<span class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-on-secondary text-[11px] font-bold flex items-center justify-center">5</span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center">
+            ZA
+          </div>
+<div class="text-left">
+<p class="text-xs font-semibold text-on-surface leading-tight">Zerabruk Assefa · ADMIN</p>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-5">
+<!-- Page Header -->
+<div>
+<h1 class="text-2xl font-bold text-on-surface tracking-tight font-headline">User Management</h1>
+<p class="text-sm text-on-surface-variant mt-1">Search, filter, and manage user account activation across all platform roles.</p>
+</div>
+<!-- Filter Toolbar Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-wrap items-end gap-3">
+<div class="flex-1 min-w-[240px]">
+<label class="block text-xs font-semibold text-on-surface-variant mb-1.5" for="search-input">Search</label>
+<div class="relative">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-9 pr-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="search-input" placeholder="Search by full name or email..." type="text"/>
+</div>
+</div>
+<div class="w-44">
+<label class="block text-xs font-semibold text-on-surface-variant mb-1.5" for="role-filter">Role</label>
+<select class="w-full px-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="role-filter">
+<option value="ALL">All Roles</option>
+<option value="ADMIN">ADMIN</option>
+<option value="ORGANIZER">ORGANIZER</option>
+<option value="CUSTOMER">CUSTOMER</option>
+</select>
+</div>
+<div class="w-44">
+<label class="block text-xs font-semibold text-on-surface-variant mb-1.5" for="status-filter">Status</label>
+<select class="w-full px-3 py-2 text-sm bg-surface-container-lowest border border-outline-variant rounded-lg text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary/20 focus:border-secondary" id="status-filter">
+<option value="ALL">All Statuses</option>
+<option value="Active">Active</option>
+<option value="Deactivated">Deactivated</option>
+</select>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-4 py-2 text-sm font-semibold rounded-lg bg-secondary text-on-secondary hover:bg-secondary-container transition-colors" id="apply-filters-btn" type="button">
+            Apply Filters
+          </button>
+<button class="px-4 py-2 text-sm font-semibold rounded-lg border border-outline-variant text-on-surface-variant bg-surface-container-lowest hover:bg-surface-container-low transition-colors" id="reset-filters-btn" type="button">
+            Reset
+          </button>
+</div>
+</section>
+<!-- Users Table Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-xs font-semibold text-on-surface-variant uppercase tracking-wider">
+<th class="px-5 py-3.5">User</th>
+<th class="px-5 py-3.5">Role</th>
+<th class="px-5 py-3.5">Phone</th>
+<th class="px-5 py-3.5">Status</th>
+<th class="px-5 py-3.5">Joined Date</th>
+<th class="px-5 py-3.5 text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 text-sm" id="users-table-body">
+<!-- Row 1: Zerabruk Assefa (Current Admin - Self-guard) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-email="zerabruk.assefa@daftech-events.et" data-name="Zerabruk Assefa" data-role="ADMIN" data-status="Active">
+<td class="px-5 py-4">
+<div class="font-semibold text-on-surface">Zerabruk Assefa</div>
+<div class="text-xs text-on-surface-variant font-mono-code">zerabruk.assefa@daftech-events.et</div>
+</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-primary-fixed text-on-primary-fixed-variant font-mono-code">
+                    ADMIN
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant font-mono-code text-xs">+251 911 000 001</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant">Jan 10, 2026</td>
+<td class="px-5 py-4 text-right">
+<div class="inline-flex items-center gap-2">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-surface-container text-on-surface-variant border border-outline-variant">
+                      Current Admin (Cannot self-deactivate)
+                    </span>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-outline-variant text-outline bg-surface-container-low cursor-not-allowed opacity-70" disabled="" title="Current Admin (Cannot self-deactivate)" type="button">
+<span class="material-symbols-outlined text-[15px]">lock</span>
+                      Deactivate
+                    </button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Dawit Mekonnen -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-email="dawit.mekonnen@abebeevents.et" data-name="Dawit Mekonnen" data-role="ORGANIZER" data-status="Active">
+<td class="px-5 py-4">
+<div class="font-semibold text-on-surface">Dawit Mekonnen</div>
+<div class="text-xs text-on-surface-variant font-mono-code">dawit.mekonnen@abebeevents.et</div>
+</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed-variant font-mono-code">
+                    ORGANIZER
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant font-mono-code text-xs">+251 911 456 789</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant">Feb 14, 2026</td>
+<td class="px-5 py-4 text-right">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-error text-error hover:bg-error-container/40 transition-colors" onclick="openDeactivateModal('Dawit Mekonnen', 'dawit.mekonnen@abebeevents.et', 'ORGANIZER')" type="button">
+                    Deactivate
+                  </button>
+</td>
+</tr>
+<!-- Row 3: Selamawit Tadesse -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-email="selamawit.tadesse@example.et" data-name="Selamawit Tadesse" data-role="CUSTOMER" data-status="Active">
+<td class="px-5 py-4">
+<div class="font-semibold text-on-surface">Selamawit Tadesse</div>
+<div class="text-xs text-on-surface-variant font-mono-code">selamawit.tadesse@example.et</div>
+</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-surface-container text-on-surface-variant font-mono-code">
+                    CUSTOMER
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant font-mono-code text-xs">+251 911 234 567</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant">Mar 02, 2026</td>
+<td class="px-5 py-4 text-right">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-error text-error hover:bg-error-container/40 transition-colors" onclick="openDeactivateModal('Selamawit Tadesse', 'selamawit.tadesse@example.et', 'CUSTOMER')" type="button">
+                    Deactivate
+                  </button>
+</td>
+</tr>
+<!-- Row 4: Yohannes Bekele (Deactivated) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-email="yohannes.bekele@example.et" data-name="Yohannes Bekele" data-role="CUSTOMER" data-status="Deactivated">
+<td class="px-5 py-4">
+<div class="font-semibold text-on-surface">Yohannes Bekele</div>
+<div class="text-xs text-on-surface-variant font-mono-code">yohannes.bekele@example.et</div>
+</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-surface-container text-on-surface-variant font-mono-code">
+                    CUSTOMER
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant font-mono-code text-xs">+251 922 876 543</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-container text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span>
+                    Deactivated
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant">Apr 18, 2026</td>
+<td class="px-5 py-4 text-right">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-secondary text-secondary hover:bg-secondary-fixed/40 transition-colors" type="button">
+                    Activate
+                  </button>
+</td>
+</tr>
+<!-- Row 5: Hanna Tesfaye -->
+<tr class="hover:bg-surface-container-low/50 transition-colors" data-email="hanna.tesfaye@shegerlive.et" data-name="Hanna Tesfaye" data-role="ORGANIZER" data-status="Active">
+<td class="px-5 py-4">
+<div class="font-semibold text-on-surface">Hanna Tesfaye</div>
+<div class="text-xs text-on-surface-variant font-mono-code">hanna.tesfaye@shegerlive.et</div>
+</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-secondary-fixed text-on-secondary-fixed-variant font-mono-code">
+                    ORGANIZER
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant font-mono-code text-xs">+251 933 112 233</td>
+<td class="px-5 py-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>
+                    Active
+                  </span>
+</td>
+<td class="px-5 py-4 text-on-surface-variant">May 21, 2026</td>
+<td class="px-5 py-4 text-right">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-error text-error hover:bg-error-container/40 transition-colors" onclick="openDeactivateModal('Hanna Tesfaye', 'hanna.tesfaye@shegerlive.et', 'ORGANIZER')" type="button">
+                    Deactivate
+                  </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination Footer -->
+<div class="px-5 py-3.5 border-t border-outline-variant bg-surface-container-low/40 flex items-center justify-between text-xs text-on-surface-variant">
+<div>
+            Showing <span class="font-semibold text-on-surface">1–5</span> of <span class="font-semibold text-on-surface">4,254</span> users
+          </div>
+<div class="flex items-center gap-1.5">
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-medium transition-colors" type="button">
+              Previous
+            </button>
+<button class="w-8 h-8 rounded-lg bg-secondary text-on-secondary font-semibold flex items-center justify-center" type="button">
+              1
+            </button>
+<button class="w-8 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-medium flex items-center justify-center transition-colors" type="button">
+              2
+            </button>
+<button class="w-8 h-8 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-medium flex items-center justify-center transition-colors" type="button">
+              3
+            </button>
+<button class="px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low font-medium transition-colors" type="button">
+              Next
+            </button>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Visible Confirmation Modal Overlay -->
+<div class="fixed inset-0 z-50 flex items-center justify-end md:justify-center md:pl-48 p-6 bg-on-surface/35 backdrop-blur-[1px]" id="deactivate-modal">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-xl w-full max-w-md overflow-hidden">
+<!-- Modal Header -->
+<div class="px-5 py-4 border-b border-outline-variant flex items-center justify-between">
+<h2 class="text-base font-bold text-on-surface font-headline">Deactivate User Account?</h2>
+<button aria-label="Close modal" class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" onclick="closeDeactivateModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-5 space-y-4">
+<!-- Target User Chip -->
+<div class="px-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-medium text-on-surface font-mono-code" id="modal-target-chip">
+          Dawit Mekonnen (dawit.mekonnen@abebeevents.et) · ORGANIZER
+        </div>
+<!-- Security Impact Alert -->
+<div class="p-3.5 rounded-lg bg-error-container/35 border border-error/30 flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5">warning</span>
+<p class="text-xs leading-relaxed text-on-surface">
+<span class="font-semibold">Immediate Session Invalidation:</span> Deactivating this account increments <code class="font-mono-code font-semibold">token_version</code>, immediately invalidates all active JWT access tokens, revokes all refresh token families, and logs an immutable audit entry.
+          </p>
+</div>
+</div>
+<!-- Modal Actions -->
+<div class="px-5 py-3.5 bg-surface-container-low/60 border-t border-outline-variant flex items-center justify-end gap-2.5">
+<button class="px-4 py-2 text-xs font-semibold rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low transition-colors" onclick="closeDeactivateModal()" type="button">
+          Cancel
+        </button>
+<button class="px-4 py-2 text-xs font-semibold rounded-lg bg-error text-on-error hover:bg-on-error-container transition-colors" onclick="closeDeactivateModal()" type="button">
+          Confirm Deactivation
+        </button>
+</div>
+</div>
+</div>
+<script>
+    const modal = document.getElementById('deactivate-modal');
+    const modalChip = document.getElementById('modal-target-chip');
+
+    function openDeactivateModal(name, email, role) {
+      modalChip.textContent = `${name} (${email}) · ${role}`;
+      modal.classList.remove('hidden');
+    }
+
+    function closeDeactivateModal() {
+      modal.classList.add('hidden');
+    }
+
+    const searchInput = document.getElementById('search-input');
+    const roleFilter = document.getElementById('role-filter');
+    const statusFilter = document.getElementById('status-filter');
+    const applyBtn = document.getElementById('apply-filters-btn');
+    const resetBtn = document.getElementById('reset-filters-btn');
+    const rows = document.querySelectorAll('#users-table-body tr');
+
+    function filterRows() {
+      const q = searchInput.value.trim().toLowerCase();
+      const role = roleFilter.value;
+      const status = statusFilter.value;
+
+      rows.forEach(row => {
+        const name = row.dataset.name.toLowerCase();
+        const email = row.dataset.email.toLowerCase();
+        const rowRole = row.dataset.role;
+        const rowStatus = row.dataset.status;
+
+        const matchesSearch = !q || name.includes(q) || email.includes(q);
+        const matchesRole = role === 'ALL' || rowRole === role;
+        const matchesStatus = status === 'ALL' || rowStatus === status;
+
+        row.style.display = (matchesSearch && matchesRole && matchesStatus) ? '' : 'none';
+      });
+    }
+
+    applyBtn.addEventListener('click', filterRows);
+    resetBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      roleFilter.value = 'ALL';
+      statusFilter.value = 'ALL';
+      filterRows();
+    });
+  </script>
+</body></html>

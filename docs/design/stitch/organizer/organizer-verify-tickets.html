@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Entrance Check-In — DAFTECH Event Ticketing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-container-low": "#f2f4f6",
+            "on-secondary-container": "#fffbff",
+            "on-secondary-fixed-variant": "#0039b5",
+            "surface-variant": "#e0e3e5",
+            "surface-tint": "#485f82",
+            "on-surface": "#191c1e",
+            "background": "#f7f9fb",
+            "secondary": "#1d4ed8",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "surface-container-highest": "#e0e3e5",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#747686",
+            "outline-variant": "#c4c5d7",
+            "primary-container": "#455d80",
+            "secondary-container": "#4069f2",
+            "inverse-primary": "#b0c8f0",
+            "on-primary-fixed-variant": "#304869",
+            "inverse-surface": "#2d3133",
+            "tertiary-container": "#00685f",
+            "on-tertiary-container": "#7be7d9",
+            "tertiary-fixed": "#89f5e7",
+            "surface": "#f7f9fb",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "primary": "#2d4567",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-secondary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "on-background": "#191c1e",
+            "on-surface-variant": "#434655",
+            "on-primary-fixed": "#001c3a",
+            "tertiary": "#004e47",
+            "on-tertiary-fixed": "#00201d",
+            "inverse-on-surface": "#eff1f3",
+            "on-primary-container": "#bed6ff",
+            "surface-container-high": "#e6e8ea",
+            "surface-bright": "#f7f9fb",
+            "primary-fixed": "#d4e3ff",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#001551",
+            "surface-container": "#eceef0",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-tertiary-fixed-variant": "#005049",
+            "secondary-fixed": "#dce1ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Inter"
+            ],
+            "display": [
+              "Inter"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "Inter"
+            ],
+            "mono": [
+              "JetBrains Mono",
+              "monospace"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes scan-line {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(180px); opacity: 1; }
+    }
+    .animate-scan {
+      animation: scan-line 2.4s ease-in-out infinite;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col items-center">
+<!-- Mobile/Tablet-First Single-Column Gate Shell (400px wide) -->
+<div class="w-full max-w-[400px] min-h-screen bg-surface flex flex-col shadow-sm border-x border-outline-variant/40">
+<!-- Mobile Organizer Gate Header (64px white bar, border-b) -->
+<header class="sticky top-0 z-30 h-16 bg-surface-container-lowest border-b border-outline-variant px-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<button aria-label="Open gate menu" class="w-11 h-11 rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-container-low active:scale-95 transition-transform" type="button">
+<i class="w-6 h-6" data-lucide="menu" stroke-width="1.75"></i>
+</button>
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-lg bg-primary text-on-primary flex items-center justify-center font-extrabold text-xs tracking-tight">
+            D
+          </div>
+<div class="flex flex-col leading-tight">
+<span class="text-[11px] font-bold tracking-wider text-primary">DAFTECH</span>
+<h1 class="text-sm font-bold text-on-surface tracking-tight">Entrance Check-In</h1>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-1.5">
+<button aria-label="Gate notifications" class="relative w-11 h-11 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-transform" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-secondary"></span>
+</button>
+<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-bold text-xs flex items-center justify-center border border-outline-variant">
+          DM
+        </div>
+</div>
+</header>
+<!-- Single-Column Gate Check-In Content -->
+<main class="flex-1 p-4 flex flex-col gap-4">
+<!-- 1. Event Selector Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<label class="text-[11px] font-bold tracking-wider text-on-surface-variant" for="active-event-select">
+            ACTIVE APPROVED EVENT *
+          </label>
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-tertiary-fixed/40 text-on-tertiary-fixed-variant text-[11px] font-semibold">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+            APPROVED
+          </span>
+</div>
+<div class="relative">
+<select class="w-full h-12 pl-3 pr-10 rounded-lg border border-outline-variant bg-surface-container-lowest text-sm font-semibold text-on-surface focus:border-secondary focus:ring-2 focus:ring-secondary/20 appearance-none" id="active-event-select">
+<option selected="" value="jazz-2026">Addis Jazz &amp; Soul Night 2026 · Millennium Hall</option>
+<option value="tech-summit">Ethiopia FinTech Summit 2026 · Skylight Hotel</option>
+<option value="cultural-fest">Meskel Cultural Gala · Friendship Park</option>
+</select>
+<div class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-on-surface-variant">
+<i class="w-5 h-5" data-lucide="chevron-down" stroke-width="1.75"></i>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/60 text-xs">
+<span class="text-on-surface-variant font-medium">Live Gate Attendance</span>
+<span class="font-bold text-on-surface tabular-nums">
+            Checked In: 1,412 / 1,850 Sold (76.3%)
+          </span>
+</div>
+</section>
+<!-- 2. Verification Mode Segmented Toggle -->
+<div aria-label="Verification Mode" class="h-12 p-1 rounded-xl bg-surface-container flex items-center gap-1 border border-outline-variant/60" role="tablist">
+<button aria-selected="true" class="flex-1 h-full rounded-lg bg-surface-container-lowest text-on-surface shadow-sm font-semibold text-sm flex items-center justify-center gap-2 transition-all" id="tab-scan" role="tab" type="button">
+<i class="w-4 h-4 text-secondary" data-lucide="qr-code" stroke-width="1.75"></i>
+<span>Scan QR Code</span>
+</button>
+<button aria-selected="false" class="flex-1 h-full rounded-lg text-on-surface-variant hover:text-on-surface font-medium text-sm flex items-center justify-center gap-2 transition-all" id="tab-manual" role="tab" type="button">
+<i class="w-4 h-4" data-lucide="keyboard" stroke-width="1.75"></i>
+<span>Manual Entry</span>
+</button>
+</div>
+<!-- 3. Scanner & Manual Input Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 flex flex-col gap-4">
+<!-- Compact Dark-Framed QR Camera Viewfinder -->
+<div class="flex flex-col items-center gap-2" id="scanner-box">
+<div class="relative w-full aspect-square max-h-56 rounded-xl bg-inverse-surface overflow-hidden flex items-center justify-center border border-outline">
+<!-- Subtle camera grid backdrop -->
+<div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-surface-variant via-inverse-surface to-inverse-surface"></div>
+<!-- Teal Corner Reticle Guides -->
+<div class="relative w-44 h-44 flex items-center justify-center">
+<span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-tertiary-fixed-dim rounded-tl-lg"></span>
+<span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-tertiary-fixed-dim rounded-tr-lg"></span>
+<span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-tertiary-fixed-dim rounded-bl-lg"></span>
+<span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-tertiary-fixed-dim rounded-br-lg"></span>
+<!-- Animated Scan Line -->
+<div class="absolute top-1 left-2 right-2 h-0.5 bg-tertiary-fixed-dim shadow-sm animate-scan"></div>
+<i class="w-16 h-16 text-inverse-on-surface/30" data-lucide="qr-code" stroke-width="1.25"></i>
+</div>
+<div class="absolute bottom-2.5 left-0 right-0 text-center">
+<span class="px-2.5 py-1 rounded-full bg-inverse-surface/80 text-inverse-on-surface text-[11px] font-medium">
+                Align attendee QR pass inside frame
+              </span>
+</div>
+</div>
+</div>
+<!-- Quick Manual Entry Fallback -->
+<form class="flex flex-col gap-3" id="verify-form">
+<div class="flex flex-col gap-1.5">
+<label class="text-xs font-semibold text-on-surface-variant" for="ticket-input">
+              Ticket Number or QR Payload
+            </label>
+<input class="w-full h-12 px-3.5 rounded-lg border border-outline-variant bg-surface text-sm font-mono text-on-surface placeholder:text-outline focus:border-secondary focus:ring-2 focus:ring-secondary/20" id="ticket-input" placeholder="TKT-8F3A-92C1 or v1.payload..." type="text"/>
+</div>
+<button class="w-full h-12 rounded-lg bg-secondary hover:bg-secondary-container text-on-secondary font-semibold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all" type="submit">
+<i class="w-5 h-5" data-lucide="scan-line" stroke-width="1.75"></i>
+<span>Verify &amp; Check In Ticket</span>
+</button>
+</form>
+</section>
+<!-- 4. High-Contrast Pass/Fail Result Cards -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-[11px] font-bold tracking-wider text-on-surface-variant uppercase">
+            Verification Result
+          </h2>
+<span class="text-[11px] text-on-surface-variant font-mono">GATE-02 · LIVE</span>
+</div>
+<!-- Primary Pass Card -->
+<div class="rounded-xl border-2 border-tertiary bg-tertiary-fixed/25 p-4 flex flex-col gap-3" id="pass-card">
+<div class="flex items-start gap-3">
+<div class="w-10 h-10 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+<i class="w-6 h-6" data-lucide="check-circle-2" stroke-width="2"></i>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-extrabold text-tertiary tracking-tight">
+                CHECK-IN APPROVED — VALID → USED
+              </span>
+<span class="text-xs text-on-tertiary-fixed-variant font-medium mt-0.5">
+                Entry granted at Millennium Hall Main Gate
+              </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest/90 rounded-lg border border-tertiary/30 p-3 flex flex-col gap-1.5 text-xs">
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Ticket ID</span>
+<span class="font-mono font-bold text-on-surface">TKT-8F3A-92C1</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Category</span>
+<span class="font-semibold text-on-surface">VIP Package</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-on-surface-variant">Attendee</span>
+<span class="font-semibold text-on-surface">Selamawit Tadesse</span>
+</div>
+<div class="flex items-center justify-between pt-1 border-t border-outline-variant/50">
+<span class="text-on-surface-variant">Checked In At</span>
+<span class="font-mono text-on-surface-variant tabular-nums">Aug 18, 2026 · 18:14:09</span>
+</div>
+</div>
+<button class="w-full h-11 rounded-lg bg-tertiary hover:bg-tertiary-container text-on-tertiary font-semibold text-sm flex items-center justify-center gap-2 active:scale-[0.99] transition-all" id="scan-next-btn" type="button">
+<i class="w-4 h-4" data-lucide="refresh-cw" stroke-width="1.75"></i>
+<span>Scan Next Ticket</span>
+</button>
+</div>
+<!-- Secondary Alert Reference Card (Rejection States) -->
+<div class="rounded-xl border border-error/40 bg-error-container/35 p-3.5 flex flex-col gap-2.5">
+<div class="flex items-center gap-2 text-on-error-container">
+<i class="w-4 h-4 shrink-0" data-lucide="alert-triangle" stroke-width="2"></i>
+<span class="text-xs font-bold tracking-tight">Gate Rejection Reference States</span>
+</div>
+<div class="flex flex-col gap-2 text-xs">
+<div class="flex items-center justify-between bg-surface-container-lowest/80 rounded-lg px-3 py-2 border border-error/20">
+<span class="font-mono font-bold text-error">409 Conflict</span>
+<span class="text-on-surface font-medium">Already Used (Checked in 18:02)</span>
+</div>
+<div class="flex items-center justify-between bg-surface-container-lowest/80 rounded-lg px-3 py-2 border border-error/20">
+<span class="font-mono font-bold text-error">SUSPENDED</span>
+<span class="text-on-surface font-medium">Invalid Signature or Wrong Event</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    lucide.createIcons();
+
+    const tabScan = document.getElementById('tab-scan');
+    const tabManual = document.getElementById('tab-manual');
+    const scannerBox = document.getElementById('scanner-box');
+    const ticketInput = document.getElementById('ticket-input');
+    const verifyForm = document.getElementById('verify-form');
+    const scanNextBtn = document.getElementById('scan-next-btn');
+
+    function setMode(mode) {
+      if (mode === 'scan') {
+        tabScan.className = 'flex-1 h-full rounded-lg bg-surface-container-lowest text-on-surface shadow-sm font-semibold text-sm flex items-center justify-center gap-2 transition-all';
+        tabManual.className = 'flex-1 h-full rounded-lg text-on-surface-variant hover:text-on-surface font-medium text-sm flex items-center justify-center gap-2 transition-all';
+        scannerBox.classList.remove('hidden');
+      } else {
+        tabManual.className = 'flex-1 h-full rounded-lg bg-surface-container-lowest text-on-surface shadow-sm font-semibold text-sm flex items-center justify-center gap-2 transition-all';
+        tabScan.className = 'flex-1 h-full rounded-lg text-on-surface-variant hover:text-on-surface font-medium text-sm flex items-center justify-center gap-2 transition-all';
+        scannerBox.classList.add('hidden');
+        ticketInput.focus();
+      }
+    }
+
+    tabScan.addEventListener('click', () => setMode('scan'));
+    tabManual.addEventListener('click', () => setMode('manual'));
+
+    verifyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!ticketInput.value.trim()) {
+        ticketInput.value = 'TKT-8F3A-92C1';
+      }
+      document.getElementById('pass-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    scanNextBtn.addEventListener('click', () => {
+      ticketInput.value = '';
+      setMode('scan');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body></html>

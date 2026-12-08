@@ -1,0 +1,546 @@
+{
+  "projectId": "7643950980329453201",
+  "projectName": "projects/7643950980329453201",
+  "title": "DAFTech Event Ticketing System",
+  "designSystem": {
+    "assetName": "assets/14299431448738977851",
+    "displayName": "DAFTech Event Ticketing Design System"
+  },
+  "batches": {
+    "batch1_auth": {
+      "status": "approved",
+      "screens": [
+        "auth-login",
+        "auth-register"
+      ]
+    },
+    "batch2_public_customer": {
+      "status": "approved",
+      "screens": [
+        "public-events-discovery",
+        "public-event-detail",
+        "customer-checkout-skypay",
+        "customer-orders",
+        "customer-tickets",
+        "customer-ticket-qr",
+        "shared-account-profile",
+        "shared-notification-center"
+      ]
+    },
+    "batch3_organizer": {
+      "status": "approved",
+      "screens": [
+        "organizer-dashboard",
+        "organizer-profile-docs",
+        "organizer-events-list",
+        "organizer-event-builder",
+        "organizer-sales",
+        "organizer-verify-tickets",
+        "shared-reports-exports"
+      ]
+    },
+    "batch4_admin": {
+      "status": "exported_pending_review",
+      "screens": [
+        "admin-dashboard",
+        "admin-users",
+        "admin-organizers-queue",
+        "admin-organizer-review-detail",
+        "admin-events-queue",
+        "admin-event-review-detail",
+        "admin-transactions-refunds",
+        "admin-commissions",
+        "admin-audit-logs"
+      ]
+    }
+  },
+  "sharedReuses": {
+    "shared-reports-exports": {
+      "primaryExportRoute": "/organizer/reports",
+      "reusedBy": [
+        {
+          "portal": "Admin",
+          "route": "/admin/reports",
+          "frIds": [
+            "FR-17"
+          ],
+          "notes": "Reuses shared-reports-exports layout inside the Admin Portal shell with the 8th Admin-only 'Organizer Report' tab and organizer_id filter enabled."
+        }
+      ]
+    },
+    "shared-notification-center": {
+      "primaryExportRoute": "/customer/notifications",
+      "reusedBy": [
+        {
+          "portal": "Organizer",
+          "route": "/organizer/notifications",
+          "frIds": [
+            "FR-16"
+          ],
+          "notes": "Reuses shared-notification-center inside the Organizer Portal shell."
+        },
+        {
+          "portal": "Admin",
+          "route": "/admin/notifications",
+          "frIds": [
+            "FR-16"
+          ],
+          "notes": "Reuses shared-notification-center inside the Admin Portal shell."
+        }
+      ]
+    },
+    "shared-account-profile": {
+      "primaryExportRoute": "/customer/profile",
+      "reusedBy": [
+        {
+          "portal": "Organizer",
+          "route": "Top-bar account menu (Pending route or /organizer/account)",
+          "frIds": [
+            "FR-01"
+          ],
+          "notes": "Organizer top-bar profile menu links to shared Account Profile & Password view (GET/PATCH /auth/me)."
+        },
+        {
+          "portal": "Admin",
+          "route": "Top-bar account menu (Pending route or /admin/account)",
+          "frIds": [
+            "FR-01"
+          ],
+          "notes": "Admin top-bar profile menu links to shared Account Profile & Password view (GET/PATCH /auth/me)."
+        }
+      ]
+    }
+  },
+  "screens": {
+    "auth-login": {
+      "screenId": "246198e8cad94b1ba77d4a1aed4eaa1d",
+      "screenName": "projects/7643950980329453201/screens/246198e8cad94b1ba77d4a1aed4eaa1d",
+      "batch": "batch1_auth",
+      "portal": "Authentication",
+      "title": "Login - DAFTECH Event Ticketing",
+      "route": "/auth/login",
+      "frIds": [
+        "FR-01"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/auth/auth-login.html",
+        "png": "docs/design/stitch/auth/auth-login.png"
+      }
+    },
+    "auth-register": {
+      "screenId": "777304b63b974fc488eaa6fbdd6da1fb",
+      "screenName": "projects/7643950980329453201/screens/777304b63b974fc488eaa6fbdd6da1fb",
+      "batch": "batch1_auth",
+      "portal": "Authentication",
+      "title": "Register - DAFTECH Event Ticketing",
+      "route": "/auth/register",
+      "frIds": [
+        "FR-01",
+        "FR-03"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/auth/auth-register.html",
+        "png": "docs/design/stitch/auth/auth-register.png"
+      }
+    },
+    "public-events-discovery": {
+      "screenId": "b684b7225a524d68b14ae9c9e915d85c",
+      "screenName": "projects/7643950980329453201/screens/b684b7225a524d68b14ae9c9e915d85c",
+      "batch": "batch2_public_customer",
+      "portal": "Public / Customer",
+      "title": "Public Events Discovery - DAFTECH Event Ticketing",
+      "route": "/events",
+      "frIds": [
+        "FR-07"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/public-events-discovery.html",
+        "png": "docs/design/stitch/public-customer/public-events-discovery.png"
+      }
+    },
+    "public-event-detail": {
+      "screenId": "0b31ca86260941548a2d7723bf75bdea",
+      "screenName": "projects/7643950980329453201/screens/0b31ca86260941548a2d7723bf75bdea",
+      "batch": "batch2_public_customer",
+      "portal": "Public / Customer",
+      "title": "Public Event Detail & Ticket Selection - DAFTECH Event Ticketing",
+      "route": "/events/:id",
+      "frIds": [
+        "FR-05",
+        "FR-07",
+        "FR-08",
+        "FR-09"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/public-event-detail.html",
+        "png": "docs/design/stitch/public-customer/public-event-detail.png"
+      }
+    },
+    "customer-checkout-skypay": {
+      "screenId": "3a0995caac38449f87b95bb903a19efe",
+      "screenName": "projects/7643950980329453201/screens/3a0995caac38449f87b95bb903a19efe",
+      "batch": "batch2_public_customer",
+      "portal": "Customer",
+      "title": "Checkout & SkyPay Payment - DAFTECH Event Ticketing",
+      "route": "/customer/checkout/:reservationId",
+      "frIds": [
+        "FR-09",
+        "FR-10",
+        "FR-11"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/customer-checkout-skypay.html",
+        "png": "docs/design/stitch/public-customer/customer-checkout-skypay.png"
+      }
+    },
+    "customer-orders": {
+      "screenId": "b29d82c58d3f4b668ea3fe07ec9e140c",
+      "screenName": "projects/7643950980329453201/screens/b29d82c58d3f4b668ea3fe07ec9e140c",
+      "batch": "batch2_public_customer",
+      "portal": "Customer",
+      "title": "Customer My Orders & Detail Drawer - DAFTECH Event Ticketing",
+      "route": "/customer/orders",
+      "frIds": [
+        "FR-10",
+        "FR-11"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/customer-orders.html",
+        "png": "docs/design/stitch/public-customer/customer-orders.png"
+      }
+    },
+    "customer-tickets": {
+      "screenId": "1e2bbc60361f4e1dad434c049e9abd75",
+      "screenName": "projects/7643950980329453201/screens/1e2bbc60361f4e1dad434c049e9abd75",
+      "batch": "batch2_public_customer",
+      "portal": "Customer",
+      "title": "Customer My Tickets List - DAFTECH Event Ticketing",
+      "route": "/customer/tickets",
+      "frIds": [
+        "FR-12"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/customer-tickets.html",
+        "png": "docs/design/stitch/public-customer/customer-tickets.png"
+      }
+    },
+    "customer-ticket-qr": {
+      "screenId": "00c70c1c6a7246e39288fa2129d89101",
+      "screenName": "projects/7643950980329453201/screens/00c70c1c6a7246e39288fa2129d89101",
+      "batch": "batch2_public_customer",
+      "portal": "Customer",
+      "title": "Ticket Detail & QR Pass - DAFTECH Event Ticketing",
+      "route": "/customer/tickets/:id",
+      "frIds": [
+        "FR-12"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/customer-ticket-qr.html",
+        "png": "docs/design/stitch/public-customer/customer-ticket-qr.png"
+      }
+    },
+    "shared-account-profile": {
+      "screenId": "8a84c80a572d4968b7b8e1da99c72bde",
+      "screenName": "projects/7643950980329453201/screens/8a84c80a572d4968b7b8e1da99c72bde",
+      "batch": "batch2_public_customer",
+      "portal": "Shared (Customer / Organizer / Admin)",
+      "title": "Account Profile & Security - DAFTECH Event Ticketing",
+      "route": "/customer/profile",
+      "frIds": [
+        "FR-01"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/shared-account-profile.html",
+        "png": "docs/design/stitch/public-customer/shared-account-profile.png"
+      }
+    },
+    "shared-notification-center": {
+      "screenId": "9bab6c54cab44c36a73282f590cae840",
+      "screenName": "projects/7643950980329453201/screens/9bab6c54cab44c36a73282f590cae840",
+      "batch": "batch2_public_customer",
+      "portal": "Shared (Customer / Organizer / Admin)",
+      "title": "Shared Notification Center - DAFTECH Event Ticketing",
+      "route": "/customer/notifications",
+      "frIds": [
+        "FR-16"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/public-customer/shared-notification-center.html",
+        "png": "docs/design/stitch/public-customer/shared-notification-center.png"
+      }
+    },
+    "organizer-dashboard": {
+      "screenId": "fe070f677ae34fbd8bf537d805c50d29",
+      "screenName": "projects/7643950980329453201/screens/fe070f677ae34fbd8bf537d805c50d29",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organizer Dashboard - DAFTECH Event Ticketing",
+      "route": "/organizer/dashboard",
+      "frIds": [
+        "FR-14",
+        "FR-03"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-dashboard.html",
+        "png": "docs/design/stitch/organizer/organizer-dashboard.png"
+      }
+    },
+    "organizer-profile-docs": {
+      "screenId": "ef82e55372534b2682fcd476223b6201",
+      "screenName": "projects/7643950980329453201/screens/ef82e55372534b2682fcd476223b6201",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organization Profile & Legal Documents - DAFTECH Event Ticketing",
+      "route": "/organizer/profile",
+      "frIds": [
+        "FR-03",
+        "FR-04"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-profile-docs.html",
+        "png": "docs/design/stitch/organizer/organizer-profile-docs.png"
+      }
+    },
+    "organizer-events-list": {
+      "screenId": "a953ae0a33204766a73671906d29b651",
+      "screenName": "projects/7643950980329453201/screens/a953ae0a33204766a73671906d29b651",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organizer My Events List - DAFTECH Event Ticketing",
+      "route": "/organizer/events",
+      "frIds": [
+        "FR-05",
+        "FR-06"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-events-list.html",
+        "png": "docs/design/stitch/organizer/organizer-events-list.png"
+      }
+    },
+    "organizer-event-builder": {
+      "screenId": "3d936962c1a64a21a444f57cf105f95e",
+      "screenName": "projects/7643950980329453201/screens/3d936962c1a64a21a444f57cf105f95e",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organizer Event Builder & Detail - DAFTECH Event Ticketing",
+      "route": "/organizer/events/new & /organizer/events/:id/edit",
+      "frIds": [
+        "FR-05",
+        "FR-06",
+        "FR-08"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-event-builder.html",
+        "png": "docs/design/stitch/organizer/organizer-event-builder.png"
+      }
+    },
+    "organizer-sales": {
+      "screenId": "ccb40d80dec349f38615fc322d7459b9",
+      "screenName": "projects/7643950980329453201/screens/ccb40d80dec349f38615fc322d7459b9",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organizer Sales & Transactions - DAFTECH Event Ticketing",
+      "route": "/organizer/sales",
+      "frIds": [
+        "FR-14",
+        "FR-17"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-sales.html",
+        "png": "docs/design/stitch/organizer/organizer-sales.png"
+      }
+    },
+    "organizer-verify-tickets": {
+      "screenId": "5be56b1eb9124649a98cc58006a73a34",
+      "screenName": "projects/7643950980329453201/screens/5be56b1eb9124649a98cc58006a73a34",
+      "batch": "batch3_organizer",
+      "portal": "Organizer",
+      "title": "Organizer Entrance Ticket Verification - DAFTECH Event Ticketing",
+      "route": "/organizer/verify-tickets",
+      "frIds": [
+        "FR-12"
+      ],
+      "deviceType": "MOBILE",
+      "exports": {
+        "html": "docs/design/stitch/organizer/organizer-verify-tickets.html",
+        "png": "docs/design/stitch/organizer/organizer-verify-tickets.png"
+      }
+    },
+    "shared-reports-exports": {
+      "screenId": "c3ec79f45f474321b82c3d26db4f6c63",
+      "screenName": "projects/7643950980329453201/screens/c3ec79f45f474321b82c3d26db4f6c63",
+      "batch": "batch3_organizer",
+      "portal": "Shared (Organizer / Admin)",
+      "title": "Organizer Reports & Exports - DAFTECH Event Ticketing",
+      "route": "/organizer/reports",
+      "frIds": [
+        "FR-17"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/organizer/shared-reports-exports.html",
+        "png": "docs/design/stitch/organizer/shared-reports-exports.png"
+      }
+    },
+    "admin-dashboard": {
+      "screenId": "191557e9e3e84d7b92e60e3095de9a50",
+      "screenName": "projects/7643950980329453201/screens/191557e9e3e84d7b92e60e3095de9a50",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Dashboard - DAFTECH Event Ticketing",
+      "route": "/admin/dashboard",
+      "frIds": [
+        "FR-15"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-dashboard.html",
+        "png": "docs/design/stitch/admin/admin-dashboard.png"
+      }
+    },
+    "admin-users": {
+      "screenId": "82f5923160c446569a5301297d5251be",
+      "screenName": "projects/7643950980329453201/screens/82f5923160c446569a5301297d5251be",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin User Management - DAFTECH Event Ticketing",
+      "route": "/admin/users",
+      "frIds": [
+        "FR-02"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-users.html",
+        "png": "docs/design/stitch/admin/admin-users.png"
+      }
+    },
+    "admin-organizers-queue": {
+      "screenId": "a525f57c2e7b4f52b886cf6bbddd8489",
+      "screenName": "projects/7643950980329453201/screens/a525f57c2e7b4f52b886cf6bbddd8489",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Organizer Applications Queue - DAFTECH Event Ticketing",
+      "route": "/admin/organizers",
+      "frIds": [
+        "FR-04"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-organizers-queue.html",
+        "png": "docs/design/stitch/admin/admin-organizers-queue.png"
+      }
+    },
+    "admin-organizer-review-detail": {
+      "screenId": "f4fc8f9ebe1846738bdbc76cf850f97e",
+      "screenName": "projects/7643950980329453201/screens/f4fc8f9ebe1846738bdbc76cf850f97e",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Organizer Application Detail & Document Review - DAFTECH Event Ticketing",
+      "route": "/admin/organizers/:id (Pending implementation decision)",
+      "frIds": [
+        "FR-04"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-organizer-review-detail.html",
+        "png": "docs/design/stitch/admin/admin-organizer-review-detail.png"
+      }
+    },
+    "admin-events-queue": {
+      "screenId": "152b3c29a2dc4e24a7822f08153f758c",
+      "screenName": "projects/7643950980329453201/screens/152b3c29a2dc4e24a7822f08153f758c",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Event Review & Moderation Queue - DAFTECH Event Ticketing",
+      "route": "/admin/events",
+      "frIds": [
+        "FR-06"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-events-queue.html",
+        "png": "docs/design/stitch/admin/admin-events-queue.png"
+      }
+    },
+    "admin-event-review-detail": {
+      "screenId": "e5249d73e1ab4599a91f778ff0c86d75",
+      "screenName": "projects/7643950980329453201/screens/e5249d73e1ab4599a91f778ff0c86d75",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Event Review Detail & Suspension - DAFTECH Event Ticketing",
+      "route": "/admin/events/:id (Pending implementation decision)",
+      "frIds": [
+        "FR-06"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-event-review-detail.html",
+        "png": "docs/design/stitch/admin/admin-event-review-detail.png"
+      }
+    },
+    "admin-transactions-refunds": {
+      "screenId": "9d03a73fa69a4019b400669a679ada65",
+      "screenName": "projects/7643950980329453201/screens/9d03a73fa69a4019b400669a679ada65",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Transactions & Refund Resolution - DAFTECH Event Ticketing",
+      "route": "/admin/transactions",
+      "frIds": [
+        "FR-11",
+        "FR-15"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-transactions-refunds.html",
+        "png": "docs/design/stitch/admin/admin-transactions-refunds.png"
+      }
+    },
+    "admin-commissions": {
+      "screenId": "9155cf9c18ed48cb9712c3b07575dcb1",
+      "screenName": "projects/7643950980329453201/screens/9155cf9c18ed48cb9712c3b07575dcb1",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Commission Rules Management - DAFTECH Event Ticketing",
+      "route": "/admin/commissions",
+      "frIds": [
+        "FR-13"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-commissions.html",
+        "png": "docs/design/stitch/admin/admin-commissions.png"
+      }
+    },
+    "admin-audit-logs": {
+      "screenId": "0747db66fb4f44b6bb6261b536207887",
+      "screenName": "projects/7643950980329453201/screens/0747db66fb4f44b6bb6261b536207887",
+      "batch": "batch4_admin",
+      "portal": "Admin",
+      "title": "Admin Audit Logs Viewer - DAFTECH Event Ticketing",
+      "route": "/admin/audit-logs",
+      "frIds": [
+        "FR-18"
+      ],
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/admin/admin-audit-logs.html",
+        "png": "docs/design/stitch/admin/admin-audit-logs.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin Dashboard — DAFTECH Event Ticketing Management System</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-secondary-fixed": "#001551",
+            "on-secondary-fixed-variant": "#0039b5",
+            "secondary-fixed": "#dce1ff",
+            "on-primary-fixed-variant": "#304869",
+            "tertiary": "#004e47",
+            "on-secondary": "#ffffff",
+            "outline": "#747686",
+            "on-surface": "#191c1e",
+            "on-primary-fixed": "#001c3a",
+            "on-secondary-container": "#fffbff",
+            "on-background": "#191c1e",
+            "surface-bright": "#f7f9fb",
+            "surface-container-high": "#e6e8ea",
+            "background": "#f7f9fb",
+            "tertiary-fixed": "#89f5e7",
+            "on-tertiary-container": "#7be7d9",
+            "on-error-container": "#93000a",
+            "primary-fixed-dim": "#b0c8f0",
+            "surface": "#f7f9fb",
+            "on-error": "#ffffff",
+            "surface-container": "#eceef0",
+            "on-tertiary-fixed": "#00201d",
+            "secondary": "#1d4ed8",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-surface-variant": "#434655",
+            "inverse-on-surface": "#eff1f3",
+            "surface-tint": "#485f82",
+            "secondary-container": "#4069f2",
+            "surface-container-low": "#f2f4f6",
+            "inverse-primary": "#b0c8f0",
+            "surface-dim": "#d8dadc",
+            "primary": "#2d4567",
+            "error-container": "#ffdad6",
+            "tertiary-container": "#00685f",
+            "surface-variant": "#e0e3e5",
+            "primary-container": "#455d80",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "outline-variant": "#c4c5d7",
+            "on-primary": "#ffffff",
+            "on-primary-container": "#bed6ff",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#d4e3ff",
+            "on-tertiary-fixed-variant": "#005049",
+            "surface-container-highest": "#e0e3e5",
+            "inverse-surface": "#2d3133"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent 260px Left Sidebar -->
+<aside class="w-[260px] shrink-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col justify-between min-h-screen sticky top-0 h-screen">
+<div>
+<!-- Deep Navy Brand Header -->
+<div class="h-16 bg-on-primary-fixed px-5 flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-secondary flex items-center justify-center text-on-secondary font-bold text-sm tracking-tight">
+            D
+          </div>
+<span class="text-on-primary font-extrabold text-lg tracking-tight font-headline">DAFTECH</span>
+</div>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-primary-container text-on-primary-container border border-primary-fixed-dim/30">
+          Admin
+        </span>
+</div>
+<!-- Navigation Links -->
+<nav class="p-3 space-y-1">
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-secondary-fixed/50 text-secondary font-semibold text-sm transition-colors" href="/admin/dashboard">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="layout-dashboard" stroke-width="1.75"></i>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/users">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="users" stroke-width="1.75"></i>
+<span>Users</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/organizers">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="building-2" stroke-width="1.75"></i>
+<span>Organizers</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-error-container text-on-error-container tabular-nums">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/events">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="calendar-days" stroke-width="1.75"></i>
+<span>Events</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-error-container text-on-error-container tabular-nums">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/transactions">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="receipt" stroke-width="1.75"></i>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/commission-rules">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="percent" stroke-width="1.75"></i>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/reports">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="bar-chart-3" stroke-width="1.75"></i>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/audit-logs">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="shield-check" stroke-width="1.75"></i>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-medium text-sm transition-colors" href="/admin/notifications">
+<span class="flex items-center gap-3">
+<i class="w-4 h-4" data-lucide="bell" stroke-width="1.75"></i>
+<span>Notifications</span>
+</span>
+<span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-secondary-fixed text-on-secondary-fixed-variant tabular-nums">5</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-outline-variant bg-surface-container-low/50">
+<p class="text-xs font-medium text-on-surface-variant font-mono-tabular">ETB Currency · Phase 1 v4.0</p>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- 64px Top Bar -->
+<header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<!-- Breadcrumb -->
+<div class="flex items-center gap-2 text-sm">
+<span class="text-on-surface-variant font-medium">Admin</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Dashboard</span>
+</div>
+<!-- Right Actions -->
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-on-secondary text-[11px] font-bold flex items-center justify-center tabular-nums">
+            5
+          </span>
+</button>
+<div class="h-6 w-px bg-outline-variant"></div>
+<button class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg hover:bg-surface-container-low transition-colors" type="button">
+<span class="w-8 h-8 rounded-full bg-primary text-on-primary text-xs font-bold flex items-center justify-center tracking-wide">
+            ZA
+          </span>
+<span class="text-sm font-medium text-on-surface">
+            Zerabruk Assefa <span class="text-on-surface-variant font-normal">·</span> <span class="text-xs font-semibold text-primary">ADMIN</span>
+</span>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 max-w-[1440px] w-full mx-auto space-y-6">
+<!-- Page Header + Date Range Filter -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold text-on-surface tracking-tight font-headline">Admin Dashboard</h1>
+<p class="text-sm text-on-surface-variant mt-1">Platform-wide operational, moderation, and financial monitoring.</p>
+</div>
+<!-- Date Range Filter -->
+<div class="flex flex-wrap items-center gap-2 bg-surface-container-lowest p-2 rounded-xl border border-outline-variant">
+<div class="flex items-center gap-1.5">
+<input class="text-xs font-medium text-on-surface bg-surface-container-low border border-outline-variant rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary" type="date" value="2025-04-01"/>
+<span class="text-xs text-on-surface-variant">to</span>
+<input class="text-xs font-medium text-on-surface bg-surface-container-low border border-outline-variant rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-secondary" type="date" value="2025-04-30"/>
+</div>
+<div class="h-5 w-px bg-outline-variant mx-1 hidden sm:block"></div>
+<div class="flex items-center gap-1" id="date-presets">
+<button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors" data-preset="7d" type="button">
+              Last 7 Days
+            </button>
+<button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-secondary text-on-secondary transition-colors" data-preset="30d" type="button">
+              Last 30 Days
+            </button>
+<button class="preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:bg-surface-container-low transition-colors" data-preset="all" type="button">
+              All Time
+            </button>
+</div>
+</div>
+</div>
+<!-- 4-Column KPI Grid -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- KPI 1: Organizers -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Organizers</span>
+<span class="w-8 h-8 rounded-lg bg-primary-fixed/60 text-primary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="building-2" stroke-width="1.75"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">42 Registered</div>
+<p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              34 Approved · <span class="font-semibold text-error">4 Pending Approval</span> · 4 Rejected
+            </p>
+</div>
+</div>
+<!-- KPI 2: Events Status -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Events Status</span>
+<span class="w-8 h-8 rounded-lg bg-secondary-fixed/60 text-secondary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="calendar-check-2" stroke-width="1.75"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">86 Registered</div>
+<p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              58 Approved · <span class="font-semibold text-error">3 Pending</span> · 12 Draft · 8 Rejected · 5 Suspended
+            </p>
+</div>
+</div>
+<!-- KPI 3: Customers & Tickets Sold -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Customers &amp; Tickets Sold</span>
+<span class="w-8 h-8 rounded-lg bg-tertiary-fixed/60 text-tertiary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="ticket" stroke-width="1.75"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface tabular-nums">4,210 Customers</div>
+<p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              18,450 Tickets Sold platform-wide
+            </p>
+</div>
+</div>
+<!-- KPI 4: Payment Volume & Commission -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Payment Volume &amp; Commission</span>
+<span class="w-8 h-8 rounded-lg bg-tertiary-fixed/60 text-tertiary flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="wallet" stroke-width="1.75"></i>
+</span>
+</div>
+<div class="mt-3">
+<div class="text-2xl font-bold text-on-surface font-mono-tabular">ETB 24,680,000.00</div>
+<p class="text-xs text-on-surface-variant mt-2 leading-relaxed">
+              Platform Commission: <span class="font-semibold text-tertiary font-mono-tabular">ETB 2,468,000.00</span> · 11,420 Success / 318 Failed
+            </p>
+</div>
+</div>
+</section>
+<!-- Middle Analytics Row (12 cols) -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Left 6 cols: Platform Volume & Commission Trend -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="text-base font-bold text-on-surface">Platform Volume &amp; Commission Trend</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Monthly gross transaction volume vs. platform commission (ETB)</p>
+</div>
+<div class="flex items-center gap-4 text-xs font-medium">
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm bg-secondary"></span>
+                Transaction Volume
+              </span>
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container"></span>
+                Platform Commission
+              </span>
+</div>
+</div>
+<div class="relative h-64 w-full">
+<canvas id="volumeCommissionChart"></canvas>
+</div>
+</div>
+<!-- Right 6 cols: Top Organizer Performance Summary -->
+<div class="lg:col-span-6 bg-surface-container-lowest rounded-xl border border-outline-variant p-5 flex flex-col">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="text-base font-bold text-on-surface">Top Organizer Performance Summary</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Ranked by gross ticket sales volume in ETB</p>
+</div>
+<a class="text-xs font-semibold text-secondary hover:underline" href="/admin/organizers">View All</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="pb-3 pr-3">Organizer</th>
+<th class="pb-3 px-3 text-right">Events</th>
+<th class="pb-3 px-3 text-right">Tickets Sold</th>
+<th class="pb-3 px-3 text-right">Gross Volume (ETB)</th>
+<th class="pb-3 pl-3 text-right">Commission (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 text-sm">
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-3 font-semibold text-on-surface">Abebe Events PLC</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface-variant">12</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface">3,420</td>
+<td class="py-3.5 px-3 text-right font-mono-tabular font-medium text-on-surface">ETB 4,850,000.00</td>
+<td class="py-3.5 pl-3 text-right font-mono-tabular font-semibold text-tertiary">ETB 485,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-3 font-semibold text-on-surface">Sheger Live Entertainment</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface-variant">9</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface">2,890</td>
+<td class="py-3.5 px-3 text-right font-mono-tabular font-medium text-on-surface">ETB 4,120,000.00</td>
+<td class="py-3.5 pl-3 text-right font-mono-tabular font-semibold text-tertiary">ETB 412,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-3 font-semibold text-on-surface">Abyssinia Tech Forum</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface-variant">6</td>
+<td class="py-3.5 px-3 text-right tabular-nums text-on-surface">1,940</td>
+<td class="py-3.5 px-3 text-right font-mono-tabular font-medium text-on-surface">ETB 3,600,000.00</td>
+<td class="py-3.5 pl-3 text-right font-mono-tabular font-semibold text-tertiary">ETB 360,000.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Bottom Card: Top Event Performance Summary -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-5">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h2 class="text-base font-bold text-on-surface">Top Event Performance Summary</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Active and moderated events across major Ethiopian venues</p>
+</div>
+<a class="text-xs font-semibold text-secondary hover:underline" href="/admin/events">Manage Events</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+<th class="pb-3 pr-4">Event &amp; Venue</th>
+<th class="pb-3 px-4">Organizer</th>
+<th class="pb-3 px-4">Status</th>
+<th class="pb-3 px-4 text-right">Sold / Capacity</th>
+<th class="pb-3 px-4 text-right">Attendance (Used/Sold)</th>
+<th class="pb-3 pl-4 text-right">Volume (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/60 text-sm">
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-4">
+<div class="font-semibold text-on-surface">Addis Jazz &amp; Soul Festival 2025</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Millennium Hall, Addis Ababa</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Sheger Live Entertainment</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                    APPROVED
+                  </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface">2,450 / 3,000</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface-variant">2,310 / 2,450 (94.3%)</td>
+<td class="py-3.5 pl-4 text-right font-mono-tabular font-semibold text-on-surface">ETB 3,675,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-4">
+<div class="font-semibold text-on-surface">East Africa FinTech Summit</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Ethiopian Skylight Hotel, Bole</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Abyssinia Tech Forum</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-tertiary-fixed text-on-tertiary-fixed-variant">
+                    APPROVED
+                  </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface">1,180 / 1,200</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface-variant">1,124 / 1,180 (95.3%)</td>
+<td class="py-3.5 pl-4 text-right font-mono-tabular font-semibold text-on-surface">ETB 2,950,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 pr-4">
+<div class="font-semibold text-on-surface">Meskel Square Expo &amp; Trade Fair</div>
+<div class="text-xs text-on-surface-variant mt-0.5">Addis Ababa Exhibition Center</div>
+</td>
+<td class="py-3.5 px-4 text-on-surface-variant">Abebe Events PLC</td>
+<td class="py-3.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-error-container text-on-error-container">
+                    SUSPENDED
+                  </span>
+</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface">840 / 2,500</td>
+<td class="py-3.5 px-4 text-right tabular-nums text-on-surface-variant">0 / 840 (0.0%)</td>
+<td class="py-3.5 pl-4 text-right font-mono-tabular font-semibold text-on-surface">ETB 1,260,000.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+<script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // Date Range Preset Toggle
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetButtons.forEach(b => {
+          b.classList.remove('bg-secondary', 'text-on-secondary', 'font-semibold');
+          b.classList.add('text-on-surface-variant', 'hover:bg-surface-container-low', 'font-medium');
+        });
+        btn.classList.remove('text-on-surface-variant', 'hover:bg-surface-container-low', 'font-medium');
+        btn.classList.add('bg-secondary', 'text-on-secondary', 'font-semibold');
+      });
+    });
+
+    // Chart.js: Platform Volume & Commission Trend
+    const ctx = document.getElementById('volumeCommissionChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr'],
+        datasets: [
+          {
+            label: 'Transaction Volume (ETB)',
+            data: [3150000, 3820000, 3490000, 4180000, 4760000, 5280000],
+            backgroundColor: '#1D4ED8',
+            borderRadius: 6,
+            barPercentage: 0.55,
+            categoryPercentage: 0.7
+          },
+          {
+            label: 'Platform Commission (ETB)',
+            data: [315000, 382000, 349000, 418000, 476000, 528000],
+            backgroundColor: '#0D9488',
+            borderRadius: 6,
+            barPercentage: 0.55,
+            categoryPercentage: 0.7
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleFont: { family: 'Inter', size: 12, weight: '600' },
+            bodyFont: { family: 'JetBrains Mono', size: 11 },
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: function(context) {
+                return context.dataset.label + ': ETB ' + context.parsed.y.toLocaleString('en-US', { minimumFractionDigits: 2 });
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              font: { family: 'Inter', size: 11 },
+              color: '#434655'
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: {
+              color: '#e0e3e5',
+              drawBorder: false
+            },
+            ticks: {
+              font: { family: 'JetBrains Mono', size: 10 },
+              color: '#434655',
+              callback: function(value) {
+                return 'ETB ' + (value / 1000000).toFixed(1) + 'M';
+              }
+            }
+          }
+        }
+      }
+    });
+  </script>
+</body></html>

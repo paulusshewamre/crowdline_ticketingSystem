@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Checkout &amp; SkyPay Payment — DAFTECH Event Ticketing</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-container": "#00685f",
+            "primary-container": "#455d80",
+            "secondary-container": "#4069f2",
+            "on-tertiary-container": "#7be7d9",
+            "tertiary-fixed": "#89f5e7",
+            "background": "#f7f9fb",
+            "on-error-container": "#93000a",
+            "tertiary": "#004e47",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "outline": "#747686",
+            "outline-variant": "#c4c5d7",
+            "surface-container-high": "#e6e8ea",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#b0c8f0",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-primary-fixed-variant": "#304869",
+            "inverse-on-surface": "#eff1f3",
+            "on-tertiary-fixed": "#00201d",
+            "surface-tint": "#485f82",
+            "on-secondary-container": "#fffbff",
+            "primary": "#2d4567",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#191c1e",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-background": "#191c1e",
+            "surface-variant": "#e0e3e5",
+            "primary-fixed": "#d4e3ff",
+            "surface-container-low": "#f2f4f6",
+            "surface-dim": "#d8dadc",
+            "on-secondary-fixed-variant": "#0039b5",
+            "on-primary-container": "#bed6ff",
+            "surface-container": "#eceef0",
+            "surface-bright": "#f7f9fb",
+            "on-surface-variant": "#434655",
+            "error-container": "#ffdad6",
+            "surface-container-highest": "#e0e3e5",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "secondary-fixed-dim": "#b7c4ff",
+            "on-secondary-fixed": "#001551",
+            "secondary": "#1d4ed8",
+            "surface": "#f7f9fb",
+            "secondary-fixed": "#dce1ff",
+            "on-primary-fixed": "#001c3a",
+            "primary-fixed-dim": "#b0c8f0",
+            "inverse-surface": "#2d3133"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased min-h-screen flex flex-col">
+<!-- Top Navigation -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant/60">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 text-xl font-bold tracking-tight text-primary font-headline" href="#">
+<span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center text-sm font-extrabold tracking-tighter">DF</span>
+<span>DAFTECH</span>
+</a>
+<nav class="hidden md:flex items-center gap-6 text-sm">
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150" href="#">Browse Events</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150" href="#">My Orders</a>
+<a class="text-on-surface-variant font-medium hover:text-primary transition-colors duration-150" href="#">My Tickets</a>
+</nav>
+</div>
+<div class="flex items-center gap-4">
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors duration-150" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-secondary text-on-secondary text-[11px] font-semibold flex items-center justify-center leading-none">3</span>
+</button>
+<div class="h-6 w-px bg-outline-variant/60 hidden sm:block"></div>
+<button class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary font-semibold text-xs flex items-center justify-center">ST</div>
+<span class="text-sm font-medium text-on-surface hidden sm:inline">Selamawit Tadesse</span>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Page Container -->
+<main class="flex-1 w-full max-w-5xl mx-auto px-4 md:px-6 py-7">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs font-medium text-on-surface-variant mb-5">
+<a class="hover:text-primary transition-colors" href="#">Events</a>
+<i class="w-3.5 h-3.5 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<a class="hover:text-primary transition-colors" href="#">Addis Jazz &amp; Soul Night 2026</a>
+<i class="w-3.5 h-3.5 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<span class="text-on-surface font-semibold">Checkout</span>
+</nav>
+<!-- Sticky Reservation Countdown Timer Banner -->
+<div class="sticky top-20 z-30 rounded-xl bg-tertiary-fixed/35 border border-tertiary-fixed-dim px-4 py-3.5 flex flex-wrap items-center justify-between gap-4 backdrop-blur-sm">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-tertiary-fixed/70 text-on-tertiary-fixed-variant flex items-center justify-center shrink-0">
+<i class="w-5 h-5" data-lucide="clock" stroke-width="1.75"></i>
+</div>
+<div>
+<p class="text-sm font-semibold text-on-tertiary-fixed-variant">
+            Temporary Ticket Reservation Active — Inventory held for your checkout
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-4 ml-auto">
+<div class="flex items-center gap-2 bg-surface-container-lowest/90 border border-tertiary-fixed-dim px-3 py-1.5 rounded-lg">
+<span class="text-xs font-medium text-on-tertiary-fixed-variant uppercase tracking-wider">Expires in</span>
+<span class="font-mono text-base font-bold text-on-tertiary-fixed tabular-nums" id="countdown-timer">09:42</span>
+</div>
+<button class="px-3.5 py-2 rounded-lg border border-error/40 text-error hover:bg-error-container/40 text-xs font-semibold transition-colors duration-150 active:scale-95" type="button">
+          Cancel Reservation
+        </button>
+</div>
+</div>
+<!-- Two-Column Checkout Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+<!-- Left Column (7 cols): Payment & Verification -->
+<div class="lg:col-span-7 space-y-6">
+<!-- 1. Order & SkyPay Payment Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-surface-container-high">
+<h1 class="text-lg font-bold text-on-surface tracking-tight">Complete Payment with SkyPay</h1>
+<div class="flex items-center gap-2">
+<span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface border border-outline-variant/50">
+                ORD-2026-00412
+              </span>
+<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-secondary-fixed/70 text-on-secondary-fixed-variant">
+                PENDING
+              </span>
+</div>
+</div>
+<!-- SkyPay Payment Initiation Section -->
+<div class="mt-5 space-y-4">
+<div class="rounded-lg bg-surface-container-low/70 border border-outline-variant/40 p-4 space-y-3">
+<div class="flex items-center justify-between text-sm">
+<span class="text-on-surface-variant">Payment Gateway</span>
+<span class="font-semibold text-on-surface">DAFTech SkyPay Gateway</span>
+</div>
+<div class="flex items-center justify-between text-sm">
+<span class="text-on-surface-variant">Currency</span>
+<span class="font-mono font-semibold text-on-surface">ETB</span>
+</div>
+<div class="pt-2.5 border-t border-outline-variant/40 flex items-center justify-between">
+<span class="text-sm font-medium text-on-surface-variant">Total Payable</span>
+<span class="text-lg font-bold text-on-surface tabular-nums">ETB 6,000.00</span>
+</div>
+</div>
+<button class="w-full h-11 rounded-lg bg-secondary hover:bg-secondary-container text-on-secondary font-semibold text-sm flex items-center justify-center gap-2 transition-colors duration-150 active:scale-[0.99]" type="button">
+<i class="w-5 h-5" data-lucide="shield-check" stroke-width="1.75"></i>
+<span>Pay with SkyPay</span>
+</button>
+<!-- Explicit Verification Notice Banner -->
+<div class="rounded-lg bg-secondary-fixed/40 border border-secondary-fixed-dim p-3.5 flex items-start gap-3">
+<i class="w-4 h-4 text-on-secondary-fixed-variant shrink-0 mt-0.5" data-lucide="info" stroke-width="1.75"></i>
+<p class="text-xs leading-relaxed text-on-secondary-fixed-variant font-medium">
+                Tickets are issued strictly after server-side SkyPay payment confirmation—not based on browser redirects.
+              </p>
+</div>
+</div>
+</section>
+<!-- 2. Post-Return Verification & Reconciliation Status Panel -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6">
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-surface-container-high">
+<h2 class="text-base font-bold text-on-surface">Payment Verification Status</h2>
+<span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-surface-container-low text-on-surface-variant border border-outline-variant/50">
+              PAY-2026-9F2A
+            </span>
+</div>
+<div class="mt-4 space-y-4">
+<div class="flex items-start justify-between gap-4">
+<div class="space-y-1.5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-medium text-on-surface-variant">Current Status:</span>
+<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-secondary-fixed/70 text-on-secondary-fixed-variant">
+                    PENDING
+                  </span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                  Returned from SkyPay or experienced a timeout? Click below to reconcile your payment status directly with SkyPay.
+                </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+<button class="h-10 px-4 rounded-lg border border-secondary text-secondary hover:bg-secondary-fixed/30 font-semibold text-sm inline-flex items-center gap-2 transition-colors duration-150 active:scale-95" id="verify-btn" type="button">
+<i class="w-4 h-4" data-lucide="refresh-cw" stroke-width="1.75"></i>
+<span>Verify Payment Status</span>
+</button>
+<a class="text-sm font-medium text-secondary hover:underline inline-flex items-center gap-1" href="#">
+<span>View All Orders</span>
+<i class="w-4 h-4" data-lucide="arrow-right" stroke-width="1.75"></i>
+</a>
+</div>
+</div>
+</section>
+</div>
+<!-- Right Column (5 cols): Order Breakdown Card -->
+<aside class="lg:col-span-5">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/60 p-6 sticky top-40">
+<h2 class="text-base font-bold text-on-surface mb-4">Order Summary</h2>
+<!-- Event Summary Block -->
+<div class="flex items-start gap-3.5">
+<img class="w-16 h-16 rounded-lg object-cover shrink-0 border border-outline-variant/40" data-alt="A vibrant evening jazz concert stage inside Millennium Hall in Addis Ababa, Ethiopia, featuring warm golden spotlights, silhouettes of brass musicians, and an attentive audience. Photographed in a crisp, modern editorial style with a clean light-mode aesthetic, balanced contrast, and subtle navy and teal ambient reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCzk1FLbATh30V_WFSXXtpeaaRsctFiu6Y54YJM3IyOwx-mZ8mmfonMmvXceHjlYvJiBtqEPmaCYDn4H8boONRGSHuQnE55Ja5Pf0ENTuWGXWgYrT7t3hD-FBgljZKR-Q7kO_KC0IOS21coHNqLzBSOQoj6cm2k_i6xICELNH6NK1biI6SIcxUjPu63eCCbjgUfJVSp40gSMO3t79SrSOQH7lK40658Tu8ssPwVlmc7DiJOhq3kjI9GUR9TI6L3vQ"/>
+<div class="min-w-0">
+<h3 class="text-sm font-bold text-on-surface leading-snug">Addis Jazz &amp; Soul Night 2026</h3>
+<p class="text-xs text-on-surface-variant mt-1">Aug 18, 2026 · 6:00 PM</p>
+<p class="text-xs text-on-surface-variant mt-0.5">Millennium Hall, Addis Ababa</p>
+</div>
+</div>
+<hr class="border-surface-container-high my-5"/>
+<!-- Line Items Table -->
+<div class="space-y-3">
+<div class="flex items-center justify-between text-sm">
+<div>
+<p class="font-semibold text-on-surface">VIP Package</p>
+<p class="text-xs text-on-surface-variant mt-0.5">2 × ETB 3,000.00</p>
+</div>
+<span class="font-semibold text-on-surface tabular-nums text-right">ETB 6,000.00</span>
+</div>
+</div>
+<hr class="border-surface-container-high my-5"/>
+<!-- Total Row -->
+<div class="flex items-baseline justify-between">
+<span class="text-sm font-semibold text-on-surface-variant">Total Amount</span>
+<span class="text-2xl font-bold text-on-surface tabular-nums tracking-tight">ETB 6,000.00</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    lucide.createIcons();
+
+    // Live reservation countdown starting at 09:42
+    (function () {
+      let remainingSeconds = 9 * 60 + 42;
+      const timerEl = document.getElementById("countdown-timer");
+      if (!timerEl) return;
+
+      const interval = setInterval(() => {
+        if (remainingSeconds <= 0) {
+          clearInterval(interval);
+          timerEl.textContent = "00:00";
+          return;
+        }
+        remainingSeconds -= 1;
+        const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+        const secs = String(remainingSeconds % 60).padStart(2, "0");
+        timerEl.textContent = `${mins}:${secs}`;
+      }, 1000);
+    })();
+  </script>
+</body></html>

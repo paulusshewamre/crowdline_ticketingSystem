@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Addis Jazz &amp; Soul Night 2026 — DAFTECH</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface": "#f7f9fb",
+            "on-tertiary-fixed": "#00201d",
+            "error": "#ba1a1a",
+            "background": "#f7f9fb",
+            "secondary-fixed": "#dce1ff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "surface-variant": "#e0e3e5",
+            "secondary": "#1d4ed8",
+            "tertiary-fixed-dim": "#6bd8cb",
+            "on-tertiary-fixed-variant": "#005049",
+            "on-tertiary-container": "#7be7d9",
+            "tertiary-container": "#00685f",
+            "surface-container-highest": "#e0e3e5",
+            "tertiary": "#004e47",
+            "surface-container-high": "#e6e8ea",
+            "on-primary-fixed": "#001c3a",
+            "surface-tint": "#485f82",
+            "surface-container": "#eceef0",
+            "on-primary-container": "#bed6ff",
+            "primary-fixed": "#d4e3ff",
+            "inverse-surface": "#2d3133",
+            "outline-variant": "#c4c5d7",
+            "on-primary-fixed-variant": "#304869",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#191c1e",
+            "secondary-fixed-dim": "#b7c4ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed": "#89f5e7",
+            "outline": "#747686",
+            "inverse-primary": "#b0c8f0",
+            "primary-fixed-dim": "#b0c8f0",
+            "on-error": "#ffffff",
+            "primary": "#2d4567",
+            "primary-container": "#455d80",
+            "on-secondary-fixed": "#001551",
+            "inverse-on-surface": "#eff1f3",
+            "surface-bright": "#f7f9fb",
+            "on-secondary-fixed-variant": "#0039b5",
+            "secondary-container": "#4069f2",
+            "on-surface": "#191c1e",
+            "on-secondary-container": "#fffbff",
+            "on-primary": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "on-surface-variant": "#434655",
+            "on-error-container": "#93000a",
+            "on-tertiary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Inter"],
+            "display": ["Inter"],
+            "body": ["Inter"],
+            "label": ["Inter"],
+            "mono": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fb;
+      color: #191c1e;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<!-- Top Navigation Bar (64px white header, border-b) -->
+<header class="sticky top-0 z-50 w-full bg-surface-container-lowest border-b border-outline-variant h-16">
+<div class="flex items-center justify-between w-full max-w-7xl mx-auto px-4 md:px-8 h-16">
+<!-- Left: Brand Mark + Browse Events -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-2.5 group" href="#">
+<div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-sm tracking-tight">
+            DT
+          </div>
+<span class="text-xl font-bold tracking-tight text-primary font-headline">DAFTECH</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-semibold text-secondary hover:text-primary transition-colors duration-150" href="#">
+            Browse Events
+          </a>
+</nav>
+</div>
+<!-- Right: Authenticated Customer Links, Notification Bell, Profile Dropdown -->
+<div class="flex items-center gap-6">
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">
+            My Orders
+          </a>
+<a class="text-sm font-medium text-on-surface-variant hover:text-primary transition-colors duration-150" href="#">
+            My Tickets
+          </a>
+</nav>
+<!-- Notification Bell with unread badge 3 -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors duration-150" type="button">
+<i class="w-5 h-5" data-lucide="bell" stroke-width="1.75"></i>
+<span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-secondary text-on-secondary text-[10px] font-bold flex items-center justify-center leading-none">
+            3
+          </span>
+</button>
+<!-- Profile Dropdown -->
+<button class="flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-lg border border-outline-variant/60 hover:bg-surface-container-low transition-colors duration-150" type="button">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold text-xs flex items-center justify-center">
+            ST
+          </div>
+<span class="text-sm font-medium text-on-surface hidden sm:inline">Selamawit Tadesse</span>
+<i class="w-4 h-4 text-on-surface-variant" data-lucide="chevron-down" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-6">
+<!-- Breadcrumb -->
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm text-on-surface-variant mb-6">
+<a class="hover:text-primary transition-colors" href="#">Events</a>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<a class="hover:text-primary transition-colors" href="#">Concert</a>
+<i class="w-4 h-4 text-outline" data-lucide="chevron-right" stroke-width="1.75"></i>
+<span class="font-medium text-on-surface">Addis Jazz &amp; Soul Night 2026</span>
+</nav>
+<!-- Two-Column Desktop Layout (8 cols left, 4 cols right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column (8 cols): Event Image Gallery & Event Information -->
+<div class="lg:col-span-8 space-y-6">
+<!-- 1. Event Image Gallery Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4">
+<!-- Primary 16:9 Hero Image -->
+<div class="relative aspect-video w-full rounded-lg overflow-hidden bg-surface-container-low mb-4">
+<img class="w-full h-full object-cover transition-opacity duration-200" data-alt="A vibrant live Ethio-jazz and soul concert inside Millennium Hall in Addis Ababa featuring a saxophonist and full band on a grand stage illuminated by warm amber, deep navy, and cobalt stage lighting. A captivated audience fills the modern venue. Crisp editorial event photography with high contrast, rich warm highlights, and clean light-mode presentation." id="hero-gallery-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuABy7fKN1n2zOG9ORpYW-fXKy75d_2ZIzL_Yx_nolhgHIAkVT2kLdz2JMCGS_GF3KLft5V4JbpzywdnRSbfV2Yk_Xpz5FHaL1yQqcxfyEmGkLxdXDfU4ORC31ChxGXiVoH3JkiZ3pdaykMKwx63Zl_ndbrsDt6e6q_zGV_jmF8wXZ0H-cun1jfpoGIe6ZX4QcuPE9_HF-7BPkm9GYmUza5JYzDT1IvI4nSms-yuYcc4nO3uDU4qO3FQEImC5THfbw"/>
+<!-- Overlaid Category Chip & Approved Status Indicator -->
+<div class="absolute top-4 left-4 flex items-center gap-2">
+<span class="px-3 py-1 rounded-full bg-primary text-on-primary text-xs font-semibold tracking-wide">
+                CONCERT
+              </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 text-tertiary text-xs font-semibold border border-outline-variant/50 backdrop-blur-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                APPROVED
+              </span>
+</div>
+</div>
+<!-- 5 Promotional Thumbnail Strip -->
+<div class="grid grid-cols-5 gap-3">
+<button class="thumb-btn relative aspect-video rounded-lg overflow-hidden ring-2 ring-secondary ring-offset-2 transition-all" onclick="selectThumbnail(0, this)" type="button">
+<img class="w-full h-full object-cover" data-alt="Wide-angle view of a live jazz and soul concert stage at Millennium Hall with warm golden spotlights, brass instruments, and an energetic crowd in a modern light-mode event photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSltVLzkDQI-4XNijRAvwJMo5-Ttmjhzd3rtETLzw6CCEDmpNqGjo-FN8v3XSj_swie7H6gqsNHM5l7ejbhfmmPTuNUIqXBob8sJzuRSPKcdTzXkA5VIwp8hJ_4QWXzQ2fnv7FNvme4V5UsZl4IbgFBVCjuXSERAn7wcztErm8vHTrGChQF5rULn1QdWzGDaVsbRN1adB9FPLqtCCfzuPYASd44nk5Uw7aSUs3lNZRp1q9xgvoNfzGWAHoxJV4rg"/>
+</button>
+<button class="thumb-btn relative aspect-video rounded-lg overflow-hidden opacity-75 hover:opacity-100 ring-1 ring-outline-variant transition-all" onclick="selectThumbnail(1, this)" type="button">
+<img class="w-full h-full object-cover" data-alt="Close-up of a soulful Ethiopian jazz vocalist performing under warm stage lights with a vintage microphone and acoustic piano in the background, crisp editorial concert photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqGZg4owAK3V7nwCiRRaxQvOsDnH8O08NF3dpwnAGVUbdBkqZS3fag87wy4V3QXOXWauz52mQKCiB5EkcIUioajXo6xO1ModqDL2HBM0t7iua-gsmcDFaH4t81a6wBqv2kH3WD9FGNHSsD0EdnOP31MezmTnh11D561ZRO0pYImQ9vo-Y2_ufnIJOSiUqI6UZN5saKv1DE1Pvlpk8ABBdfTv5c3GnIOn24sLCogMtVKLQBGzcGJcU-RI192Sc_kw"/>
+</button>
+<button class="thumb-btn relative aspect-video rounded-lg overflow-hidden opacity-75 hover:opacity-100 ring-1 ring-outline-variant transition-all" onclick="selectThumbnail(2, this)" type="button">
+<img class="w-full h-full object-cover" data-alt="VIP lounge seating area overlooking the main concert stage at Millennium Hall, featuring sleek modern tables, ambient warm lighting, and attentive hospitality service." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtvtJVWmQXh8-J4r0nlZ9Gwo8y8eYh-iLeTptDCK1wgXaNO67QmrmMqXuEpcuaS4r4ogLJ5dpwtmNo1SQ_DAT3ov9zm_albN53q9aOOj0ftebmHdJBW6Zof2SINSg-ito84aqYhidf2Dos159VFU9sPIBoEMB0Eo20YYT30RDa30YHA1mOVZkninYx-_21RtjkEoGDSGdLFPgUkvuiOXk5YdEKCisGP9T933tIwJW1zG-OtMclOUgl4DyWTf09KQ"/>
+</button>
+<button class="thumb-btn relative aspect-video rounded-lg overflow-hidden opacity-75 hover:opacity-100 ring-1 ring-outline-variant transition-all" onclick="selectThumbnail(3, this)" type="button">
+<img class="w-full h-full object-cover" data-alt="Brass section of an Ethio-jazz ensemble playing trumpets and saxophones in sync under dramatic cobalt blue and amber stage beams, high-resolution live music photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALDdtY5ARvKIrnv1Fr-91bqmMxKmDG0P1GhrwvI7Qfx73Aq8UkO5L73WjurmjNuTxRID90WiMWoRqAZ_hl9WNIfkVrV9kLQh6BF6tZ4opwl5aBGQ4kaWGuWdickD2DlFIA_IqjNc8nTsSMWOY3VCc65ybzIdZnZmpeWGfpkHFkLaAd4Pw4MxKb0A2dEbpk6ErvBTyOuZB4qSt_-DH9vP7p3Qc07ql9DFyEIFIjDEhba_qCvQSDbeqGErSNfXMtvg"/>
+</button>
+<button class="thumb-btn relative aspect-video rounded-lg overflow-hidden opacity-75 hover:opacity-100 ring-1 ring-outline-variant transition-all" onclick="selectThumbnail(4, this)" type="button">
+<img class="w-full h-full object-cover" data-alt="Evening exterior view of Millennium Hall in Bole Sub-City, Addis Ababa welcoming concertgoers with architectural lighting and clean modern signage." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAyA_kYq8Vb6Oz3zOEGifFOhND8nl3OJVX0nIJbMbGA26B3xSjBNtb2dlBcMe55rQb4TRw_hJxmNR0wBgMS9ICm54Ma4wW49KGwo-zpWPQQ8mFzFuwwmURLGkvv9o8ijJu7hKt_UhoII1R1DTya8xEHY-h5flFf1ut3KEN1bZBqR7iiIgRerFJ5WtV7Q4ODGCWNAoojp2_usSLeqxBPg1-CH6Iye2d-WoYRB4gkIj1oKng6X6cq9vxUCssdU33hQ"/>
+</button>
+</div>
+</section>
+<!-- 2. Event Information Card -->
+<section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 space-y-6">
+<div>
+<h1 class="text-2xl font-bold text-on-surface tracking-tight mb-4">
+              Addis Jazz &amp; Soul Night 2026
+            </h1>
+<!-- Key Metadata Row with Lucide Icons (stroke-width 1.75) -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<i class="w-4 h-4" data-lucide="calendar" stroke-width="1.75"></i>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant">Date &amp; Time</p>
+<p class="text-sm font-semibold text-on-surface">Aug 18, 2026 · 6:00 PM – 11:00 PM</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<i class="w-4 h-4" data-lucide="map-pin" stroke-width="1.75"></i>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant">Venue</p>
+<p class="text-sm font-semibold text-on-surface">Millennium Hall, Bole Sub-City, Addis Ababa</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<i class="w-4 h-4" data-lucide="users" stroke-width="1.75"></i>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant">Capacity</p>
+<p class="text-sm font-semibold text-on-surface">Capacity: 2,500 attendees</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<div class="w-9 h-9 rounded-lg bg-surface-container-low flex items-center justify-center text-primary shrink-0">
+<i class="w-4 h-4" data-lucide="building-2" stroke-width="1.75"></i>
+</div>
+<div>
+<p class="text-xs font-medium text-on-surface-variant">Organizer</p>
+<p class="text-sm font-semibold text-on-surface">Organized by Abebe Events PLC</p>
+</div>
+</div>
+</div>
+</div>
+<hr class="border-outline-variant/60"/>
+<!-- About This Event -->
+<div class="space-y-3">
+<h2 class="text-lg font-bold text-on-surface">About This Event</h2>
+<p class="text-sm leading-relaxed text-on-surface-variant">
+              Experience an unforgettable evening celebrating the rich heritage and contemporary evolution of Ethio-jazz and soul music at Millennium Hall. Curated by Abebe Events PLC, Addis Jazz &amp; Soul Night 2026 brings together legendary horn sections, visionary keyboardists, and powerhouse vocalists for five hours of live, unscripted musical brilliance. Guests will enjoy world-class acoustics, curated stage lighting, and seamless digital entry—making this the premier cultural gathering of the summer in Addis Ababa.
+            </p>
+</div>
+</section>
+</div>
+<!-- Right Column (4 cols): Sticky Ticket Category & Package Selection Card -->
+<aside class="lg:col-span-4 lg:sticky lg:top-24">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 space-y-5">
+<!-- Header -->
+<div class="flex items-center justify-between gap-2">
+<h2 class="text-lg font-bold text-on-surface">Select Tickets</h2>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-xs font-medium">
+<i class="w-3.5 h-3.5 text-secondary" data-lucide="clock" stroke-width="1.75"></i>
+              10-minute hold on reserve
+            </span>
+</div>
+<!-- 3 Active Ticket Category Cards -->
+<div class="space-y-3" id="ticket-categories">
+<!-- Category 1: Normal -->
+<div class="ticket-card rounded-xl border border-outline-variant p-4 transition-all" data-id="normal" data-max="340" data-name="Normal" data-price="1500">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-on-surface">Normal</h3>
+<span class="text-xs font-medium text-on-surface-variant">340 available</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                    General floor standing access, main stage view, standard entrance lane.
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/50">
+<span class="text-sm font-bold text-on-surface tabular-nums">ETB 1,500.00</span>
+<div class="flex items-center gap-2">
+<button aria-label="Decrease Normal tickets" class="w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" onclick="updateQty('normal', -1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="minus" stroke-width="1.75"></i>
+</button>
+<span class="w-7 text-center text-sm font-semibold text-on-surface tabular-nums" id="qty-normal">0</span>
+<button aria-label="Increase Normal tickets" class="w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" onclick="updateQty('normal', 1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="plus" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</div>
+<!-- Category 2: VIP (Selected Highlight) -->
+<div class="ticket-card rounded-xl border-2 border-secondary bg-secondary-fixed/25 p-4 transition-all" data-id="vip" data-max="48" data-name="VIP" data-price="3000">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-on-surface">VIP</h3>
+<span class="text-xs font-medium text-secondary">48 available</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                    Reserved seating near stage, priority gate entry, complimentary welcome drink.
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4 pt-3 border-t border-secondary/20">
+<span class="text-sm font-bold text-on-surface tabular-nums">ETB 3,000.00</span>
+<div class="flex items-center gap-2">
+<button aria-label="Decrease VIP tickets" class="w-8 h-8 rounded-lg border border-secondary/40 bg-surface-container-lowest flex items-center justify-center text-secondary hover:bg-secondary-fixed/50 transition-colors" onclick="updateQty('vip', -1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="minus" stroke-width="1.75"></i>
+</button>
+<span class="w-7 text-center text-sm font-bold text-secondary tabular-nums" id="qty-vip">2</span>
+<button aria-label="Increase VIP tickets" class="w-8 h-8 rounded-lg border border-secondary/40 bg-surface-container-lowest flex items-center justify-center text-secondary hover:bg-secondary-fixed/50 transition-colors" onclick="updateQty('vip', 1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="plus" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</div>
+<!-- Category 3: VVIP -->
+<div class="ticket-card rounded-xl border border-outline-variant p-4 transition-all" data-id="vvip" data-max="12" data-name="VVIP" data-price="5500">
+<div class="flex items-start justify-between gap-3">
+<div class="space-y-1">
+<div class="flex items-center gap-2">
+<h3 class="text-sm font-bold text-on-surface">VVIP</h3>
+<span class="text-xs font-medium text-on-surface-variant">12 available</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                    Front-row lounge table, artist meet-and-greet access, VIP parking &amp; hospitality.
+                  </p>
+</div>
+</div>
+<div class="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/50">
+<span class="text-sm font-bold text-on-surface tabular-nums">ETB 5,500.00</span>
+<div class="flex items-center gap-2">
+<button aria-label="Decrease VVIP tickets" class="w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" onclick="updateQty('vvip', -1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="minus" stroke-width="1.75"></i>
+</button>
+<span class="w-7 text-center text-sm font-semibold text-on-surface tabular-nums" id="qty-vvip">0</span>
+<button aria-label="Increase VVIP tickets" class="w-8 h-8 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low hover:text-primary transition-colors" onclick="updateQty('vvip', 1)" type="button">
+<i class="w-3.5 h-3.5" data-lucide="plus" stroke-width="1.75"></i>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Order Preview Summary Box -->
+<div class="bg-surface rounded-lg p-4 border border-outline-variant/60 space-y-3">
+<div class="space-y-1.5 text-sm text-on-surface-variant" id="order-line-items">
+<div class="flex items-center justify-between">
+<span>2 × VIP @ ETB 3,000.00</span>
+<span class="font-medium text-on-surface tabular-nums">ETB 6,000.00</span>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant/60 flex items-center justify-between">
+<span class="text-sm font-semibold text-on-surface">Total Amount</span>
+<span class="text-xl font-bold text-on-surface tabular-nums" id="order-total">ETB 6,000.00</span>
+</div>
+</div>
+<!-- Primary CTA Button -->
+<div class="space-y-2.5">
+<button class="w-full h-11 rounded-lg bg-secondary hover:bg-secondary/90 active:scale-[0.99] text-on-secondary font-semibold text-sm transition-all flex items-center justify-center gap-2" id="reserve-btn" type="button">
+              Reserve Tickets
+            </button>
+<p class="text-xs text-center text-on-surface-variant leading-relaxed">
+              Sign-in required to complete reservation. SkyPay checkout confirmed server-side.
+            </p>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // Ticket state
+    const ticketState = {
+      normal: { name: 'Normal', price: 1500, qty: 0, max: 340 },
+      vip: { name: 'VIP', price: 3000, qty: 2, max: 48 },
+      vvip: { name: 'VVIP', price: 5500, qty: 0, max: 12 }
+    };
+
+    function formatETB(amount) {
+      return 'ETB ' + amount.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function updateQty(id, delta) {
+      const item = ticketState[id];
+      const nextQty = Math.max(0, Math.min(item.max, item.qty + delta));
+      if (nextQty === item.qty) return;
+      item.qty = nextQty;
+
+      // Update quantity display
+      document.getElementById(`qty-${id}`).textContent = item.qty;
+
+      // Update card highlight
+      const card = document.querySelector(`.ticket-card[data-id="${id}"]`);
+      if (item.qty > 0) {
+        card.classList.remove('border', 'border-outline-variant');
+        card.classList.add('border-2', 'border-secondary', 'bg-secondary-fixed/25');
+      } else {
+        card.classList.remove('border-2', 'border-secondary', 'bg-secondary-fixed/25');
+        card.classList.add('border', 'border-outline-variant');
+      }
+
+      // Update Order Preview Summary
+      const lineItemsEl = document.getElementById('order-line-items');
+      const totalEl = document.getElementById('order-total');
+      const reserveBtn = document.getElementById('reserve-btn');
+
+      let html = '';
+      let total = 0;
+      let totalCount = 0;
+
+      Object.values(ticketState).forEach(t => {
+        if (t.qty > 0) {
+          const lineTotal = t.qty * t.price;
+          total += lineTotal;
+          totalCount += t.qty;
+          html += `
+            <div class="flex items-center justify-between">
+              <span>${t.qty} × ${t.name} @ ${formatETB(t.price)}</span>
+              <span class="font-medium text-on-surface tabular-nums">${formatETB(lineTotal)}</span>
+            </div>
+          `;
+        }
+      });
+
+      if (totalCount === 0) {
+        html = `<p class="text-xs text-on-surface-variant text-center py-1">Select at least one ticket to continue</p>`;
+        reserveBtn.disabled = true;
+        reserveBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        reserveBtn.disabled = false;
+        reserveBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+
+      lineItemsEl.innerHTML = html;
+      totalEl.textContent = formatETB(total);
+    }
+
+    // Thumbnail gallery switcher
+    function selectThumbnail(index, btn) {
+      document.querySelectorAll('.thumb-btn').forEach(el => {
+        el.classList.remove('ring-2', 'ring-secondary', 'ring-offset-2');
+        el.classList.add('opacity-75', 'ring-1', 'ring-outline-variant');
+      });
+      btn.classList.remove('opacity-75', 'ring-1', 'ring-outline-variant');
+      btn.classList.add('ring-2', 'ring-secondary', 'ring-offset-2');
+
+      const heroImg = document.getElementById('hero-gallery-img');
+      const thumbImg = btn.querySelector('img');
+      heroImg.style.opacity = '0.6';
+      setTimeout(() => {
+        heroImg.src = thumbImg.src;
+        heroImg.style.opacity = '1';
+      }, 120);
+    }
+  </script>
+</body></html>
