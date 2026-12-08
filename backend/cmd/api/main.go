@@ -3,6 +3,10 @@
 // @description REST API for the DAFTECH Event Ticketing Management System.
 // @description Provides endpoints for event ticketing, reservations, payments, and administration.
 // @BasePath /
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
+// @description Enter your JWT access token in the format: Bearer <token>
 package main
 
 import (
@@ -26,6 +30,9 @@ import (
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
 	"daftech/backend/internal/middleware"
+	"daftech/backend/internal/models"
+	"daftech/backend/internal/repositories"
+	"daftech/backend/internal/services"
 	"daftech/backend/internal/utils"
 
 	_ "daftech/backend/docs"
@@ -33,6 +40,21 @@ import (
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
+
+const defaultAuthRateLimitPerMinute = 20
+
+// RouterOptions configures HTTP middleware, security policies, and route dependencies.
+type RouterOptions struct {
+	DB                    *gorm.DB
+	Logger                *slog.Logger
+	EnableSwagger         bool
+	CookieSecure          bool
+	JWTSecret             string
+	AccessTokenTTLMinutes int
+	RefreshTokenTTLDays   int
+	CORSAllowedOrigins    []string
+	AuthRateLimitPerMin   int
+}
 
 func main() {
 	if err := run(); err != nil {
@@ -91,7 +113,17 @@ func run() error {
 
 	logger.Info("database connected successfully")
 
-	router, err := newRouter(db, logger, cfg.EnableSwagger)
+	router, err := newRouterWithOptions(RouterOptions{
+		DB:                    db,
+		Logger:                logger,
+		EnableSwagger:         cfg.EnableSwagger,
+		CookieSecure:          cfg.CookieSecure,
+		JWTSecret:             cfg.JWTSecret,
+		AccessTokenTTLMinutes: cfg.AccessTokenTTLMinutes,
+		RefreshTokenTTLDays:   cfg.RefreshTokenTTLDays,
+		CORSAllowedOrigins:    cfg.CORSAllowedOrigins,
+		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
+	})
 	if err != nil {
 		logger.Error("router initialization failed", "error", err)
 		return err
@@ -176,6 +208,82 @@ func newRouter(
 	logger *slog.Logger,
 	enableSwagger bool,
 ) (*gin.Engine, error) {
+	return newRouterWithOptions(RouterOptions{
+		DB:                    db,
+		Logger:                logger,
+		EnableSwagger:         enableSwagger,
+		CookieSecure:          false,
+		JWTSecret:             "test-only-fallback-secret-0123456789abcdef",
+		AccessTokenTTLMinutes: 15,
+		RefreshTokenTTLDays:   7,
+		CORSAllowedOrigins:    []string{"http://localhost:4200"},
+		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
+	})
+}
+
+func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
+	if opts.AccessTokenTTLMinutes <= 0 {
+		opts.AccessTokenTTLMinutes = 15
+	}
+	if opts.RefreshTokenTTLDays <= 0 {
+		opts.RefreshTokenTTLDays = 7
+	}
+	if len(opts.CORSAllowedOrigins) == 0 {
+		opts.CORSAllowedOrigins = []string{"http://localhost:4200"}
+	}
+	if opts.AuthRateLimitPerMin <= 0 {
+		opts.AuthRateLimitPerMin = defaultAuthRateLimitPerMinute
+	}
+
+	jwtManager, err := utils.NewJWTManager(
+		opts.JWTSecret,
+		time.Duration(opts.AccessTokenTTLMinutes)*time.Minute,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize JWT manager: %w", err)
+	}
+
+	txManager := database.NewTransactionManager(opts.DB)
+	userRepo := repositories.NewUserRepository(opts.DB)
+	tokenRepo := repositories.NewRefreshTokenRepository(opts.DB)
+	auditRepo := repositories.NewAuditLogRepository(opts.DB)
+
+	refreshTTL := time.Duration(opts.RefreshTokenTTLDays) * 24 * time.Hour
+
+	authService, err := services.NewAuthService(
+		txManager,
+		userRepo,
+		tokenRepo,
+		auditRepo,
+		jwtManager,
+		refreshTTL,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize auth service: %w", err)
+	}
+
+	userService, err := services.NewUserService(
+		txManager,
+		userRepo,
+		tokenRepo,
+		auditRepo,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize user service: %w", err)
+	}
+
+	authHandler := handlers.NewAuthHandler(
+		authService,
+		opts.CookieSecure,
+		refreshTTL,
+		opts.CORSAllowedOrigins,
+	)
+	userHandler := handlers.NewUserHandler(userService)
+
+	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
+	jwtAuth := middleware.JWTAuth(jwtManager, userRepo)
+	optionalJWTAuth := middleware.OptionalJWTAuth(jwtManager, userRepo)
+
 	router := gin.New()
 
 	if err := router.SetTrustedProxies(nil); err != nil {
@@ -184,18 +292,45 @@ func newRouter(
 
 	router.Use(
 		requestIDMiddleware(),
-		middleware.RequestLogger(logger),
-		recoveryMiddleware(logger),
+		middleware.RequestLogger(opts.Logger),
+		recoveryMiddleware(opts.Logger),
+		middleware.SecurityHeaders(opts.CookieSecure),
+		middleware.CORS(opts.CORSAllowedOrigins),
 		middleware.MaxBodySize(middleware.DefaultMaxRequestBodyBytes),
 	)
 
-	router.GET("/health", handlers.HealthCheck(db))
+	router.GET("/health", handlers.HealthCheck(opts.DB))
 
-	if enableSwagger {
+	if opts.EnableSwagger {
 		router.GET(
 			"/swagger/*any",
 			ginSwagger.WrapHandler(swaggerFiles.Handler),
 		)
+	}
+
+	v1 := router.Group("/api/v1")
+	{
+		authGroup := v1.Group("/auth")
+		{
+			authGroup.POST("/register", authRateLimiter.Middleware(), authHandler.Register)
+			authGroup.POST("/login", authRateLimiter.Middleware(), authHandler.Login)
+			authGroup.POST("/refresh", authRateLimiter.Middleware(), authHandler.Refresh)
+			authGroup.POST("/logout", authRateLimiter.Middleware(), optionalJWTAuth, authHandler.Logout)
+
+			authProtected := authGroup.Group("")
+			authProtected.Use(jwtAuth)
+			{
+				authProtected.GET("/me", authHandler.GetMe)
+				authProtected.PATCH("/me", authHandler.UpdateMe)
+			}
+		}
+
+		adminGroup := v1.Group("/admin")
+		adminGroup.Use(jwtAuth, middleware.RequireRole(models.RoleAdmin))
+		{
+			adminGroup.GET("/users", userHandler.ListUsers)
+			adminGroup.PATCH("/users/:id/status", userHandler.UpdateUserStatus)
+		}
 	}
 
 	return router, nil

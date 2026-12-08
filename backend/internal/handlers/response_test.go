@@ -2,156 +2,140 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
-	"daftech/backend/internal/dto"
-
 	"github.com/gin-gonic/gin"
+
+	"daftech/backend/internal/domain"
+	"daftech/backend/internal/dto"
 )
 
-func setupResponseTest() (*gin.Context, *httptest.ResponseRecorder) {
+func TestRespondDomainError(t *testing.T) {
+	t.Parallel()
 	gin.SetMode(gin.TestMode)
 
-	recorder := httptest.NewRecorder()
-	ctx, _ := gin.CreateTestContext(recorder)
-	ctx.Request = httptest.NewRequest(http.MethodGet, "/", nil)
-
-	return ctx, recorder
-}
-
-func TestRespondSuccess(t *testing.T) {
-	ctx, recorder := setupResponseTest()
-
-	RespondSuccess(ctx, http.StatusOK, gin.H{
-		"status": "ok",
-	})
-
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("expected status 200, got %d", recorder.Code)
+	tests := []struct {
+		name       string
+		err        error
+		wantStatus int
+		wantCode   string
+		wantMsg    string
+	}{
+		{
+			name:       "unauthorized sentinel",
+			err:        domain.ErrUnauthorized,
+			wantStatus: http.StatusUnauthorized,
+			wantCode:   "UNAUTHORIZED",
+			wantMsg:    "Authentication is required or invalid",
+		},
+		{
+			name:       "forbidden sentinel",
+			err:        domain.ErrForbidden,
+			wantStatus: http.StatusForbidden,
+			wantCode:   "FORBIDDEN",
+			wantMsg:    "You do not have permission to perform this action",
+		},
+		{
+			name:       "not found sentinel",
+			err:        domain.ErrNotFound,
+			wantStatus: http.StatusNotFound,
+			wantCode:   "NOT_FOUND",
+			wantMsg:    "The requested resource was not found",
+		},
+		{
+			name:       "conflict sentinel",
+			err:        domain.ErrConflict,
+			wantStatus: http.StatusConflict,
+			wantCode:   "CONFLICT",
+			wantMsg:    "The request conflicts with the current state of the resource",
+		},
+		{
+			name:       "insufficient inventory sentinel",
+			err:        domain.ErrInsufficientInventory,
+			wantStatus: http.StatusConflict,
+			wantCode:   "INSUFFICIENT_INVENTORY",
+			wantMsg:    "Requested quantity exceeds available ticket inventory",
+		},
+		{
+			name:       "invalid state transition sentinel",
+			err:        domain.ErrInvalidStateTransition,
+			wantStatus: http.StatusConflict,
+			wantCode:   "INVALID_STATE_TRANSITION",
+			wantMsg:    "The requested state transition is not permitted",
+		},
+		{
+			name:       "validation sentinel",
+			err:        domain.ErrValidation,
+			wantStatus: http.StatusBadRequest,
+			wantCode:   "VALIDATION_ERROR",
+			wantMsg:    "The request payload or parameters are invalid",
+		},
+		{
+			name:       "semantic rule sentinel",
+			err:        domain.ErrSemanticRule,
+			wantStatus: http.StatusUnprocessableEntity,
+			wantCode:   "SEMANTIC_RULE_VIOLATION",
+			wantMsg:    "The request violates a business rule",
+		},
+		{
+			name:       "too many requests sentinel",
+			err:        domain.ErrTooManyRequests,
+			wantStatus: http.StatusTooManyRequests,
+			wantCode:   "RATE_LIMIT_EXCEEDED",
+			wantMsg:    "Too many requests; please try again later",
+		},
+		{
+			name:       "max bytes error maps to 413",
+			err:        &http.MaxBytesError{Limit: 1024},
+			wantStatus: http.StatusRequestEntityTooLarge,
+			wantCode:   "PAYLOAD_TOO_LARGE",
+			wantMsg:    "Request body exceeds the maximum allowed size",
+		},
+		{
+			name:       "structured domain error preserves custom code and message",
+			err:        domain.NewError(domain.ErrConflict, "EMAIL_ALREADY_EXISTS", "Email is already registered", map[string]string{"field": "email"}),
+			wantStatus: http.StatusConflict,
+			wantCode:   "EMAIL_ALREADY_EXISTS",
+			wantMsg:    "Email is already registered",
+		},
+		{
+			name:       "unknown error falls back to 500 without leaking text",
+			err:        errors.New("sql: database connection lost"),
+			wantStatus: http.StatusInternalServerError,
+			wantCode:   "INTERNAL_ERROR",
+			wantMsg:    "An unexpected error occurred",
+		},
 	}
 
-	var response map[string]any
-	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
-		t.Fatalf("invalid JSON response: %v", err)
-	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			w := httptest.NewRecorder()
+			c, _ := gin.CreateTestContext(w)
+			c.Set("request_id", "req-test-123")
 
-	data, ok := response["data"].(map[string]any)
-	if !ok {
-		t.Fatal("expected data object in response")
-	}
+			RespondDomainError(c, tc.err)
 
-	if data["status"] != "ok" {
-		t.Fatalf("expected status 'ok', got %v", data["status"])
-	}
-}
+			if w.Code != tc.wantStatus {
+				t.Fatalf("expected status %d, got %d", tc.wantStatus, w.Code)
+			}
 
-func TestRespondSuccessWithPagination(t *testing.T) {
-	ctx, recorder := setupResponseTest()
-
-	pagination := dto.Pagination{
-		Page:       1,
-		Limit:      10,
-		Total:      25,
-		TotalPages: 3,
-	}
-
-	RespondSuccessWithPagination(
-		ctx,
-		http.StatusOK,
-		[]string{"event1", "event2"},
-		// Convert to the actual DTO type.
-		pagination,
-	)
-
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("expected status 200, got %d", recorder.Code)
-	}
-
-	var response map[string]any
-	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
-		t.Fatalf("invalid JSON response: %v", err)
-	}
-
-	page, ok := response["pagination"].(map[string]any)
-	if !ok {
-		t.Fatal("expected pagination object in response")
-	}
-
-	if page["limit"] != float64(10) {
-		t.Fatalf("expected limit 10, got %v", page["limit"])
-	}
-
-	if _, exists := page["page_size"]; exists {
-		t.Fatal("unexpected legacy page_size field in pagination response")
-	}
-
-	if page["total"] != float64(25) {
-		t.Fatalf("expected total 25, got %v", page["total"])
-	}
-}
-
-func TestRespondError(t *testing.T) {
-	ctx, recorder := setupResponseTest()
-
-	ctx.Set("request_id", "test-request-123")
-
-	RespondError(
-		ctx,
-		http.StatusNotFound,
-		"NOT_FOUND",
-		"Resource not found",
-		nil,
-	)
-
-	if recorder.Code != http.StatusNotFound {
-		t.Fatalf("expected status 404, got %d", recorder.Code)
-	}
-
-	var response map[string]any
-	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
-		t.Fatalf("invalid JSON response: %v", err)
-	}
-
-	errorBody, ok := response["error"].(map[string]any)
-	if !ok {
-		t.Fatal("expected error object in response")
-	}
-
-	if errorBody["code"] != "NOT_FOUND" {
-		t.Fatalf("unexpected error code: %v", errorBody["code"])
-	}
-
-	if errorBody["message"] != "Resource not found" {
-		t.Fatalf("unexpected error message: %v", errorBody["message"])
-	}
-
-	if response["request_id"] != "test-request-123" {
-		t.Fatalf("unexpected request ID: %v", response["request_id"])
-	}
-}
-
-func TestRespondInternalError(t *testing.T) {
-	ctx, recorder := setupResponseTest()
-
-	RespondInternalError(ctx)
-
-	if recorder.Code != http.StatusInternalServerError {
-		t.Fatalf("expected status 500, got %d", recorder.Code)
-	}
-
-	var response map[string]any
-	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
-		t.Fatalf("invalid JSON response: %v", err)
-	}
-
-	errorBody, ok := response["error"].(map[string]any)
-	if !ok {
-		t.Fatal("expected error object in response")
-	}
-
-	if errorBody["code"] != "INTERNAL_ERROR" {
-		t.Fatalf("unexpected error code: %v", errorBody["code"])
+			var resp dto.ErrorResponse
+			if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
+				t.Fatalf("unmarshal response: %v", err)
+			}
+			if resp.Error.Code != tc.wantCode {
+				t.Fatalf("expected code %q, got %q", tc.wantCode, resp.Error.Code)
+			}
+			if resp.Error.Message != tc.wantMsg {
+				t.Fatalf("expected message %q, got %q", tc.wantMsg, resp.Error.Message)
+			}
+			if resp.RequestID != "req-test-123" {
+				t.Fatalf("expected request_id req-test-123, got %q", resp.RequestID)
+			}
+		})
 	}
 }

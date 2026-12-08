@@ -12,6 +12,9 @@ var managedEnvKeys = []string{
 	"DATABASE_URL",
 	"JWT_SECRET",
 	"QR_HMAC_SECRETS",
+	"ACCESS_TOKEN_TTL_MINUTES",
+	"REFRESH_TOKEN_TTL_DAYS",
+	"CORS_ALLOWED_ORIGINS",
 	"RESERVATION_TTL_MINUTES",
 	"DEFAULT_CURRENCY",
 	"COOKIE_SECURE",
@@ -71,6 +74,15 @@ func TestLoadValidConfigWithDefaults(t *testing.T) {
 	if cfg.AppPort != "8080" {
 		t.Fatalf("expected default APP_PORT=8080, got %q", cfg.AppPort)
 	}
+	if cfg.AccessTokenTTLMinutes != 15 {
+		t.Fatalf("expected default ACCESS_TOKEN_TTL_MINUTES=15, got %d", cfg.AccessTokenTTLMinutes)
+	}
+	if cfg.RefreshTokenTTLDays != 7 {
+		t.Fatalf("expected default REFRESH_TOKEN_TTL_DAYS=7, got %d", cfg.RefreshTokenTTLDays)
+	}
+	if len(cfg.CORSAllowedOrigins) != 1 || cfg.CORSAllowedOrigins[0] != "http://localhost:4200" {
+		t.Fatalf("expected default CORS_ALLOWED_ORIGINS=[http://localhost:4200], got %v", cfg.CORSAllowedOrigins)
+	}
 	if cfg.ReservationTTLMinutes != 10 {
 		t.Fatalf("expected default RESERVATION_TTL_MINUTES=10, got %d", cfg.ReservationTTLMinutes)
 	}
@@ -89,6 +101,22 @@ func TestLoadValidConfigWithDefaults(t *testing.T) {
 	if cfg.DBMaxOpenConns != 20 || cfg.DBMaxIdleConns != 10 ||
 		cfg.DBConnMaxLifetimeMinutes != 30 || cfg.DBConnMaxIdleTimeMinutes != 5 {
 		t.Fatalf("unexpected default pool settings: %+v", cfg)
+	}
+}
+
+func TestLoadMultipleCORSOrigins(t *testing.T) {
+	envMap := validEnvBase()
+	envMap["CORS_ALLOWED_ORIGINS"] = "http://localhost:4200, https://app.daftech.et"
+	isolateConfigEnv(t, envMap)
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("expected valid config, got error: %v", err)
+	}
+	if len(cfg.CORSAllowedOrigins) != 2 ||
+		cfg.CORSAllowedOrigins[0] != "http://localhost:4200" ||
+		cfg.CORSAllowedOrigins[1] != "https://app.daftech.et" {
+		t.Fatalf("unexpected parsed CORS origins: %v", cfg.CORSAllowedOrigins)
 	}
 }
 
@@ -140,9 +168,39 @@ func TestLoadValidationErrors(t *testing.T) {
 			wantSub:   "JWT_SECRET is required",
 		},
 		{
+			name:      "leading whitespace JWT_SECRET",
+			overrides: map[string]string{"JWT_SECRET": " 0123456789abcdef0123456789abcdef"},
+			wantSub:   "leading or trailing whitespace",
+		},
+		{
 			name:      "whitespace QR_HMAC_SECRETS",
 			overrides: map[string]string{"QR_HMAC_SECRETS": "   "},
 			wantSub:   "QR_HMAC_SECRETS is required",
+		},
+		{
+			name:      "zero access token TTL",
+			overrides: map[string]string{"ACCESS_TOKEN_TTL_MINUTES": "0"},
+			wantSub:   "ACCESS_TOKEN_TTL_MINUTES",
+		},
+		{
+			name:      "zero refresh token TTL",
+			overrides: map[string]string{"REFRESH_TOKEN_TTL_DAYS": "0"},
+			wantSub:   "REFRESH_TOKEN_TTL_DAYS",
+		},
+		{
+			name:      "wildcard CORS origin",
+			overrides: map[string]string{"CORS_ALLOWED_ORIGINS": "*"},
+			wantSub:   "wildcard",
+		},
+		{
+			name:      "CORS origin with path",
+			overrides: map[string]string{"CORS_ALLOWED_ORIGINS": "http://localhost:4200/app"},
+			wantSub:   "must not include path",
+		},
+		{
+			name:      "invalid CORS origin scheme",
+			overrides: map[string]string{"CORS_ALLOWED_ORIGINS": "ftp://localhost:4200"},
+			wantSub:   "invalid origin",
 		},
 		{
 			name:      "zero reservation TTL",

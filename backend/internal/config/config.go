@@ -18,6 +18,10 @@ type Config struct {
 	JWTSecret     string `env:"JWT_SECRET,required"`
 	QRHMACSecrets string `env:"QR_HMAC_SECRETS,required"`
 
+	AccessTokenTTLMinutes int      `env:"ACCESS_TOKEN_TTL_MINUTES" envDefault:"15"`
+	RefreshTokenTTLDays   int      `env:"REFRESH_TOKEN_TTL_DAYS" envDefault:"7"`
+	CORSAllowedOrigins    []string `env:"CORS_ALLOWED_ORIGINS" envDefault:"http://localhost:4200"`
+
 	ReservationTTLMinutes int    `env:"RESERVATION_TTL_MINUTES" envDefault:"10"`
 	DefaultCurrency       string `env:"DEFAULT_CURRENCY" envDefault:"ETB"`
 
@@ -73,12 +77,46 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("JWT_SECRET is required")
 	}
 
+	if c.JWTSecret != strings.TrimSpace(c.JWTSecret) {
+		return fmt.Errorf("JWT_SECRET must not have leading or trailing whitespace")
+	}
+
 	if len(c.JWTSecret) < 32 {
 		return fmt.Errorf("JWT_SECRET must contain at least 32 characters")
 	}
 
 	if strings.TrimSpace(c.QRHMACSecrets) == "" {
 		return fmt.Errorf("QR_HMAC_SECRETS is required")
+	}
+
+	if c.AccessTokenTTLMinutes <= 0 {
+		return fmt.Errorf("ACCESS_TOKEN_TTL_MINUTES must be greater than zero")
+	}
+
+	if c.RefreshTokenTTLDays <= 0 {
+		return fmt.Errorf("REFRESH_TOKEN_TTL_DAYS must be greater than zero")
+	}
+
+	if len(c.CORSAllowedOrigins) == 0 {
+		return fmt.Errorf("CORS_ALLOWED_ORIGINS must contain at least one origin")
+	}
+
+	for i, rawOrigin := range c.CORSAllowedOrigins {
+		origin := strings.TrimSpace(rawOrigin)
+		if origin == "" {
+			return fmt.Errorf("CORS_ALLOWED_ORIGINS cannot contain empty values")
+		}
+		if origin == "*" {
+			return fmt.Errorf("CORS_ALLOWED_ORIGINS cannot contain wildcard '*'")
+		}
+		parsed, err := url.Parse(origin)
+		if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+			return fmt.Errorf("CORS_ALLOWED_ORIGINS contains invalid origin %q", origin)
+		}
+		if (parsed.Path != "" && parsed.Path != "/") || parsed.RawQuery != "" || parsed.Fragment != "" {
+			return fmt.Errorf("CORS_ALLOWED_ORIGINS origin %q must not include path, query, or fragment", origin)
+		}
+		c.CORSAllowedOrigins[i] = strings.TrimRight(origin, "/")
 	}
 
 	if c.ReservationTTLMinutes <= 0 {
