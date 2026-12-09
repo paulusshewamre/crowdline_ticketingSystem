@@ -1,5 +1,9 @@
 import { Routes } from '@angular/router';
 
+import { authGuard } from './core/guards/auth.guard';
+import { guestGuard } from './core/guards/guest.guard';
+import { roleGuard } from './core/guards/role.guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -8,6 +12,7 @@ export const routes: Routes = [
   },
   {
     path: 'auth',
+    canActivate: [guestGuard],
     loadChildren: () =>
       import('./features/auth/auth.routes').then(
         (m) => m.AUTH_ROUTES,
@@ -22,6 +27,7 @@ export const routes: Routes = [
   },
   {
     path: 'customer',
+    canActivate: [authGuard, roleGuard('CUSTOMER')],
     loadChildren: () =>
       import('./features/customer/customer.routes').then(
         (m) => m.CUSTOMER_ROUTES,
@@ -29,6 +35,7 @@ export const routes: Routes = [
   },
   {
     path: 'organizer',
+    canActivate: [authGuard, roleGuard('ORGANIZER')],
     loadChildren: () =>
       import('./features/organizer/organizer.routes').then(
         (m) => m.ORGANIZER_ROUTES,
@@ -36,6 +43,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    canActivate: [authGuard, roleGuard('ADMIN')],
     loadChildren: () =>
       import('./features/admin/admin.routes').then(
         (m) => m.ADMIN_ROUTES,

@@ -8,6 +8,7 @@ import (
 	"net/mail"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 
@@ -82,7 +83,8 @@ func NewAuthService(
 // Register creates a new CUSTOMER or ORGANIZER user account (never ADMIN).
 func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest, ipAddress string) (dto.UserResponse, error) {
 	fullName := strings.TrimSpace(req.FullName)
-	if len(fullName) < 2 || len(fullName) > 150 {
+	fullNameLen := utf8.RuneCountInString(fullName)
+	if fullNameLen < 2 || fullNameLen > 150 {
 		return dto.UserResponse{}, domain.NewError(
 			domain.ErrValidation,
 			"INVALID_FULL_NAME",
@@ -121,7 +123,7 @@ func (s *AuthService) Register(ctx context.Context, req dto.RegisterRequest, ipA
 	var phone *string
 	if req.Phone != nil {
 		trimmed := strings.TrimSpace(*req.Phone)
-		if len(trimmed) > 30 {
+		if utf8.RuneCountInString(trimmed) > 30 {
 			return dto.UserResponse{}, domain.NewError(
 				domain.ErrValidation,
 				"INVALID_PHONE",
@@ -577,7 +579,8 @@ func (s *AuthService) UpdateMe(ctx context.Context, userID uuid.UUID, req dto.Up
 			fullName := user.FullName
 			if req.FullName != nil {
 				trimmed := strings.TrimSpace(*req.FullName)
-				if len(trimmed) < 2 || len(trimmed) > 150 {
+				trimmedLen := utf8.RuneCountInString(trimmed)
+				if trimmedLen < 2 || trimmedLen > 150 {
 					return domain.NewError(
 						domain.ErrValidation,
 						"INVALID_FULL_NAME",
@@ -591,7 +594,7 @@ func (s *AuthService) UpdateMe(ctx context.Context, userID uuid.UUID, req dto.Up
 			phone := user.Phone
 			if req.Phone != nil {
 				trimmedPhone := strings.TrimSpace(*req.Phone)
-				if len(trimmedPhone) > 30 {
+				if utf8.RuneCountInString(trimmedPhone) > 30 {
 					return domain.NewError(
 						domain.ErrValidation,
 						"INVALID_PHONE",

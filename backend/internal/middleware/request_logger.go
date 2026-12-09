@@ -32,7 +32,9 @@ func RequestLogger(logger *slog.Logger) gin.HandlerFunc {
 			"client_ip", c.ClientIP(),
 		}
 
-		if userID, exists := c.Get("user_id"); exists {
+		if uid, ok := GetAuthUserID(c); ok {
+			attrs = append(attrs, "user_id", uid.String())
+		} else if userID, exists := c.Get("user_id"); exists {
 			attrs = append(attrs, "user_id", userID)
 		}
 

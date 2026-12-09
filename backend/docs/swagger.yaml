@@ -323,6 +323,10 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
       summary: Revoke the current session refresh token family and clear the auth
         cookie
       tags:

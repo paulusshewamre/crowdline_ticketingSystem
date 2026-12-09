@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 )
 
 func TestRequestLogger(t *testing.T) {
@@ -128,6 +129,37 @@ func TestRequestLogger(t *testing.T) {
 		nilRouter.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nil", nil))
 		if rec.Code != http.StatusNoContent {
 			t.Fatalf("expected 204 with nil logger, got %d", rec.Code)
+		}
+	})
+
+	t.Run("logs authenticated user_id from ContextKeyUserID", func(t *testing.T) {
+		var logBuf bytes.Buffer
+		logger := slog.New(slog.NewJSONHandler(&logBuf, nil))
+		authUID := uuid.New()
+
+		router := gin.New()
+		router.Use(func(c *gin.Context) {
+			c.Set("request_id", "req-auth-user-1")
+			c.Set(ContextKeyUserID, authUID)
+			c.Next()
+		})
+		router.Use(RequestLogger(logger))
+		router.GET("/api/v1/auth/me", func(c *gin.Context) {
+			c.Status(http.StatusOK)
+		})
+
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/auth/me", nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("expected 200, got %d", rec.Code)
+		}
+
+		var entry map[string]any
+		if err := json.Unmarshal(logBuf.Bytes(), &entry); err != nil {
+			t.Fatalf("expected valid JSON log output, got %v", err)
+		}
+		if entry["user_id"] != authUID.String() {
+			t.Fatalf("expected user_id %q from ContextKeyUserID, got %v", authUID.String(), entry["user_id"])
 		}
 	})
 }

@@ -1,2 +1,556 @@
+<div (keydown)="onDocumentKeydown($event)">
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+  >
+    Skip to main content
+  </a>
 
-<router-outlet />
+  @if (loadingService.isLoading()) {
+    <div
+      role="progressbar"
+      aria-label="Loading application data"
+      class="fixed top-0 right-0 left-0 z-50 h-0.5 overflow-hidden bg-brand-tint"
+    >
+      <div class="h-full w-1/2 animate-pulse bg-brand-action"></div>
+    </div>
+  }
+
+  @if (notificationService.notifications().length > 0) {
+    <div
+      class="fixed right-4 bottom-4 z-50 flex w-full max-w-sm flex-col gap-2 sm:top-4 sm:bottom-auto"
+    >
+      @for (toast of notificationService.notifications(); track toast.id) {
+        <div
+          [attr.role]="toast.severity === 'error' ? 'alert' : 'status'"
+          [attr.aria-live]="toast.severity === 'error' ? 'assertive' : 'polite'"
+          aria-atomic="true"
+          class="flex items-start justify-between gap-3 rounded-xl border p-4 shadow-lg"
+          [class.border-red-200]="toast.severity === 'error'"
+          [class.bg-red-50]="toast.severity === 'error'"
+          [class.text-red-900]="toast.severity === 'error'"
+          [class.border-amber-200]="toast.severity === 'warning'"
+          [class.bg-amber-50]="toast.severity === 'warning'"
+          [class.text-amber-900]="toast.severity === 'warning'"
+          [class.border-emerald-200]="toast.severity === 'success'"
+          [class.bg-emerald-50]="toast.severity === 'success'"
+          [class.text-emerald-900]="toast.severity === 'success'"
+          [class.border-blue-200]="toast.severity === 'info'"
+          [class.bg-blue-50]="toast.severity === 'info'"
+          [class.text-blue-900]="toast.severity === 'info'"
+        >
+          <div class="min-w-0 flex-1 text-xs">
+            <p class="font-semibold">{{ toast.title }}</p>
+            <p class="mt-0.5 leading-relaxed opacity-90">{{ toast.message }}</p>
+            @if (toast.requestId) {
+              <p class="mt-1 font-mono text-[11px] opacity-75">
+                Request ID: {{ toast.requestId }}
+              </p>
+            }
+          </div>
+          <button
+            type="button"
+            (click)="notificationService.dismiss(toast.id)"
+            aria-label="Dismiss notification"
+            class="rounded-md p-1 opacity-70 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      }
+    </div>
+  }
+
+  @if (isAuthShell()) {
+    <div id="main-content" class="min-h-screen bg-bg-auth">
+      <router-outlet />
+    </div>
+  } @else if (isWorkspaceShell()) {
+    <div class="min-h-screen bg-bg-canvas lg:flex">
+      <!-- Persistent Desktop Sidebar (260px) -->
+      <aside
+        aria-label="Portal navigation"
+        class="hidden w-[260px] shrink-0 flex-col border-r border-border-subtle bg-surface-sidebar lg:flex"
+      >
+        <div class="flex h-16 items-center justify-between border-b border-border-subtle px-5">
+          <a
+            routerLink="/events"
+            class="flex items-center gap-2.5 rounded-lg text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          >
+            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold tracking-wider text-white">
+              DT
+            </span>
+            <span class="text-base font-bold tracking-tight">DAFTECH</span>
+          </a>
+          <span
+            class="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+            [class.border-indigo-200]="isAdminShell()"
+            [class.bg-indigo-50]="isAdminShell()"
+            [class.text-indigo-800]="isAdminShell()"
+            [class.border-teal-200]="isOrganizerShell()"
+            [class.bg-teal-50]="isOrganizerShell()"
+            [class.text-teal-800]="isOrganizerShell()"
+          >
+            {{ isAdminShell() ? 'Admin' : 'Organizer' }}
+          </span>
+        </div>
+
+        <nav aria-label="Workspace menu" class="flex-1 space-y-1 px-3 py-4">
+          @for (
+            item of isAdminShell() ? adminNavItems : organizerNavItems;
+            track item.route
+          ) {
+            <a
+              [routerLink]="item.route"
+              routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+              [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+              [attr.title]="
+                isNavItemLocked(item)
+                  ? 'Organization approval required before accessing this section'
+                  : null
+              "
+              class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              [class.opacity-65]="isNavItemLocked(item)"
+            >
+              <span>{{ item.label }}</span>
+              @if (isNavItemLocked(item)) {
+                <span
+                  aria-label="Approval required"
+                  class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
+                >
+                  Locked
+                </span>
+              }
+            </a>
+          }
+        </nav>
+
+        <div class="border-t border-border-subtle p-4">
+          <a
+            routerLink="/events"
+            class="flex items-center justify-center rounded-lg border border-border-strong bg-white px-3 py-2 text-xs font-medium text-text-secondary transition hover:bg-slate-50 hover:text-text-primary"
+          >
+            Browse Public Events
+          </a>
+        </div>
+      </aside>
+
+      <!-- Accessible Mobile Sidebar Drawer -->
+      @if (mobileMenuOpen()) {
+        <div class="fixed inset-0 z-40 flex lg:hidden">
+          <div
+            aria-hidden="true"
+            (click)="closeMenus(true)"
+            class="fixed inset-0 bg-slate-900/50"
+          ></div>
+          <div
+            #mobileDrawer
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Portal navigation drawer"
+            tabindex="-1"
+            (keydown)="onDrawerKeydown($event)"
+            class="relative z-10 flex w-[260px] flex-col bg-white shadow-xl focus:outline-none"
+          >
+            <div class="flex h-16 items-center justify-between border-b border-border-subtle px-5">
+              <span class="text-base font-bold text-brand-primary">DAFTECH</span>
+              <button
+                type="button"
+                (click)="closeMenus(true)"
+                aria-label="Close navigation menu"
+                class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 6 6 18" />
+                  <path d="m6 6 12 12" />
+                </svg>
+              </button>
+            </div>
+            <nav aria-label="Mobile workspace menu" class="flex-1 space-y-1 px-3 py-4">
+              @for (
+                item of isAdminShell() ? adminNavItems : organizerNavItems;
+                track item.route
+              ) {
+                <a
+                  [routerLink]="item.route"
+                  (click)="closeMenus(false)"
+                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+                  [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+                  class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  [class.opacity-65]="isNavItemLocked(item)"
+                >
+                  <span>{{ item.label }}</span>
+                  @if (isNavItemLocked(item)) {
+                    <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                      Locked
+                    </span>
+                  }
+                </a>
+              }
+            </nav>
+          </div>
+        </div>
+      }
+
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-subtle bg-white px-4 sm:px-6">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              (click)="toggleMobileMenu()"
+              [attr.aria-expanded]="mobileMenuOpen()"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Open portal navigation"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action lg:hidden"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+            <span class="text-sm font-semibold text-text-primary">
+              {{ isAdminShell() ? 'Admin Console' : 'Organizer Studio' }}
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <a
+              [routerLink]="notificationsRoute()"
+              aria-label="Notifications"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+            </a>
+
+            <div class="relative">
+              <button
+                type="button"
+                (click)="toggleAccountMenu()"
+                [attr.aria-expanded]="accountMenuOpen()"
+                class="flex items-center gap-2 rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+              >
+                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary text-xs font-semibold text-white">
+                  {{ userInitials() }}
+                </span>
+                <span class="hidden max-w-36 truncate sm:inline">
+                  {{ authService.currentUser()?.full_name }}
+                </span>
+              </button>
+
+              @if (accountMenuOpen()) {
+                <div
+                  role="menu"
+                  class="absolute right-0 mt-2 w-52 rounded-lg border border-border-subtle bg-white py-1 shadow-lg"
+                >
+                  <div class="border-b border-divider px-3 py-2 text-xs">
+                    <p class="truncate font-semibold text-text-primary">
+                      {{ authService.currentUser()?.full_name }}
+                    </p>
+                    <p class="truncate text-text-muted">
+                      {{ authService.currentUser()?.email }}
+                    </p>
+                  </div>
+                  <a
+                    [routerLink]="profileRoute()"
+                    (click)="closeMenus(false)"
+                    role="menuitem"
+                    class="block px-3 py-2 text-sm text-text-secondary hover:bg-slate-50 hover:text-text-primary"
+                  >
+                    Account Profile & Password
+                  </a>
+                  <button
+                    type="button"
+                    (click)="handleLogout()"
+                    role="menuitem"
+                    class="block w-full px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        </header>
+
+        <main id="main-content" class="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
+          <router-outlet />
+        </main>
+      </div>
+    </div>
+  } @else {
+    <!-- Public & Customer Portal Shell -->
+    <div class="flex min-h-screen flex-col bg-bg-canvas">
+      <header class="sticky top-0 z-30 border-b border-border-subtle bg-white">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center gap-6">
+            <a
+              routerLink="/events"
+              (click)="closeMenus(false)"
+              class="flex items-center gap-2.5 rounded-lg text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            >
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold tracking-wider text-white">
+                DT
+              </span>
+              <span class="text-lg font-bold tracking-tight">DAFTECH</span>
+            </a>
+
+            <nav aria-label="Primary navigation" class="hidden items-center gap-1 lg:flex">
+              <a
+                routerLink="/events"
+                routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+                class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+              >
+                Browse Events
+              </a>
+
+              @if (authService.isCustomer()) {
+                <a
+                  routerLink="/customer/orders"
+                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+                  class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                >
+                  My Orders
+                </a>
+                <a
+                  routerLink="/customer/tickets"
+                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+                  class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                >
+                  My Tickets
+                </a>
+              }
+            </nav>
+          </div>
+
+          <div class="hidden items-center gap-3 lg:flex">
+            @if (!authService.isAuthenticated()) {
+              <a
+                routerLink="/auth/login"
+                class="rounded-lg px-3.5 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+              >
+                Sign In
+              </a>
+              <a
+                routerLink="/auth/register"
+                class="rounded-lg bg-brand-action px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-action-hover"
+              >
+                Create Account
+              </a>
+            } @else {
+              @if (authService.isAdmin() || authService.isOrganizer()) {
+                <a
+                  [routerLink]="portalHomeRoute()"
+                  class="rounded-lg border border-border-strong bg-white px-3.5 py-2 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+                >
+                  {{ authService.isAdmin() ? 'Go to Admin Portal' : 'Go to Organizer Portal' }}
+                </a>
+              }
+
+              <a
+                [routerLink]="notificationsRoute()"
+                aria-label="Notifications"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              </a>
+
+              <div class="relative">
+                <button
+                  type="button"
+                  (click)="toggleAccountMenu()"
+                  [attr.aria-expanded]="accountMenuOpen()"
+                  class="flex items-center gap-2 rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+                >
+                  <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary text-xs font-semibold text-white">
+                    {{ userInitials() }}
+                  </span>
+                  <span class="max-w-36 truncate">
+                    {{ authService.currentUser()?.full_name }}
+                  </span>
+                </button>
+
+                @if (accountMenuOpen()) {
+                  <div
+                    role="menu"
+                    class="absolute right-0 mt-2 w-52 rounded-lg border border-border-subtle bg-white py-1 shadow-lg"
+                  >
+                    <div class="border-b border-divider px-3 py-2 text-xs">
+                      <p class="truncate font-semibold text-text-primary">
+                        {{ authService.currentUser()?.full_name }}
+                      </p>
+                      <p class="truncate text-text-muted">
+                        {{ authService.currentUser()?.email }}
+                      </p>
+                    </div>
+                    <a
+                      [routerLink]="profileRoute()"
+                      (click)="closeMenus(false)"
+                      role="menuitem"
+                      class="block px-3 py-2 text-sm text-text-secondary hover:bg-slate-50 hover:text-text-primary"
+                    >
+                      Profile & Security
+                    </a>
+                    <button
+                      type="button"
+                      (click)="handleLogout()"
+                      role="menuitem"
+                      class="block w-full px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- Mobile Controls (< 1024px) -->
+          <div class="flex items-center gap-2 lg:hidden">
+            @if (authService.isAuthenticated()) {
+              <a
+                [routerLink]="notificationsRoute()"
+                aria-label="Notifications"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-slate-100"
+              >
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                  <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                </svg>
+              </a>
+            }
+            <button
+              type="button"
+              (click)="toggleMobileMenu()"
+              [attr.aria-expanded]="mobileMenuOpen()"
+              aria-controls="mobile-nav-drawer"
+              aria-label="Toggle navigation menu"
+              class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            >
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" x2="20" y1="12" y2="12" />
+                <line x1="4" x2="20" y1="6" y2="6" />
+                <line x1="4" x2="20" y1="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Accessible Mobile Navigation Drawer -->
+        @if (mobileMenuOpen()) {
+          <div class="fixed inset-0 z-40 flex justify-end lg:hidden">
+            <div
+              aria-hidden="true"
+              (click)="closeMenus(true)"
+              class="fixed inset-0 bg-slate-900/50"
+            ></div>
+            <div
+              #mobileDrawer
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Primary navigation drawer"
+              tabindex="-1"
+              (keydown)="onDrawerKeydown($event)"
+              class="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl focus:outline-none"
+            >
+              <div class="flex h-16 items-center justify-between border-b border-border-subtle px-4">
+                <span class="text-base font-bold text-brand-primary">Menu</span>
+                <button
+                  type="button"
+                  (click)="closeMenus(true)"
+                  aria-label="Close navigation menu"
+                  class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                >
+                  <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                  </svg>
+                </button>
+              </div>
+              <nav aria-label="Mobile primary navigation" class="flex flex-1 flex-col space-y-1 p-4">
+                <a
+                  routerLink="/events"
+                  (click)="closeMenus(false)"
+                  class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                >
+                  Browse Events
+                </a>
+
+                @if (!authService.isAuthenticated()) {
+                  <a
+                    routerLink="/auth/login"
+                    (click)="closeMenus(false)"
+                    class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  >
+                    Sign In
+                  </a>
+                  <a
+                    routerLink="/auth/register"
+                    (click)="closeMenus(false)"
+                    class="mt-2 rounded-lg bg-brand-action px-3 py-2.5 text-center text-sm font-medium text-white hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  >
+                    Create Account
+                  </a>
+                } @else {
+                  @if (authService.isCustomer()) {
+                    <a
+                      routerLink="/customer/orders"
+                      (click)="closeMenus(false)"
+                      class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    >
+                      My Orders
+                    </a>
+                    <a
+                      routerLink="/customer/tickets"
+                      (click)="closeMenus(false)"
+                      class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    >
+                      My Tickets
+                    </a>
+                  } @else {
+                    <a
+                      [routerLink]="portalHomeRoute()"
+                      (click)="closeMenus(false)"
+                      class="rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-action hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    >
+                      {{ authService.isAdmin() ? 'Go to Admin Portal' : 'Go to Organizer Portal' }}
+                    </a>
+                  }
+                  <a
+                    [routerLink]="profileRoute()"
+                    (click)="closeMenus(false)"
+                    class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  >
+                    Profile & Security
+                  </a>
+                  <button
+                    type="button"
+                    (click)="handleLogout()"
+                    class="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  >
+                    Sign Out
+                  </button>
+                }
+              </nav>
+            </div>
+          </div>
+        }
+      </header>
+
+      <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <router-outlet />
+      </main>
+    </div>
+  }
+</div>

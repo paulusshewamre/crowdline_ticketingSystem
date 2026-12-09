@@ -160,6 +160,7 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 // @Success 204 "No Content"
 // @Failure 401 {object} dto.ErrorResponse
 // @Failure 403 {object} dto.ErrorResponse
+// @Failure 429 {object} dto.ErrorResponse
 // @Router /api/v1/auth/logout [post]
 func (h *AuthHandler) Logout(c *gin.Context) {
 	if !h.validateCookieMutationOrigin(c) {

@@ -49,6 +49,9 @@ func TestCORS(t *testing.T) {
 		if got := w.Header().Get("Access-Control-Allow-Credentials"); got != "true" {
 			t.Fatalf("expected Access-Control-Allow-Credentials=true, got %q", got)
 		}
+		if got := w.Header().Get("Access-Control-Expose-Headers"); got != "X-Request-ID, Retry-After" {
+			t.Fatalf("expected Access-Control-Expose-Headers to expose X-Request-ID and Retry-After, got %q", got)
+		}
 	})
 
 	t.Run("preflight from unknown origin is rejected with 403 and no ACAO header", func(t *testing.T) {
