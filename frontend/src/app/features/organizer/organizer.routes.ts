@@ -24,27 +24,19 @@ export const ORGANIZER_ROUTES: Routes = [
   },
   {
     path: 'profile',
-    data: {
-      portal: 'Organizer Studio',
-      title: 'Organization Profile & Verification',
-      description:
-        'Manage organization details and legal documents for admin approval.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-profile/organizer-profile-page').then(
+        (m) => m.OrganizerProfilePage,
       ),
   },
   {
     path: 'notifications',
     data: {
       portal: 'Organizer Studio',
-      title: 'Notifications',
-      description: 'Approval decisions, event reviews, and ticket sales alerts.',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('../../shared/pages/notifications/notifications-page').then(
+        (m) => m.NotificationsPage,
       ),
   },
   {

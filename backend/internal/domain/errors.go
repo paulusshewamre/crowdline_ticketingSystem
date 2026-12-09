@@ -17,6 +17,7 @@ var (
 	ErrSemanticRule           = errors.New("semantic rule violation")
 	ErrTooManyRequests        = errors.New("too many requests")
 	ErrPayloadTooLarge        = errors.New("payload too large")
+	ErrUnsupportedMediaType   = errors.New("unsupported media type")
 )
 
 // Error wraps a sentinel domain error with a specific machine code,

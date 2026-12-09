@@ -18,6 +18,7 @@ describe('App Navigation Shell', () => {
   let notifications: NotificationService;
   let httpMock: HttpTestingController;
   const authUrl = `${environment.apiBaseUrl}/auth`;
+  const notificationsUrl = `${environment.apiBaseUrl}/notifications`;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -52,7 +53,7 @@ describe('App Navigation Shell', () => {
     ).toBeTruthy();
   });
 
-  it('renders Customer navigation links when signed in as CUSTOMER', async () => {
+  it('renders Customer navigation links, refreshes unread badge, and clears badge on logout', async () => {
     const customer: User = {
       id: '55555555-5555-5555-5555-555555555555',
       full_name: 'Selamawit Tadesse',
@@ -75,11 +76,37 @@ describe('App Navigation Shell', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
-    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    // App shell automatically fetches unread count for authenticated session
+    const notifReq = httpMock.expectOne(
+      (r) =>
+        r.url === notificationsUrl &&
+        r.params.get('is_read') === 'false' &&
+        r.params.get('limit') === '1',
+    );
+    notifReq.flush({
+      data: { notifications: [], unread_count: 4 },
+      pagination: { page: 1, limit: 1, total: 4, total_pages: 4 },
+    });
+    await Promise.resolve();
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const text = host.textContent ?? '';
     expect(text).toContain('My Orders');
     expect(text).toContain('My Tickets');
     expect(text).toContain('Selamawit Tadesse');
     expect(text).not.toContain('Create Account');
+
+    const badge = host.querySelector('[data-testid="unread-notifications-badge"]');
+    expect(badge?.textContent?.trim()).toBe('4');
+
+    // Clearing session hides the unread badge immediately
+    authService.clearSession();
+    TestBed.flushEffects();
+    fixture.detectChanges();
+    expect(
+      host.querySelector('[data-testid="unread-notifications-badge"]'),
+    ).toBeNull();
   });
 
   it('uses role="alert" for errors and role="status" for success/info toasts', () => {

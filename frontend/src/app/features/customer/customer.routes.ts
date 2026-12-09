@@ -66,12 +66,10 @@ export const CUSTOMER_ROUTES: Routes = [
     path: 'notifications',
     data: {
       portal: 'Customer Portal',
-      title: 'Notifications',
-      description: 'Order confirmations, ticket updates, and event notices.',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('../../shared/pages/notifications/notifications-page').then(
+        (m) => m.NotificationsPage,
       ),
   },
   {

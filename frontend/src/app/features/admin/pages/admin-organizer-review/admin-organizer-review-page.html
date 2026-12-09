@@ -1,0 +1,389 @@
+<div class="mx-auto max-w-6xl space-y-6">
+  <!-- Breadcrumb & Back Link -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-sm">
+      <a
+        routerLink="/admin/organizers"
+        class="font-medium text-brand-action hover:underline"
+      >
+        Organizer Applications
+      </a>
+      <span class="text-text-muted">/</span>
+      <span class="font-semibold text-text-primary">
+        {{ organizer()?.organization_name || 'Application Review' }}
+      </span>
+    </nav>
+
+    <a
+      routerLink="/admin/organizers"
+      class="inline-flex h-9 items-center justify-center rounded-lg border border-border-strong bg-white px-3.5 text-xs font-semibold text-text-primary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+    >
+      ← Back to Queue
+    </a>
+  </div>
+
+  @if (loading()) {
+    <app-loading-state message="Loading organizer application details..." />
+  } @else if (loadError(); as err) {
+    <app-error-state
+      title="Unable to load organizer application"
+      [message]="err.message"
+      [requestId]="err.requestId"
+      (retry)="loadOrganizer()"
+    />
+  } @else if (organizer(); as org) {
+    <!-- Header Banner -->
+    <div class="flex flex-col justify-between gap-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs sm:flex-row sm:items-center">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+            {{ org.organization_name }}
+          </h1>
+
+          @if (org.approval_status === 'PENDING') {
+            <span
+              data-testid="review-status-badge"
+              class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
+              PENDING
+            </span>
+          } @else if (org.approval_status === 'APPROVED') {
+            <span
+              data-testid="review-status-badge"
+              class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+              APPROVED
+            </span>
+          } @else {
+            <span
+              data-testid="review-status-badge"
+              class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-800"
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+              REJECTED
+            </span>
+          }
+        </div>
+        <p class="text-xs text-text-secondary">
+          Profile ID: <span class="font-mono">{{ org.id }}</span> · Submitted
+          {{ org.created_at | date: 'MMM d, y · h:mm a' }}
+        </p>
+      </div>
+
+      @if (isPending()) {
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-testid="open-reject-modal-btn"
+            (click)="openDecisionModal('REJECT')"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+          >
+            Reject Application
+          </button>
+          <button
+            type="button"
+            data-testid="open-approve-modal-btn"
+            (click)="openDecisionModal('APPROVE')"
+            class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+          >
+            Approve Organizer
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Decision Status Summary for Already Reviewed Profiles -->
+    @if (org.approval_status === 'APPROVED') {
+      <section
+        data-testid="decision-summary-approved"
+        class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
+      >
+        <p class="font-semibold">Application Approved</p>
+        <p class="mt-0.5 text-emerald-900">
+          This organizer is verified and permitted to create events.
+          @if (org.reviewed_at) {
+            Reviewed on {{ org.reviewed_at | date: 'MMM d, y · h:mm a' }}.
+          }
+        </p>
+      </section>
+    } @else if (org.approval_status === 'REJECTED') {
+      <section
+        role="alert"
+        data-testid="decision-summary-rejected"
+        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-950"
+      >
+        <p class="font-semibold">Application Rejected</p>
+        <p class="mt-1 text-red-900">
+          <span class="font-semibold">Recorded Reason:</span>
+          {{ org.rejection_reason || 'No reason specified.' }}
+        </p>
+      </section>
+    }
+
+    <!-- Split Two-Column Review Workspace (7 cols Profile Metadata, 5 cols Private Documents) -->
+    <div class="grid grid-cols-12 items-start gap-6">
+      <!-- Left Panel: Organization & Applicant Owner Metadata -->
+      <section class="col-span-12 space-y-6 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-7">
+        <div>
+          <h2 class="text-base font-semibold text-text-primary">
+            Organization Legal Details
+          </h2>
+          <p class="mt-0.5 text-xs text-text-secondary">
+            Cross-check these registration details against the uploaded legal certificates.
+          </p>
+        </div>
+
+        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+            <dt class="text-xs font-medium text-text-muted">Organization Name</dt>
+            <dd class="mt-1 text-sm font-semibold text-text-primary">
+              {{ org.organization_name }}
+            </dd>
+          </div>
+
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+            <dt class="text-xs font-medium text-text-muted">Organization Type</dt>
+            <dd class="mt-1 text-sm font-medium text-text-primary">
+              {{ org.organization_type || 'Not specified' }}
+            </dd>
+          </div>
+
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+            <dt class="text-xs font-medium text-text-muted">Registration Number</dt>
+            <dd class="mt-1 font-mono text-sm font-medium text-text-primary">
+              {{ org.registration_number || 'Not provided' }}
+            </dd>
+          </div>
+
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+            <dt class="text-xs font-medium text-text-muted">Contact Phone</dt>
+            <dd class="mt-1 text-sm font-medium text-text-primary">
+              {{ org.contact_phone }}
+            </dd>
+          </div>
+
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5 sm:col-span-2">
+            <dt class="text-xs font-medium text-text-muted">Official Contact Email</dt>
+            <dd class="mt-1 text-sm font-medium text-text-primary">
+              {{ org.contact_email }}
+            </dd>
+          </div>
+
+          <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5 sm:col-span-2">
+            <dt class="text-xs font-medium text-text-muted">Business Address</dt>
+            <dd class="mt-1 text-sm text-text-primary">
+              {{ org.address || 'No business address provided.' }}
+            </dd>
+          </div>
+        </dl>
+
+        @if (org.owner; as owner) {
+          <div class="border-t border-divider pt-5">
+            <h3 class="text-sm font-semibold text-text-primary">
+              Applicant User Account
+            </h3>
+            <dl class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+                <dt class="text-xs font-medium text-text-muted">Account Holder</dt>
+                <dd class="mt-1 text-sm font-semibold text-text-primary">
+                  {{ owner.full_name }}
+                </dd>
+              </div>
+              <div class="rounded-lg border border-divider bg-slate-50/70 p-3.5">
+                <dt class="text-xs font-medium text-text-muted">Login Email</dt>
+                <dd class="mt-1 text-sm font-medium text-text-primary">
+                  {{ owner.email }}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        }
+      </section>
+
+      <!-- Right Panel: Private Verification Documents -->
+      <section class="col-span-12 space-y-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-semibold text-text-primary">
+              Submitted Legal Documents
+            </h2>
+            <p class="mt-0.5 text-xs text-text-secondary">
+              Download each private file to verify authenticity.
+            </p>
+          </div>
+          <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-text-secondary tabular-nums">
+            {{ documents().length }}
+          </span>
+        </div>
+
+        @if (documents().length === 0) {
+          <app-empty-state
+            title="No documents submitted"
+            description="This applicant has not uploaded any legal verification files yet."
+          />
+        } @else {
+          <ul
+            data-testid="admin-review-documents-list"
+            class="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-white"
+          >
+            @for (docItem of documents(); track docItem.id) {
+              <li class="flex items-start justify-between gap-3 p-3.5 transition hover:bg-slate-50/70">
+                <div class="min-w-0 flex-1">
+                  <p class="truncate font-mono text-sm font-medium text-text-primary">
+                    {{ docItem.file_name }}
+                  </p>
+                  <p class="mt-0.5 text-xs font-medium text-text-secondary">
+                    {{ docItem.document_type }}
+                  </p>
+                  <p class="mt-0.5 text-[11px] text-text-muted tabular-nums">
+                    {{ formatFileSize(docItem.file_size) }} · {{ docItem.mime_type }}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  (click)="downloadDocument(docItem)"
+                  [disabled]="downloadingDocId() === docItem.id"
+                  [attr.aria-label]="'Download ' + docItem.file_name"
+                  class="inline-flex h-8 shrink-0 items-center justify-center rounded-lg border border-border-strong bg-white px-3 text-xs font-semibold text-brand-action transition hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+                >
+                  {{ downloadingDocId() === docItem.id ? 'Downloading...' : 'Download' }}
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+
+  <!-- Accessible Approve / Reject Confirmation Modal -->
+  @if (activeModal(); as mode) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div
+        aria-hidden="true"
+        (click)="closeDecisionModal(true)"
+        class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+      ></div>
+
+      <div
+        #reviewDialog
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-labelledby]="'review-modal-title'"
+        tabindex="-1"
+        (keydown)="onModalKeydown($event)"
+        class="relative z-10 w-full max-w-lg rounded-xl border border-border-subtle bg-white p-6 shadow-xl focus:outline-none"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2
+              id="review-modal-title"
+              class="text-lg font-bold text-text-primary"
+            >
+              {{ mode === 'APPROVE' ? 'Approve Organizer Application' : 'Reject Organizer Application' }}
+            </h2>
+            <p class="mt-1 text-xs text-text-secondary">
+              @if (mode === 'APPROVE') {
+                Approving grants {{ organizer()?.organization_name }} permission to create and submit events.
+              } @else {
+                Provide clear feedback explaining what {{ organizer()?.organization_name }} must fix before resubmitting.
+              }
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="closeDecisionModal(true)"
+            aria-label="Close modal"
+            class="rounded-lg p-1 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          >
+            ✕
+          </button>
+        </div>
+
+        @if (modalError(); as mErr) {
+          <div
+            role="alert"
+            data-testid="decision-modal-error"
+            class="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            {{ mErr }}
+          </div>
+        }
+
+        <div class="mt-4">
+          @if (mode === 'APPROVE') {
+            <label
+              for="approve-comments"
+              class="mb-1.5 block text-xs font-semibold text-text-primary"
+            >
+              Review Comments (Optional)
+            </label>
+            <textarea
+              id="approve-comments"
+              rows="3"
+              maxlength="1000"
+              [ngModel]="approveComments()"
+              (ngModelChange)="approveComments.set($event)"
+              placeholder="Optional internal/notification note (e.g., Commercial license verified)."
+              class="w-full rounded-lg border border-border-strong bg-white p-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+            ></textarea>
+          } @else {
+            <label
+              for="reject-reason"
+              class="mb-1.5 block text-xs font-semibold text-text-primary"
+            >
+              Rejection Reason <span class="text-red-600">*</span>
+            </label>
+            <textarea
+              id="reject-reason"
+              rows="4"
+              maxlength="1000"
+              required
+              aria-required="true"
+              [ngModel]="rejectReason()"
+              (ngModelChange)="rejectReason.set($event)"
+              placeholder="Explain why the application is rejected (minimum 3 characters)..."
+              class="w-full rounded-lg border border-border-strong bg-white p-3 text-sm text-text-primary placeholder:text-text-muted focus:border-red-600 focus:ring-2 focus:ring-red-600/20 focus:outline-none"
+            ></textarea>
+          }
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            (click)="closeDecisionModal(true)"
+            [disabled]="submittingDecision()"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-border-strong bg-white px-4 text-sm font-medium text-text-primary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+          >
+            Cancel
+          </button>
+
+          @if (mode === 'APPROVE') {
+            <button
+              type="button"
+              data-testid="confirm-approve-btn"
+              [disabled]="submittingDecision()"
+              (click)="confirmDecision()"
+              class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-5 text-sm font-semibold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ submittingDecision() ? 'Approving...' : 'Confirm Approval' }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              data-testid="confirm-reject-btn"
+              [disabled]="submittingDecision() || !isRejectReasonValid()"
+              (click)="confirmDecision()"
+              class="inline-flex h-10 items-center justify-center rounded-lg bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {{ submittingDecision() ? 'Rejecting...' : 'Confirm Rejection' }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -19,6 +19,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -29,6 +31,7 @@ import (
 	"daftech/backend/internal/config"
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
+	"daftech/backend/internal/integrations/storage"
 	"daftech/backend/internal/middleware"
 	"daftech/backend/internal/models"
 	"daftech/backend/internal/repositories"
@@ -53,6 +56,7 @@ type RouterOptions struct {
 	AccessTokenTTLMinutes int
 	RefreshTokenTTLDays   int
 	CORSAllowedOrigins    []string
+	UploadDir             string
 	AuthRateLimitPerMin   int
 }
 
@@ -122,6 +126,7 @@ func run() error {
 		AccessTokenTTLMinutes: cfg.AccessTokenTTLMinutes,
 		RefreshTokenTTLDays:   cfg.RefreshTokenTTLDays,
 		CORSAllowedOrigins:    cfg.CORSAllowedOrigins,
+		UploadDir:             cfg.UploadDir,
 		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
 	})
 	if err != nil {
@@ -218,6 +223,7 @@ func newRouter(
 		RefreshTokenTTLDays:   7,
 		CORSAllowedOrigins:    []string{"http://localhost:4200"},
 		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
+		UploadDir:             filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
 	})
 }
 
@@ -278,7 +284,41 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 		refreshTTL,
 		opts.CORSAllowedOrigins,
 	)
+	uploadDir := strings.TrimSpace(opts.UploadDir)
+	if uploadDir == "" {
+		return nil, fmt.Errorf("upload directory cannot be empty")
+	}
+	storageSvc, err := storage.NewLocalStorageService(uploadDir)
+	if err != nil {
+		return nil, fmt.Errorf("initialize storage service: %w", err)
+	}
+
+	organizerRepo := repositories.NewOrganizerRepository(opts.DB)
+	organizerDocRepo := repositories.NewOrganizerDocumentRepository(opts.DB)
+	notificationRepo := repositories.NewNotificationRepository(opts.DB)
+
+	organizerService, err := services.NewOrganizerService(
+		txManager,
+		userRepo,
+		organizerRepo,
+		organizerDocRepo,
+		notificationRepo,
+		auditRepo,
+		storageSvc,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize organizer service: %w", err)
+	}
+	organizerService.SetLogger(opts.Logger)
+
+	notificationService, err := services.NewNotificationService(notificationRepo)
+	if err != nil {
+		return nil, fmt.Errorf("initialize notification service: %w", err)
+	}
+
 	userHandler := handlers.NewUserHandler(userService)
+	organizerHandler := handlers.NewOrganizerHandler(organizerService, storageSvc)
+	notificationHandler := handlers.NewNotificationHandler(notificationService)
 
 	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
 	jwtAuth := middleware.JWTAuth(jwtManager, userRepo)
@@ -296,7 +336,7 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 		recoveryMiddleware(opts.Logger),
 		middleware.SecurityHeaders(opts.CookieSecure),
 		middleware.CORS(opts.CORSAllowedOrigins),
-		middleware.MaxBodySize(middleware.DefaultMaxRequestBodyBytes),
+		routeAwareMaxBodySizeMiddleware(middleware.DefaultMaxRequestBodyBytes, storage.MaxMultipartRequestBytes),
 	)
 
 	router.GET("/health", handlers.HealthCheck(opts.DB))
@@ -325,11 +365,34 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			}
 		}
 
+		organizersGroup := v1.Group("/organizers")
+		organizersGroup.Use(jwtAuth, middleware.RequireRole(models.RoleOrganizer))
+		{
+			organizersGroup.POST("", organizerHandler.CreateProfile)
+			organizersGroup.GET("/me", organizerHandler.GetMyProfile)
+			organizersGroup.PUT("/me", organizerHandler.UpdateMyProfile)
+			organizersGroup.POST("/me/documents", organizerHandler.UploadDocument)
+			organizersGroup.GET("/me/documents/:docId", organizerHandler.DownloadMyDocument)
+			organizersGroup.DELETE("/me/documents/:docId", organizerHandler.DeleteMyDocument)
+		}
+
 		adminGroup := v1.Group("/admin")
 		adminGroup.Use(jwtAuth, middleware.RequireRole(models.RoleAdmin))
 		{
 			adminGroup.GET("/users", userHandler.ListUsers)
 			adminGroup.PATCH("/users/:id/status", userHandler.UpdateUserStatus)
+			adminGroup.GET("/organizers", organizerHandler.AdminListOrganizers)
+			adminGroup.GET("/organizers/:id", organizerHandler.AdminGetOrganizer)
+			adminGroup.GET("/organizers/:id/documents/:docId", organizerHandler.AdminDownloadDocument)
+			adminGroup.PATCH("/organizers/:id/approve", organizerHandler.AdminApproveOrganizer)
+			adminGroup.PATCH("/organizers/:id/reject", organizerHandler.AdminRejectOrganizer)
+		}
+
+		notificationsGroup := v1.Group("/notifications")
+		notificationsGroup.Use(jwtAuth)
+		{
+			notificationsGroup.GET("", notificationHandler.ListMyNotifications)
+			notificationsGroup.PATCH("/:id/read", notificationHandler.MarkNotificationRead)
 		}
 	}
 
@@ -379,4 +442,17 @@ func newRequestID() string {
 		b[8:10],
 		b[10:16],
 	)
+}
+
+func routeAwareMaxBodySizeMiddleware(defaultLimit, multipartUploadLimit int64) gin.HandlerFunc {
+	defaultLimiter := middleware.MaxBodySize(defaultLimit)
+	uploadLimiter := middleware.MaxBodySize(multipartUploadLimit)
+
+	return func(c *gin.Context) {
+		if c.Request.Method == http.MethodPost && c.Request.URL.Path == "/api/v1/organizers/me/documents" {
+			uploadLimiter(c)
+			return
+		}
+		defaultLimiter(c)
+	}
 }

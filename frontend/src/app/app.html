@@ -109,7 +109,7 @@
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
               [attr.title]="
                 isNavItemLocked(item)
-                  ? 'Organization approval required before accessing this section'
+                  ? 'Your organization must be approved before accessing this section'
                   : null
               "
               class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
@@ -117,28 +117,25 @@
             >
               <span>{{ item.label }}</span>
               @if (isNavItemLocked(item)) {
-                <span
-                  aria-label="Approval required"
-                  class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800"
-                >
+                <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                   Locked
+                </span>
+              } @else if (
+                isNotificationsNavItem(item) && notificationCenter.hasUnread()
+              ) {
+                <span
+                  data-testid="sidebar-unread-badge"
+                  class="rounded-full bg-brand-action px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums"
+                >
+                  {{ unreadBadgeLabel() }}
                 </span>
               }
             </a>
           }
         </nav>
-
-        <div class="border-t border-border-subtle p-4">
-          <a
-            routerLink="/events"
-            class="flex items-center justify-center rounded-lg border border-border-strong bg-white px-3 py-2 text-xs font-medium text-text-secondary transition hover:bg-slate-50 hover:text-text-primary"
-          >
-            Browse Public Events
-          </a>
-        </div>
       </aside>
 
-      <!-- Accessible Mobile Sidebar Drawer -->
+      <!-- Mobile Workspace Drawer (< 1024px) -->
       @if (mobileMenuOpen()) {
         <div class="fixed inset-0 z-40 flex lg:hidden">
           <div
@@ -154,14 +151,16 @@
             aria-label="Portal navigation drawer"
             tabindex="-1"
             (keydown)="onDrawerKeydown($event)"
-            class="relative z-10 flex w-[260px] flex-col bg-white shadow-xl focus:outline-none"
+            class="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl focus:outline-none"
           >
             <div class="flex h-16 items-center justify-between border-b border-border-subtle px-5">
-              <span class="text-base font-bold text-brand-primary">DAFTECH</span>
+              <span class="text-base font-bold text-brand-primary">
+                DAFTECH {{ isAdminShell() ? 'Admin' : 'Organizer' }}
+              </span>
               <button
                 type="button"
                 (click)="closeMenus(true)"
-                aria-label="Close navigation menu"
+                aria-label="Close navigation drawer"
                 class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -170,7 +169,8 @@
                 </svg>
               </button>
             </div>
-            <nav aria-label="Mobile workspace menu" class="flex-1 space-y-1 px-3 py-4">
+
+            <nav aria-label="Mobile workspace menu" class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
               @for (
                 item of isAdminShell() ? adminNavItems : organizerNavItems;
                 track item.route
@@ -187,6 +187,13 @@
                   @if (isNavItemLocked(item)) {
                     <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
                       Locked
+                    </span>
+                  } @else if (
+                    isNotificationsNavItem(item) &&
+                    notificationCenter.hasUnread()
+                  ) {
+                    <span class="rounded-full bg-brand-action px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                      {{ unreadBadgeLabel() }}
                     </span>
                   }
                 </a>
@@ -221,13 +228,21 @@
           <div class="flex items-center gap-2 sm:gap-3">
             <a
               [routerLink]="notificationsRoute()"
-              aria-label="Notifications"
-              class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+              [attr.aria-label]="notificationsAriaLabel()"
+              class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
+              @if (notificationCenter.hasUnread()) {
+                <span
+                  data-testid="unread-notifications-badge"
+                  class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                >
+                  {{ unreadBadgeLabel() }}
+                </span>
+              }
             </a>
 
             <div class="relative">
@@ -356,13 +371,21 @@
 
               <a
                 [routerLink]="notificationsRoute()"
-                aria-label="Notifications"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                [attr.aria-label]="notificationsAriaLabel()"
+                class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                 </svg>
+                @if (notificationCenter.hasUnread()) {
+                  <span
+                    data-testid="unread-notifications-badge"
+                    class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                  >
+                    {{ unreadBadgeLabel() }}
+                  </span>
+                }
               </a>
 
               <div class="relative">
@@ -420,13 +443,18 @@
             @if (authService.isAuthenticated()) {
               <a
                 [routerLink]="notificationsRoute()"
-                aria-label="Notifications"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-slate-100"
+                [attr.aria-label]="notificationsAriaLabel()"
+                class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-slate-100"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                 </svg>
+                @if (notificationCenter.hasUnread()) {
+                  <span class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                    {{ unreadBadgeLabel() }}
+                  </span>
+                }
               </a>
             }
             <button

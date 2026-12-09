@@ -1,5 +1,38 @@
 basePath: /
 definitions:
+  dto.ApproveOrganizerRequest:
+    properties:
+      comments:
+        maxLength: 1000
+        type: string
+    type: object
+  dto.CreateOrganizerProfileRequest:
+    properties:
+      address:
+        maxLength: 2000
+        type: string
+      contact_email:
+        maxLength: 255
+        type: string
+      contact_phone:
+        maxLength: 30
+        minLength: 5
+        type: string
+      organization_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      organization_type:
+        maxLength: 100
+        type: string
+      registration_number:
+        maxLength: 100
+        type: string
+    required:
+    - contact_email
+    - contact_phone
+    - organization_name
+    type: object
   dto.ErrorBody:
     properties:
       code:
@@ -32,6 +65,95 @@ definitions:
         type: string
       user:
         $ref: '#/definitions/dto.UserResponse'
+    type: object
+  dto.NotificationListData:
+    properties:
+      notifications:
+        items:
+          $ref: '#/definitions/dto.NotificationResponse'
+        type: array
+      unread_count:
+        type: integer
+    type: object
+  dto.NotificationResponse:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: string
+      is_read:
+        type: boolean
+      message:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  dto.OrganizerDocumentResponse:
+    properties:
+      document_type:
+        type: string
+      file_name:
+        type: string
+      file_size:
+        type: integer
+      id:
+        type: string
+      mime_type:
+        type: string
+      organizer_id:
+        type: string
+      uploaded_at:
+        type: string
+    type: object
+  dto.OrganizerOwnerSummary:
+    properties:
+      email:
+        type: string
+      full_name:
+        type: string
+      id:
+        type: string
+    type: object
+  dto.OrganizerProfileResponse:
+    properties:
+      address:
+        type: string
+      approval_status:
+        $ref: '#/definitions/models.ApprovalStatus'
+      contact_email:
+        type: string
+      contact_phone:
+        type: string
+      created_at:
+        type: string
+      document_count:
+        type: integer
+      documents:
+        items:
+          $ref: '#/definitions/dto.OrganizerDocumentResponse'
+        type: array
+      id:
+        type: string
+      organization_name:
+        type: string
+      organization_type:
+        type: string
+      owner:
+        $ref: '#/definitions/dto.OrganizerOwnerSummary'
+      registration_number:
+        type: string
+      rejection_reason:
+        type: string
+      reviewed_at:
+        type: string
+      reviewed_by:
+        type: string
+      updated_at:
+        type: string
+      user_id:
+        type: string
     type: object
   dto.Pagination:
     properties:
@@ -71,6 +193,15 @@ definitions:
     - password
     - role
     type: object
+  dto.RejectOrganizerRequest:
+    properties:
+      reason:
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - reason
+    type: object
   dto.SuccessResponse:
     properties:
       data: {}
@@ -90,6 +221,33 @@ definitions:
       phone:
         maxLength: 30
         type: string
+    type: object
+  dto.UpdateOrganizerProfileRequest:
+    properties:
+      address:
+        maxLength: 2000
+        type: string
+      contact_email:
+        maxLength: 255
+        type: string
+      contact_phone:
+        maxLength: 30
+        minLength: 5
+        type: string
+      organization_name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      organization_type:
+        maxLength: 100
+        type: string
+      registration_number:
+        maxLength: 100
+        type: string
+    required:
+    - contact_email
+    - contact_phone
+    - organization_name
     type: object
   dto.UpdateUserStatusRequest:
     properties:
@@ -145,6 +303,16 @@ definitions:
       data:
         $ref: '#/definitions/handlers.healthData'
     type: object
+  models.ApprovalStatus:
+    enum:
+    - PENDING
+    - APPROVED
+    - REJECTED
+    type: string
+    x-enum-varnames:
+    - ApprovalStatusPending
+    - ApprovalStatusApproved
+    - ApprovalStatusRejected
   models.UserRole:
     enum:
     - ADMIN
@@ -163,6 +331,246 @@ info:
   title: DAFTECH Event Ticketing Management System API
   version: "1.0"
 paths:
+  /api/v1/admin/organizers:
+    get:
+      parameters:
+      - description: Filter by approval status (PENDING, APPROVED, REJECTED)
+        in: query
+        name: status
+        type: string
+      - description: Search by organization name, contact email, registration number,
+          or owner
+        in: query
+        name: q
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.OrganizerProfileResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List and filter organizer applications (Admin only)
+      tags:
+      - Admin Organizers
+  /api/v1/admin/organizers/{id}:
+    get:
+      parameters:
+      - description: Organizer Profile UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get organizer application detail and documents (Admin only)
+      tags:
+      - Admin Organizers
+  /api/v1/admin/organizers/{id}/approve:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organizer Profile UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Optional review comments
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/dto.ApproveOrganizerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Approve a pending organizer application (Admin only)
+      tags:
+      - Admin Organizers
+  /api/v1/admin/organizers/{id}/documents/{docId}:
+    get:
+      parameters:
+      - description: Organizer Profile UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Document UUID
+        in: path
+        name: docId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download an organizer legal document for verification (Admin only)
+      tags:
+      - Admin Organizers
+  /api/v1/admin/organizers/{id}/reject:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organizer Profile UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Mandatory rejection reason
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RejectOrganizerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reject a pending organizer application with reason (Admin only)
+      tags:
+      - Admin Organizers
   /api/v1/admin/users:
     get:
       parameters:
@@ -468,6 +876,344 @@ paths:
       summary: Register a new customer or organizer account
       tags:
       - Auth
+  /api/v1/notifications:
+    get:
+      parameters:
+      - description: Filter by read status (true or false)
+        in: query
+        name: is_read
+        type: boolean
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.NotificationListData'
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List authenticated user's in-app notifications
+      tags:
+      - Notifications
+  /api/v1/notifications/{id}/read:
+    patch:
+      parameters:
+      - description: Notification UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.NotificationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Mark an owned notification as read
+      tags:
+      - Notifications
+  /api/v1/organizers:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Organizer profile payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateOrganizerProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create organizer profile (Organizer only)
+      tags:
+      - Organizers
+  /api/v1/organizers/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get authenticated organizer profile and documents (Organizer only)
+      tags:
+      - Organizers
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Updated organizer profile payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateOrganizerProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerProfileResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update organizer profile or resubmit rejected application (Organizer
+        only)
+      tags:
+      - Organizers
+  /api/v1/organizers/me/documents:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Legal document category
+        in: formData
+        name: document_type
+        required: true
+        type: string
+      - description: PDF, JPEG, or PNG document (max 10 MB)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerDocumentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload private legal verification document (Organizer only)
+      tags:
+      - Organizers
+  /api/v1/organizers/me/documents/{docId}:
+    delete:
+      parameters:
+      - description: Document UUID
+        in: path
+        name: docId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an owned organizer legal document while PENDING or REJECTED
+        (Organizer only)
+      tags:
+      - Organizers
+    get:
+      parameters:
+      - description: Document UUID
+        in: path
+        name: docId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download an owned organizer legal document (Organizer only)
+      tags:
+      - Organizers
   /health:
     get:
       description: Checks whether the API can communicate with its database.

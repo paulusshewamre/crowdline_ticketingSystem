@@ -7,6 +7,7 @@ import {
   inject,
   OnDestroy,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -25,6 +26,7 @@ import {
   LogoutRevocationError,
 } from './core/services/auth.service';
 import { LoadingService } from './core/services/loading.service';
+import { NotificationCenterService } from './core/services/notification-center.service';
 import { NotificationService } from './core/services/notification.service';
 import { OrganizerContextService } from './core/services/organizer-context.service';
 
@@ -55,6 +57,7 @@ export class App implements OnDestroy {
   protected readonly authService = inject(AuthService);
   protected readonly loadingService = inject(LoadingService);
   protected readonly notificationService = inject(NotificationService);
+  protected readonly notificationCenter = inject(NotificationCenterService);
   protected readonly organizerContext = inject(OrganizerContextService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
@@ -67,6 +70,7 @@ export class App implements OnDestroy {
   protected readonly loggingOut = signal(false);
 
   private lastFocusedElement: HTMLElement | null = null;
+  private lastNotifRefreshUserId: string | null = null;
 
   protected readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -93,6 +97,16 @@ export class App implements OnDestroy {
   protected readonly portalHomeRoute = computed(() =>
     getDefaultRouteForRole(this.authService.userRole()),
   );
+
+  protected readonly unreadBadgeLabel = computed(() => {
+    const count = this.notificationCenter.unreadCount();
+    return count > 99 ? '99+' : String(count);
+  });
+
+  protected readonly notificationsAriaLabel = computed(() => {
+    const count = this.notificationCenter.unreadCount();
+    return count > 0 ? `Notifications (${count} unread)` : 'Notifications';
+  });
 
   protected readonly userInitials = computed(() => {
     const name = this.authService.currentUser()?.full_name?.trim() ?? '';
@@ -160,8 +174,25 @@ export class App implements OnDestroy {
 
   constructor() {
     effect(() => {
+      const user = this.authService.currentUser();
+      const isAuth = this.authService.isAuthenticated();
+      if (!isAuth || !user) {
+        this.lastNotifRefreshUserId = null;
+        return;
+      }
+      if (this.lastNotifRefreshUserId !== user.id) {
+        this.lastNotifRefreshUserId = user.id;
+        untracked(() => {
+          void this.notificationCenter.refreshUnreadCount();
+        });
+      }
+    });
+
+    effect(() => {
       if (this.isOrganizerShell() && this.authService.isOrganizer()) {
-        void this.organizerContext.ensureApprovalStatus();
+        untracked(() => {
+          void this.organizerContext.ensureApprovalStatus();
+        });
       }
     });
 
@@ -268,6 +299,10 @@ export class App implements OnDestroy {
     );
   }
 
+  protected isNotificationsNavItem(item: NavItem): boolean {
+    return item.route.endsWith('/notifications');
+  }
+
   private getFocusableElements(container: HTMLElement): HTMLElement[] {
     return Array.from(
       container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
@@ -285,11 +320,15 @@ export class App implements OnDestroy {
     this.authService.logout().subscribe({
       next: () => {
         this.organizerContext.reset();
+        this.notificationCenter.reset();
+        this.lastNotifRefreshUserId = null;
         this.loggingOut.set(false);
         void this.router.navigate(['/auth/login']);
       },
       error: (err: unknown) => {
         this.organizerContext.reset();
+        this.notificationCenter.reset();
+        this.lastNotifRefreshUserId = null;
         this.loggingOut.set(false);
         if (err instanceof LogoutRevocationError) {
           this.notificationService.warning('Signed Out Locally', err.message);

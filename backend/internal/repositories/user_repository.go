@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -157,17 +156,10 @@ func (r *pgUserRepository) List(ctx context.Context, filter UserListFilter) ([]m
 		return nil, 0, err
 	}
 
-	page := filter.Page
-	if page < 1 {
-		page = 1
+	_, limit, offset, err := normalizePagination(filter.Page, filter.Limit)
+	if err != nil {
+		return nil, 0, err
 	}
-	limit := filter.Limit
-	if limit < 1 {
-		limit = 20
-	} else if limit > 100 {
-		limit = 100
-	}
-	offset := (page - 1) * limit
 
 	var users []models.User
 	if err := query.
@@ -179,27 +171,4 @@ func (r *pgUserRepository) List(ctx context.Context, filter UserListFilter) ([]m
 	}
 
 	return users, total, nil
-}
-
-func translatePGError(err error, conflictCode, conflictMsg string) error {
-	if errors.Is(err, gorm.ErrRecordNotFound) {
-		return domain.ErrNotFound
-	}
-	var pgErr *pgconn.PgError
-	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
-		return domain.NewError(domain.ErrConflict, conflictCode, conflictMsg, nil)
-	}
-	if errors.Is(err, gorm.ErrDuplicatedKey) {
-		return domain.NewError(domain.ErrConflict, conflictCode, conflictMsg, nil)
-	}
-	return err
-}
-
-func escapeLike(s string) string {
-	replacer := strings.NewReplacer(
-		`\`, `\\`,
-		`%`, `\%`,
-		`_`, `\_`,
-	)
-	return replacer.Replace(s)
 }

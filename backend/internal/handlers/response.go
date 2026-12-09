@@ -119,6 +119,8 @@ func mapSentinelToHTTP(err error) (int, string, string) {
 		return http.StatusTooManyRequests, "RATE_LIMIT_EXCEEDED", "Too many requests; please try again later"
 	case errors.Is(err, domain.ErrPayloadTooLarge):
 		return http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "Request body exceeds the maximum allowed size"
+	case errors.Is(err, domain.ErrUnsupportedMediaType):
+		return http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "The uploaded file type is not supported"
 	default:
 		return http.StatusInternalServerError, "INTERNAL_ERROR", "An unexpected error occurred"
 	}

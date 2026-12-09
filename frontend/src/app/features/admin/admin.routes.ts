@@ -22,28 +22,16 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'organizers',
-    data: {
-      portal: 'Admin Console',
-      title: 'Organizer Applications',
-      description: 'Review organizer verification profiles and legal documents.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-organizers-queue/admin-organizers-page').then(
+        (m) => m.AdminOrganizersPage,
       ),
   },
   {
     path: 'organizers/:id',
-    data: {
-      portal: 'Admin Console',
-      title: 'Organizer Application Review',
-      description: 'Inspect submitted documents and approve or reject application.',
-      backLink: '/admin/organizers',
-      backLabel: 'Back to Organizers',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-organizer-review/admin-organizer-review-page').then(
+        (m) => m.AdminOrganizerReviewPage,
       ),
   },
   {
@@ -124,12 +112,10 @@ export const ADMIN_ROUTES: Routes = [
     path: 'notifications',
     data: {
       portal: 'Admin Console',
-      title: 'Notifications',
-      description: 'Platform operational alerts and refund action items.',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('../../shared/pages/notifications/notifications-page').then(
+        (m) => m.NotificationsPage,
       ),
   },
   {

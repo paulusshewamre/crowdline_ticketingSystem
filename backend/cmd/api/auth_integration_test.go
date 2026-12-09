@@ -101,6 +101,7 @@ func setupAPIIntegrationDB(t *testing.T) *gorm.DB {
 
 func TestAuthHTTPCookieCSRFAndRateLimit(t *testing.T) {
 	router, err := newRouterWithOptions(RouterOptions{
+		UploadDir:             t.TempDir(),
 		DB:                    nil,
 		EnableSwagger:         false,
 		CookieSecure:          true,
@@ -182,6 +183,7 @@ func TestAuthAndAdminUsersEndToEndIntegration(t *testing.T) {
 	db := setupAPIIntegrationDB(t)
 
 	router, err := newRouterWithOptions(RouterOptions{
+		UploadDir:             t.TempDir(),
 		DB:                    db,
 		EnableSwagger:         false,
 		CookieSecure:          false,

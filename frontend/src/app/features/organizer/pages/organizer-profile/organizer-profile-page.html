@@ -1,0 +1,531 @@
+<div class="mx-auto max-w-5xl space-y-6">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex flex-wrap items-center gap-3">
+      <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+        Organization Profile &amp; Legal Documents
+      </h1>
+
+      @if (approvalStatus() === 'PENDING') {
+        <span
+          data-testid="profile-status-badge"
+          class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
+          PENDING
+        </span>
+      } @else if (approvalStatus() === 'APPROVED') {
+        <span
+          data-testid="profile-status-badge"
+          class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+          APPROVED
+        </span>
+      } @else if (approvalStatus() === 'REJECTED') {
+        <span
+          data-testid="profile-status-badge"
+          class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-800"
+        >
+          <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+          REJECTED
+        </span>
+      }
+    </div>
+
+    @if (approvalStatus() === 'REJECTED') {
+      <p class="text-xs text-text-secondary">
+        Resubmission returns status to <strong class="font-semibold text-text-primary">PENDING</strong> review
+      </p>
+    }
+  </div>
+
+  <!-- Contextual Guard Redirect Notice (?approvalRequired=1) -->
+  @if (approvalRequiredNotice() && !isApprovedLocked()) {
+    <div
+      role="status"
+      data-testid="approval-required-notice"
+      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950"
+    >
+      <p class="font-semibold">Organizer Approval Required</p>
+      <p class="mt-0.5 text-blue-900">
+        Event creation, ticket sales, and entrance verification require an approved organization profile. Complete your details and legal verification documents below.
+      </p>
+    </div>
+  }
+
+  @if (loading()) {
+    <app-loading-state message="Loading organization profile..." />
+  } @else if (loadError(); as err) {
+    <app-error-state
+      title="Unable to load organization profile"
+      [message]="err.message"
+      [requestId]="err.requestId"
+      (retry)="loadProfile()"
+    />
+  } @else {
+    <!-- Lifecycle Status Banners -->
+    @if (isOnboardingMode()) {
+      <section
+        aria-label="First-time organizer onboarding"
+        data-testid="onboarding-banner"
+        class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-blue-950"
+      >
+        <h2 class="text-sm font-bold text-blue-950">
+          Step 1: Register Your Organization Profile
+        </h2>
+        <p class="mt-1 text-sm text-blue-900">
+          Fill in your legal business information below and submit to create your organizer application. Once created, upload your commercial registration license or TIN certificate on the right.
+        </p>
+      </section>
+    } @else if (approvalStatus() === 'PENDING') {
+      <section
+        aria-label="Application pending review"
+        data-testid="status-banner-pending"
+        class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
+      >
+        <h2 class="text-sm font-bold text-amber-950">
+          Application Submitted — Awaiting Administrator Verification
+        </h2>
+        <p class="mt-1 text-sm text-amber-900">
+          Your organization profile and uploaded documents are queued for review. You can still update your details or attach additional supporting documents while your status is PENDING.
+        </p>
+      </section>
+    } @else if (approvalStatus() === 'REJECTED') {
+      <section
+        role="alert"
+        aria-label="Application rejected"
+        data-testid="status-banner-rejected"
+        class="rounded-xl border border-red-200 bg-red-50 p-5 text-red-950"
+      >
+        <div class="space-y-2.5">
+          <h2 class="text-sm font-bold text-red-950">
+            Organization Application Rejected — Action Required Before Event Creation
+          </h2>
+          <div class="rounded-lg border border-red-200 bg-white/90 px-3.5 py-2.5 text-sm text-red-950">
+            <span class="font-semibold">Reason:</span>
+            {{ profile()?.rejection_reason || 'Please review your submitted information and legal documents.' }}
+          </div>
+          <p class="text-xs text-red-900">
+            Uploading or removing documents alone does not resubmit your application. Click <strong>Update &amp; Resubmit for Approval</strong> after making your updates to return your status to PENDING.
+          </p>
+        </div>
+      </section>
+    } @else if (approvalStatus() === 'APPROVED') {
+      <section
+        aria-label="Application approved"
+        data-testid="status-banner-approved"
+        class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
+      >
+        <h2 class="text-sm font-bold text-emerald-950">
+          Organization Verified — Full Event Management Enabled
+        </h2>
+        <p class="mt-1 text-sm text-emerald-900">
+          Your legal profile and verification documents have been approved. Verified organization records and documents are locked from direct edits.
+        </p>
+      </section>
+    }
+
+    <!-- 12-Column Responsive Split Workspace (7 cols Profile Form, 5 cols Legal Documents) -->
+    <div class="grid grid-cols-12 items-start gap-6">
+      <!-- Left Column: Organization Details Form (7 cols) -->
+      <section class="col-span-12 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-7">
+        <div class="mb-5">
+          <h2 class="text-base font-semibold text-text-primary">
+            Organization Information
+          </h2>
+          <p class="mt-0.5 text-xs text-text-secondary">
+            @if (isApprovedLocked()) {
+              Verified business details on file for your organization.
+            } @else {
+              Provide accurate legal registration details matching your supporting documents.
+            }
+          </p>
+        </div>
+
+        @if (profileSubmitError(); as submitErr) {
+          <div
+            role="alert"
+            class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            {{ submitErr }}
+          </div>
+        }
+
+        @if (profileSuccessBanner(); as successMsg) {
+          <div
+            role="status"
+            class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900"
+          >
+            {{ successMsg }}
+          </div>
+        }
+
+        <form
+          [formGroup]="profileForm"
+          (ngSubmit)="onSubmitProfile()"
+          class="space-y-4"
+        >
+          <div>
+            <label
+              for="org-name"
+              class="mb-1.5 block text-sm font-medium text-text-primary"
+            >
+              Organization Name <span class="text-red-600">*</span>
+            </label>
+            <input
+              id="org-name"
+              type="text"
+              formControlName="organization_name"
+              aria-required="true"
+              [attr.aria-invalid]="
+                profileForm.controls.organization_name.invalid &&
+                profileForm.controls.organization_name.touched
+              "
+              placeholder="e.g., Abebe Events PLC"
+              class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+            />
+            @if (
+              profileForm.controls.organization_name.invalid &&
+              profileForm.controls.organization_name.touched
+            ) {
+              <p class="mt-1 text-xs text-red-700">
+                Organization name is required (2–200 characters).
+              </p>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                for="org-type"
+                class="mb-1.5 block text-sm font-medium text-text-primary"
+              >
+                Organization Type
+              </label>
+              <input
+                id="org-type"
+                type="text"
+                formControlName="organization_type"
+                placeholder="e.g., PLC, Sole Proprietorship, NGO"
+                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              />
+            </div>
+
+            <div>
+              <label
+                for="reg-number"
+                class="mb-1.5 block text-sm font-medium text-text-primary"
+              >
+                Registration Number
+              </label>
+              <input
+                id="reg-number"
+                type="text"
+                formControlName="registration_number"
+                placeholder="e.g., ET-AA-CR-2026-88412"
+                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                for="contact-email"
+                class="mb-1.5 block text-sm font-medium text-text-primary"
+              >
+                Contact Email <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                formControlName="contact_email"
+                aria-required="true"
+                [attr.aria-invalid]="
+                  profileForm.controls.contact_email.invalid &&
+                  profileForm.controls.contact_email.touched
+                "
+                placeholder="info@organization.et"
+                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              />
+              @if (
+                profileForm.controls.contact_email.invalid &&
+                profileForm.controls.contact_email.touched
+              ) {
+                <p class="mt-1 text-xs text-red-700">
+                  Enter a valid organization contact email address.
+                </p>
+              }
+            </div>
+
+            <div>
+              <label
+                for="contact-phone"
+                class="mb-1.5 block text-sm font-medium text-text-primary"
+              >
+                Contact Phone <span class="text-red-600">*</span>
+              </label>
+              <input
+                id="contact-phone"
+                type="tel"
+                formControlName="contact_phone"
+                aria-required="true"
+                [attr.aria-invalid]="
+                  profileForm.controls.contact_phone.invalid &&
+                  profileForm.controls.contact_phone.touched
+                "
+                placeholder="+251 911 456 789"
+                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              />
+              @if (
+                profileForm.controls.contact_phone.invalid &&
+                profileForm.controls.contact_phone.touched
+              ) {
+                <p class="mt-1 text-xs text-red-700">
+                  Contact phone is required (5–30 characters).
+                </p>
+              }
+            </div>
+          </div>
+
+          <div>
+            <label
+              for="business-address"
+              class="mb-1.5 block text-sm font-medium text-text-primary"
+            >
+              Business Address
+            </label>
+            <input
+              id="business-address"
+              type="text"
+              formControlName="address"
+              placeholder="Bole Sub-City, Woreda 03, Addis Ababa, Ethiopia"
+              class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+            />
+          </div>
+
+          @if (!isApprovedLocked()) {
+            <div class="flex items-center justify-end border-t border-divider pt-4">
+              <button
+                type="submit"
+                [disabled]="savingProfile()"
+                data-testid="submit-profile-btn"
+                class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand-action px-5 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                @if (savingProfile()) {
+                  <span>Saving...</span>
+                } @else if (isOnboardingMode()) {
+                  <span>Create Organization Profile</span>
+                } @else if (approvalStatus() === 'REJECTED') {
+                  <span>Update &amp; Resubmit for Approval</span>
+                } @else {
+                  <span>Save Changes</span>
+                }
+              </button>
+            </div>
+          }
+        </form>
+      </section>
+
+      <!-- Right Column: Legal & Supporting Documents (5 cols) -->
+      <section class="col-span-12 space-y-5 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-5">
+        <div>
+          <h2 class="text-base font-semibold text-text-primary">
+            Legal &amp; Supporting Documents
+          </h2>
+          <p class="mt-0.5 text-xs text-text-secondary">
+            Accepted formats: PDF, JPEG, PNG · Max 10 MB per file.
+          </p>
+        </div>
+
+        @if (uploadError(); as upErr) {
+          <div
+            role="alert"
+            data-testid="upload-error-banner"
+            class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+          >
+            {{ upErr }}
+          </div>
+        }
+
+        @if (isOnboardingMode()) {
+          <div
+            data-testid="upload-onboarding-hint"
+            class="rounded-xl border border-dashed border-border-strong bg-slate-50 p-4 text-xs text-text-secondary"
+          >
+            Create your organization profile on the left first to enable private legal document uploads.
+          </div>
+        } @else if (!isApprovedLocked()) {
+          <div class="space-y-3">
+            <div>
+              <label
+                for="doc-type"
+                class="mb-1.5 block text-xs font-medium text-text-secondary"
+              >
+                Document Type
+              </label>
+              <select
+                id="doc-type"
+                [value]="selectedDocumentType()"
+                (change)="onDocumentTypeChange($any($event.target).value)"
+                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              >
+                @for (docType of documentTypes; track docType) {
+                  <option [value]="docType">{{ docType }}</option>
+                }
+              </select>
+            </div>
+
+            <label
+              for="file-upload"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onFileDropped($event)"
+              [class.border-brand-action]="isDraggingOver()"
+              [class.bg-brand-tint]="isDraggingOver()"
+              class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-strong bg-bg-canvas p-5 text-center transition hover:bg-slate-100/70"
+            >
+              <div class="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-brand-action">
+                <svg
+                  class="h-5 w-5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                  <path d="M12 12v9" />
+                  <path d="m16 16-4-4-4 4" />
+                </svg>
+              </div>
+              <span class="text-sm font-semibold text-brand-action">
+                {{ uploadingDoc() ? 'Uploading document...' : 'Choose File or Drag & Drop' }}
+              </span>
+              <span class="mt-1 text-xs text-text-muted">
+                PDF, JPEG, or PNG up to 10 MB
+              </span>
+              <input
+                id="file-upload"
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                [disabled]="uploadingDoc()"
+                (change)="onFileSelected($event)"
+                class="hidden"
+              />
+            </label>
+          </div>
+        }
+
+        <!-- Uploaded Documents List -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold tracking-wider text-text-muted uppercase">
+              Uploaded Documents
+            </h3>
+            <span class="text-xs text-text-secondary tabular-nums">
+              {{ documents().length }} {{ documents().length === 1 ? 'file' : 'files' }}
+            </span>
+          </div>
+
+          @if (documents().length === 0) {
+            <app-empty-state
+              title="No legal documents uploaded"
+              description="Upload your commercial registration license, TIN certificate, or event organizer permit (PDF, JPEG, or PNG up to 10 MB)."
+            />
+          } @else {
+            <ul
+              data-testid="uploaded-documents-list"
+              class="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-white"
+            >
+              @for (doc of documents(); track doc.id) {
+                <li class="flex items-start justify-between gap-3 p-3.5 transition hover:bg-slate-50/70">
+                  <div class="flex min-w-0 items-start gap-3">
+                    <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand-action">
+                      <svg
+                        class="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                        <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                      </svg>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="truncate font-mono text-sm font-medium text-text-primary">
+                        {{ doc.file_name }}
+                      </p>
+                      <p class="mt-0.5 text-xs text-text-secondary">
+                        {{ doc.document_type }}
+                      </p>
+                      <p class="mt-0.5 text-[11px] text-text-muted tabular-nums">
+                        {{ formatFileSize(doc.file_size) }} · Uploaded
+                        {{ doc.uploaded_at | date: 'MMM d, y' }}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      (click)="downloadDocument(doc)"
+                      [disabled]="downloadingDocId() === doc.id"
+                      [attr.aria-label]="'Download ' + doc.file_name"
+                      title="Download document"
+                      class="rounded-lg p-1.5 text-text-secondary transition hover:bg-brand-tint hover:text-brand-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+                    >
+                      <svg
+                        class="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.75"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" x2="12" y1="15" y2="3" />
+                      </svg>
+                    </button>
+
+                    @if (!isApprovedLocked()) {
+                      <button
+                        type="button"
+                        (click)="deleteDocument(doc)"
+                        [disabled]="deletingDocId() === doc.id"
+                        [attr.aria-label]="'Delete ' + doc.file_name"
+                        title="Delete document"
+                        class="rounded-lg p-1.5 text-text-secondary transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
+                      >
+                        <svg
+                          class="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.75"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M3 6h18" />
+                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        </svg>
+                      </button>
+                    }
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </section>
+    </div>
+  }
+</div>
