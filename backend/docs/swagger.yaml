@@ -1,10 +1,107 @@
 basePath: /
 definitions:
+  dto.AdminEventResponse:
+    properties:
+      allocated_quantity:
+        type: integer
+      capacity:
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      created_at:
+        type: string
+      description:
+        type: string
+      documents:
+        items:
+          $ref: '#/definitions/dto.EventDocumentResponse'
+        type: array
+      end_date:
+        type: string
+      has_sales_or_holds:
+        type: boolean
+      id:
+        type: string
+      images:
+        items:
+          $ref: '#/definitions/dto.EventImageResponse'
+        type: array
+      location:
+        type: string
+      name:
+        type: string
+      organizer:
+        $ref: '#/definitions/dto.EventOrganizerDetailSummary'
+      organizer_id:
+        type: string
+      published_at:
+        type: string
+      review_comments:
+        type: string
+      reviewed_at:
+        type: string
+      reviewed_by:
+        type: string
+      start_date:
+        type: string
+      status:
+        $ref: '#/definitions/models.EventStatus'
+      suspended_at:
+        type: string
+      suspended_by:
+        type: string
+      suspension_reason:
+        type: string
+      ticket_categories:
+        items:
+          $ref: '#/definitions/dto.TicketCategoryResponse'
+        type: array
+      updated_at:
+        type: string
+    type: object
+  dto.ApproveEventRequest:
+    properties:
+      comments:
+        maxLength: 1000
+        type: string
+    type: object
   dto.ApproveOrganizerRequest:
     properties:
       comments:
         maxLength: 1000
         type: string
+    type: object
+  dto.CreateEventRequest:
+    properties:
+      capacity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      description:
+        maxLength: 10000
+        minLength: 10
+        type: string
+      end_date:
+        type: string
+      location:
+        maxLength: 500
+        minLength: 2
+        type: string
+      name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      start_date:
+        type: string
+    required:
+    - capacity
+    - category
+    - description
+    - location
+    - name
+    - start_date
     type: object
   dto.CreateOrganizerProfileRequest:
     properties:
@@ -33,6 +130,31 @@ definitions:
     - contact_phone
     - organization_name
     type: object
+  dto.CreateTicketCategoryRequest:
+    properties:
+      description:
+        maxLength: 2000
+        minLength: 2
+        type: string
+      is_active:
+        type: boolean
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      price:
+        example: 1500
+        type: number
+      total_quantity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+    required:
+    - description
+    - name
+    - price
+    - total_quantity
+    type: object
   dto.ErrorBody:
     properties:
       code:
@@ -46,6 +168,55 @@ definitions:
       error:
         $ref: '#/definitions/dto.ErrorBody'
       request_id:
+        type: string
+    type: object
+  dto.EventDocumentResponse:
+    properties:
+      document_type:
+        type: string
+      event_id:
+        type: string
+      file_name:
+        type: string
+      file_size:
+        type: integer
+      id:
+        type: string
+      mime_type:
+        type: string
+      uploaded_at:
+        type: string
+    type: object
+  dto.EventImageResponse:
+    properties:
+      event_id:
+        type: string
+      file_name:
+        type: string
+      file_size:
+        type: integer
+      id:
+        type: string
+      is_primary:
+        type: boolean
+      mime_type:
+        type: string
+      uploaded_at:
+        type: string
+      url:
+        type: string
+    type: object
+  dto.EventOrganizerDetailSummary:
+    properties:
+      approval_status:
+        $ref: '#/definitions/models.ApprovalStatus'
+      contact_email:
+        type: string
+      id:
+        type: string
+      organization_name:
+        type: string
+      user_id:
         type: string
     type: object
   dto.LoginRequest:
@@ -107,6 +278,59 @@ definitions:
       uploaded_at:
         type: string
     type: object
+  dto.OrganizerEventResponse:
+    properties:
+      allocated_quantity:
+        type: integer
+      capacity:
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      created_at:
+        type: string
+      description:
+        type: string
+      documents:
+        items:
+          $ref: '#/definitions/dto.EventDocumentResponse'
+        type: array
+      end_date:
+        type: string
+      has_sales_or_holds:
+        type: boolean
+      id:
+        type: string
+      images:
+        items:
+          $ref: '#/definitions/dto.EventImageResponse'
+        type: array
+      location:
+        type: string
+      name:
+        type: string
+      organizer_id:
+        type: string
+      published_at:
+        type: string
+      review_comments:
+        type: string
+      reviewed_at:
+        type: string
+      start_date:
+        type: string
+      status:
+        $ref: '#/definitions/models.EventStatus'
+      suspended_at:
+        type: string
+      suspension_reason:
+        type: string
+      ticket_categories:
+        items:
+          $ref: '#/definitions/dto.TicketCategoryResponse'
+        type: array
+      updated_at:
+        type: string
+    type: object
   dto.OrganizerOwnerSummary:
     properties:
       email:
@@ -166,6 +390,95 @@ definitions:
       total_pages:
         type: integer
     type: object
+  dto.PublicEventDetailResponse:
+    properties:
+      available_tickets:
+        type: integer
+      capacity:
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      currency:
+        type: string
+      description:
+        type: string
+      end_date:
+        type: string
+      id:
+        type: string
+      images:
+        items:
+          $ref: '#/definitions/dto.EventImageResponse'
+        type: array
+      is_purchasable:
+        type: boolean
+      location:
+        type: string
+      name:
+        type: string
+      organizer:
+        $ref: '#/definitions/dto.PublicEventOrganizerSummary'
+      primary_image_id:
+        type: string
+      primary_image_url:
+        type: string
+      published_at:
+        type: string
+      start_date:
+        type: string
+      starting_price:
+        type: string
+      status:
+        $ref: '#/definitions/models.EventStatus'
+      ticket_categories:
+        items:
+          $ref: '#/definitions/dto.TicketCategoryResponse'
+        type: array
+    type: object
+  dto.PublicEventOrganizerSummary:
+    properties:
+      id:
+        type: string
+      organization_name:
+        type: string
+    type: object
+  dto.PublicEventSummaryResponse:
+    properties:
+      available_tickets:
+        type: integer
+      capacity:
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      currency:
+        type: string
+      description:
+        type: string
+      end_date:
+        type: string
+      id:
+        type: string
+      is_purchasable:
+        type: boolean
+      location:
+        type: string
+      name:
+        type: string
+      organizer:
+        $ref: '#/definitions/dto.PublicEventOrganizerSummary'
+      primary_image_id:
+        type: string
+      primary_image_url:
+        type: string
+      published_at:
+        type: string
+      start_date:
+        type: string
+      starting_price:
+        type: string
+      status:
+        $ref: '#/definitions/models.EventStatus'
+    type: object
   dto.RefreshResponse:
     properties:
       access_token:
@@ -193,6 +506,15 @@ definitions:
     - password
     - role
     type: object
+  dto.RejectEventRequest:
+    properties:
+      reason:
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - reason
+    type: object
   dto.RejectOrganizerRequest:
     properties:
       reason:
@@ -202,11 +524,91 @@ definitions:
     required:
     - reason
     type: object
+  dto.RequestEventChangesRequest:
+    properties:
+      comments:
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - comments
+    type: object
   dto.SuccessResponse:
     properties:
       data: {}
       pagination:
         $ref: '#/definitions/dto.Pagination'
+    type: object
+  dto.SuspendEventRequest:
+    properties:
+      reason:
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - reason
+    type: object
+  dto.TicketCategoryResponse:
+    properties:
+      available_quantity:
+        type: integer
+      created_at:
+        type: string
+      currency:
+        type: string
+      description:
+        type: string
+      event_id:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+      price:
+        type: string
+      reserved_quantity:
+        type: integer
+      sold_quantity:
+        type: integer
+      total_quantity:
+        type: integer
+      updated_at:
+        type: string
+    type: object
+  dto.UnsuspendEventRequest:
+    properties:
+      comments:
+        maxLength: 1000
+        type: string
+    type: object
+  dto.UpdateEventRequest:
+    properties:
+      capacity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      category:
+        $ref: '#/definitions/models.EventCategory'
+      clear_end_date:
+        type: boolean
+      description:
+        maxLength: 10000
+        minLength: 10
+        type: string
+      end_date:
+        type: string
+      location:
+        maxLength: 500
+        minLength: 2
+        type: string
+      name:
+        maxLength: 200
+        minLength: 2
+        type: string
+      start_date:
+        type: string
     type: object
   dto.UpdateMeRequest:
     properties:
@@ -248,6 +650,26 @@ definitions:
     - contact_email
     - contact_phone
     - organization_name
+    type: object
+  dto.UpdateTicketCategoryRequest:
+    properties:
+      description:
+        maxLength: 2000
+        minLength: 2
+        type: string
+      is_active:
+        type: boolean
+      name:
+        maxLength: 100
+        minLength: 1
+        type: string
+      price:
+        example: 1500
+        type: number
+      total_quantity:
+        maximum: 1000000
+        minimum: 0
+        type: integer
     type: object
   dto.UpdateUserStatusRequest:
     properties:
@@ -313,6 +735,38 @@ definitions:
     - ApprovalStatusPending
     - ApprovalStatusApproved
     - ApprovalStatusRejected
+  models.EventCategory:
+    enum:
+    - CONCERT
+    - FESTIVAL
+    - EXHIBITION
+    - SPORTS
+    - CONFERENCE
+    - OTHER
+    type: string
+    x-enum-varnames:
+    - EventCategoryConcert
+    - EventCategoryFestival
+    - EventCategoryExhibition
+    - EventCategorySports
+    - EventCategoryConference
+    - EventCategoryOther
+  models.EventStatus:
+    enum:
+    - DRAFT
+    - PENDING_REVIEW
+    - CHANGES_REQUESTED
+    - APPROVED
+    - REJECTED
+    - SUSPENDED
+    type: string
+    x-enum-varnames:
+    - EventStatusDraft
+    - EventStatusPendingReview
+    - EventStatusChangesRequested
+    - EventStatusApproved
+    - EventStatusRejected
+    - EventStatusSuspended
   models.UserRole:
     enum:
     - ADMIN
@@ -331,6 +785,377 @@ info:
   title: DAFTECH Event Ticketing Management System API
   version: "1.0"
 paths:
+  /api/v1/admin/events:
+    get:
+      parameters:
+      - description: Filter by event status
+        in: query
+        name: status
+        type: string
+      - description: Filter by organizer profile UUID
+        in: query
+        name: organizer_id
+        type: string
+      - description: Filter by event category
+        in: query
+        name: category
+        type: string
+      - description: Search by event name, location, or organizer name
+        in: query
+        name: q
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminEventResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List and filter events for admin moderation (Admin only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}:
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get full event details, categories, gallery, and legal documents for
+        admin review (Admin only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}/approve:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Optional reviewer comments
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/dto.ApproveEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Approve and publish a PENDING_REVIEW event (Admin only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}/reject:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Mandatory rejection reason
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RejectEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reject a PENDING_REVIEW event with mandatory reason (Admin only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}/request-changes:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Mandatory reviewer comments
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RequestEventChangesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Request changes on a PENDING_REVIEW event with mandatory comments (Admin
+        only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}/suspend:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Mandatory suspension reason
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.SuspendEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Suspend an APPROVED event and cascade hold/order/ticket updates (Admin
+        only)
+      tags:
+      - Admin Events
+  /api/v1/admin/events/{id}/unsuspend:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Optional reinstatement comments
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/dto.UnsuspendEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Reinstate a SUSPENDED event to APPROVED status (Admin only)
+      tags:
+      - Admin Events
   /api/v1/admin/organizers:
     get:
       parameters:
@@ -876,6 +1701,759 @@ paths:
       summary: Register a new customer or organizer account
       tags:
       - Auth
+  /api/v1/events:
+    get:
+      parameters:
+      - description: Search by event name, description, location, category, or organizer
+        in: query
+        name: q
+        type: string
+      - description: Event category (CONCERT, FESTIVAL, EXHIBITION, SPORTS, CONFERENCE,
+          OTHER)
+        in: query
+        name: category
+        type: string
+      - description: Start date lower bound (YYYY-MM-DD or RFC3339)
+        in: query
+        name: date_from
+        type: string
+      - description: Start date upper bound (YYYY-MM-DD or RFC3339)
+        in: query
+        name: date_to
+        type: string
+      - description: Venue or city filter
+        in: query
+        name: location
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.PublicEventSummaryResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Browse and filter approved public events
+      tags:
+      - Public Events
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event creation payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateEventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new event in DRAFT status (Approved Organizer only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}:
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PublicEventDetailResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Get approved public event details, gallery, and active ticket categories
+      tags:
+      - Public Events
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Partial event update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update an owned event's metadata (Approved Organizer only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/documents:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Legal permit category
+        in: formData
+        name: document_type
+        required: true
+        type: string
+      - description: PDF, JPEG, or PNG document (max 10 MB)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.EventDocumentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload a private legal permit document for an event (Approved Organizer
+        only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/documents/{docId}:
+    delete:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Document UUID
+        in: path
+        name: docId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an event legal document while DRAFT or CHANGES_REQUESTED (Approved
+        Organizer only)
+      tags:
+      - Organizer Events
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Document UUID
+        in: path
+        name: docId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download a private event legal permit document (Owning Organizer or
+        Admin only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/images:
+    post:
+      consumes:
+      - multipart/form-data
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Set uploaded image as primary cover
+        in: formData
+        name: is_primary
+        type: boolean
+      - description: JPEG, PNG, or WEBP image (max 5 MB)
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.EventImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Upload a promotional event image (max 5 per event, JPEG/PNG/WEBP <=
+        5 MB)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/images/{imgId}:
+    delete:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Image UUID
+        in: path
+        name: imgId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a promotional event image (Approved Organizer only)
+      tags:
+      - Organizer Events
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Image UUID
+        in: path
+        name: imgId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Stream a promotional event image (public for APPROVED events; owner/admin
+        for unapproved)
+      tags:
+      - Public Events
+  /api/v1/events/{id}/images/{imgId}/primary:
+    patch:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Image UUID
+        in: path
+        name: imgId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.EventImageResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Designate an event image as the primary cover photo (Approved Organizer
+        only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/submit:
+    post:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Submit a DRAFT or CHANGES_REQUESTED event for admin review (Approved
+        Organizer only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/ticket-categories:
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.TicketCategoryResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: List active ticket categories for an approved event
+      tags:
+      - Public Events
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Ticket category payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTicketCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.TicketCategoryResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a ticket category within event capacity bounds (Approved Organizer
+        only)
+      tags:
+      - Organizer Events
+  /api/v1/events/{id}/ticket-categories/{catId}:
+    delete:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Ticket Category UUID
+        in: path
+        name: catId
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete an unused ticket category (Approved Organizer only)
+      tags:
+      - Organizer Events
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Ticket Category UUID
+        in: path
+        name: catId
+        required: true
+        type: string
+      - description: Partial ticket category update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTicketCategoryRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.TicketCategoryResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a ticket category or soft-deactivate it (Approved Organizer
+        only)
+      tags:
+      - Organizer Events
   /api/v1/notifications:
     get:
       parameters:
@@ -959,6 +2537,100 @@ paths:
       summary: Mark an owned notification as read
       tags:
       - Notifications
+  /api/v1/organizer/events:
+    get:
+      parameters:
+      - description: Event status filter
+        in: query
+        name: status
+        type: string
+      - description: Search by event name, location, or category
+        in: query
+        name: q
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.OrganizerEventResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List authenticated approved organizer's events
+      tags:
+      - Organizer Events
+  /api/v1/organizer/events/{id}:
+    get:
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerEventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get full organizer event details including ticket categories, images,
+        and legal permits
+      tags:
+      - Organizer Events
   /api/v1/organizers:
     post:
       consumes:

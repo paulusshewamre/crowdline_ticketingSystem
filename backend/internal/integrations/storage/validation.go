@@ -2,6 +2,7 @@ package storage
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -10,12 +11,17 @@ import (
 	"daftech/backend/internal/domain"
 )
 
-// MaxDocumentBytes enforces the 10 MiB maximum size for organizer legal documents (§4.2, §18.2).
+// MaxDocumentBytes enforces the 10 MiB maximum size for legal documents (§4.2, §18.2).
 const MaxDocumentBytes int64 = 10 << 20
 
-// MaxMultipartRequestBytes bounds the total HTTP multipart request body (10 MiB file + 1 MiB form overhead).
-// HTTP handlers must wrap c.Request.Body with http.MaxBytesReader using this limit before parsing multipart data.
+// MaxMultipartRequestBytes bounds the total HTTP multipart request body for documents (10 MiB file + 1 MiB overhead).
 const MaxMultipartRequestBytes int64 = MaxDocumentBytes + (1 << 20)
+
+// MaxImageBytes enforces the 5 MiB maximum size for promotional event images (§4.2, §18.2).
+const MaxImageBytes int64 = 5 << 20
+
+// MaxImageMultipartRequestBytes bounds the total HTTP multipart request body for images (5 MiB file + 1 MiB overhead).
+const MaxImageMultipartRequestBytes int64 = MaxImageBytes + (1 << 20)
 
 // UnknownDeclaredSize indicates that the caller cannot determine the stream length ahead of reading.
 const UnknownDeclaredSize int64 = -1
@@ -29,6 +35,13 @@ var allowedDocumentExtensions = map[string]string{
 	".png":  "image/png",
 }
 
+var allowedImageExtensions = map[string]string{
+	".jpg":  "image/jpeg",
+	".jpeg": "image/jpeg",
+	".png":  "image/png",
+	".webp": "image/webp",
+}
+
 // ValidatedUpload wraps a verified upload stream alongside its canonical MIME type and extension.
 type ValidatedUpload struct {
 	Reader    io.Reader
@@ -37,8 +50,10 @@ type ValidatedUpload struct {
 }
 
 type boundedReader struct {
-	r         io.Reader
-	remaining int64
+	r               io.Reader
+	remaining       int64
+	maxBytes        int64
+	tooLargeMessage string
 }
 
 func (b *boundedReader) Read(p []byte) (int, error) {
@@ -49,8 +64,8 @@ func (b *boundedReader) Read(p []byte) (int, error) {
 			return 0, domain.NewError(
 				domain.ErrPayloadTooLarge,
 				"PAYLOAD_TOO_LARGE",
-				"Uploaded document exceeds the maximum allowed size of 10 MB",
-				map[string]int64{"max_bytes": MaxDocumentBytes},
+				b.tooLargeMessage,
+				map[string]int64{"max_bytes": b.maxBytes},
 			)
 		}
 		if err != nil {
@@ -69,10 +84,53 @@ func (b *boundedReader) Read(p []byte) (int, error) {
 }
 
 // ValidateDocumentUpload validates extension, declared size (1..10 MiB or UnknownDeclaredSize),
-// and magic-byte content signature for organizer legal documents (PDF, JPEG, PNG).
+// and magic-byte content signature for legal documents (PDF, JPEG, PNG).
 func ValidateDocumentUpload(fileName string, declaredSize int64, r io.Reader) (*ValidatedUpload, error) {
+	return validateUploadWithPolicy(
+		fileName,
+		declaredSize,
+		r,
+		MaxDocumentBytes,
+		"Uploaded document cannot be empty",
+		"Uploaded document exceeds the maximum allowed size of 10 MB",
+		"Only PDF, JPEG, and PNG documents are supported",
+		"File content does not match an allowed PDF, JPEG, or PNG format",
+		allowedDocumentExtensions,
+		detectMagicDocumentMIME,
+	)
+}
+
+// ValidateImageUpload validates extension, declared size (1..5 MiB or UnknownDeclaredSize),
+// and magic-byte content signature for promotional event images (JPEG, PNG, WEBP).
+func ValidateImageUpload(fileName string, declaredSize int64, r io.Reader) (*ValidatedUpload, error) {
+	return validateUploadWithPolicy(
+		fileName,
+		declaredSize,
+		r,
+		MaxImageBytes,
+		"Uploaded image cannot be empty",
+		"Uploaded image exceeds the maximum allowed size of 5 MB",
+		"Only JPEG, PNG, and WEBP images are supported",
+		"File content does not match an allowed JPEG, PNG, or WEBP image format",
+		allowedImageExtensions,
+		detectMagicImageMIME,
+	)
+}
+
+func validateUploadWithPolicy(
+	fileName string,
+	declaredSize int64,
+	r io.Reader,
+	maxBytes int64,
+	emptyMsg string,
+	tooLargeMsg string,
+	badExtMsg string,
+	badMagicMsg string,
+	allowedExts map[string]string,
+	detector func([]byte) string,
+) (*ValidatedUpload, error) {
 	if r == nil {
-		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", "Document file is required", nil)
+		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", emptyMsg, nil)
 	}
 
 	if declaredSize < UnknownDeclaredSize {
@@ -80,26 +138,26 @@ func ValidateDocumentUpload(fileName string, declaredSize int64, r io.Reader) (*
 	}
 
 	if declaredSize == 0 {
-		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", "Uploaded document cannot be empty", nil)
+		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", emptyMsg, nil)
 	}
 
-	if declaredSize > MaxDocumentBytes {
+	if declaredSize > maxBytes {
 		return nil, domain.NewError(
 			domain.ErrPayloadTooLarge,
 			"PAYLOAD_TOO_LARGE",
-			"Uploaded document exceeds the maximum allowed size of 10 MB",
-			map[string]int64{"max_bytes": MaxDocumentBytes},
+			tooLargeMsg,
+			map[string]int64{"max_bytes": maxBytes},
 		)
 	}
 
 	baseName := strings.TrimSpace(filepath.Base(fileName))
 	ext := strings.ToLower(filepath.Ext(baseName))
-	expectedMIME, allowed := allowedDocumentExtensions[ext]
+	expectedMIME, allowed := allowedExts[ext]
 	if !allowed {
 		return nil, domain.NewError(
 			domain.ErrUnsupportedMediaType,
 			"UNSUPPORTED_MEDIA_TYPE",
-			"Only PDF, JPEG, and PNG documents are supported",
+			badExtMsg,
 			map[string]string{"extension": ext},
 		)
 	}
@@ -112,18 +170,18 @@ func ValidateDocumentUpload(fileName string, declaredSize int64, r io.Reader) (*
 	header = header[:n]
 
 	if len(header) == 0 {
-		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", "Uploaded document cannot be empty", nil)
+		return nil, domain.NewError(domain.ErrValidation, "EMPTY_FILE", emptyMsg, nil)
 	}
 
-	detectedMIME := detectMagicMIME(header)
+	detectedMIME := detector(header)
 	if detectedMIME == "" || detectedMIME != expectedMIME {
 		return nil, domain.NewError(
 			domain.ErrUnsupportedMediaType,
 			"UNSUPPORTED_MEDIA_TYPE",
-			"File content does not match an allowed PDF, JPEG, or PNG format",
+			badMagicMsg,
 			map[string]string{
 				"expected_mime": expectedMIME,
-				"detected_mime": detectedMIME,
+				"detected_mime": fmt.Sprint(detectedMIME),
 			},
 		)
 	}
@@ -131,18 +189,33 @@ func ValidateDocumentUpload(fileName string, declaredSize int64, r io.Reader) (*
 	combined := io.MultiReader(bytes.NewReader(header), r)
 	return &ValidatedUpload{
 		Reader: &boundedReader{
-			r:         combined,
-			remaining: MaxDocumentBytes,
+			r:               combined,
+			remaining:       maxBytes,
+			maxBytes:        maxBytes,
+			tooLargeMessage: tooLargeMsg,
 		},
 		MimeType:  detectedMIME,
 		Extension: ext,
 	}, nil
 }
 
-func detectMagicMIME(header []byte) string {
+func detectMagicDocumentMIME(header []byte) string {
 	if bytes.HasPrefix(header, []byte("%PDF-")) {
 		return "application/pdf"
 	}
+	return detectPNGOrJPEG(header)
+}
+
+func detectMagicImageMIME(header []byte) string {
+	if len(header) >= 12 &&
+		bytes.Equal(header[0:4], []byte("RIFF")) &&
+		bytes.Equal(header[8:12], []byte("WEBP")) {
+		return "image/webp"
+	}
+	return detectPNGOrJPEG(header)
+}
+
+func detectPNGOrJPEG(header []byte) string {
 	if bytes.HasPrefix(header, []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'}) {
 		if http.DetectContentType(header) == "image/png" {
 			return "image/png"

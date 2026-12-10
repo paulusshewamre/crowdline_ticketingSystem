@@ -25,6 +25,97 @@ func translatePGError(err error, conflictCode, conflictMsg string) error {
 	return err
 }
 
+func translateEventPGError(err error) error {
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return domain.ErrNotFound
+	}
+
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) {
+		switch pgErr.Code {
+		case "23505":
+			switch pgErr.ConstraintName {
+			case "uq_ticket_categories_event_name":
+				return domain.NewError(
+					domain.ErrConflict,
+					"DUPLICATE_TICKET_CATEGORY",
+					"A ticket category with this name already exists for this event",
+					nil,
+				)
+			case "uq_event_images_primary":
+				return domain.NewError(
+					domain.ErrConflict,
+					"PRIMARY_IMAGE_CONFLICT",
+					"Only one primary promotional image is permitted per event",
+					nil,
+				)
+			default:
+				return domain.NewError(
+					domain.ErrConflict,
+					"CONFLICT",
+					"A conflicting resource already exists",
+					nil,
+				)
+			}
+
+		case "23514":
+			switch {
+			case pgErr.ConstraintName == "chk_ticket_categories_capacity":
+				return domain.NewError(
+					domain.ErrConflict,
+					"INSUFFICIENT_INVENTORY",
+					"Total ticket quantity cannot be less than already sold and reserved tickets",
+					nil,
+				)
+			case strings.Contains(pgErr.Message, "exceeds event capacity") ||
+				pgErr.ConstraintName == "enforce_event_capacity":
+				return domain.NewError(
+					domain.ErrConflict,
+					"CAPACITY_EXCEEDED",
+					"Total allocated tickets across categories cannot exceed event capacity",
+					nil,
+				)
+			case pgErr.ConstraintName == "events_end_date_check" || pgErr.ConstraintName == "events_check":
+				return domain.NewError(
+					domain.ErrValidation,
+					"INVALID_DATE_RANGE",
+					"End date must be on or after start date",
+					nil,
+				)
+			default:
+				return domain.NewError(
+					domain.ErrValidation,
+					"CHECK_CONSTRAINT_VIOLATION",
+					"Submitted values violate domain constraints",
+					nil,
+				)
+			}
+
+		case "23503":
+			if pgErr.ConstraintName == "reservation_items_ticket_category_id_fkey" ||
+				pgErr.ConstraintName == "order_items_ticket_category_id_fkey" {
+				return domain.NewError(
+					domain.ErrConflict,
+					"CATEGORY_IN_USE",
+					"Ticket category has historical reservations or orders and must be deactivated instead of deleted",
+					nil,
+				)
+			}
+		}
+	}
+
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return domain.NewError(
+			domain.ErrConflict,
+			"CONFLICT",
+			"A conflicting resource already exists",
+			nil,
+		)
+	}
+
+	return err
+}
+
 func escapeLike(s string) string {
 	replacer := strings.NewReplacer(
 		`\`, `\\`,

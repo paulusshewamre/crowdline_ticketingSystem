@@ -10,8 +10,13 @@ import (
 // Never call gorm.AutoMigrate on this model.
 
 const (
-	NotificationTypeOrganizerApproved = "ORGANIZER_APPROVED"
-	NotificationTypeOrganizerRejected = "ORGANIZER_REJECTED"
+	NotificationTypeOrganizerApproved    = "ORGANIZER_APPROVED"
+	NotificationTypeOrganizerRejected    = "ORGANIZER_REJECTED"
+	NotificationTypeEventApproved        = "EVENT_APPROVED"
+	NotificationTypeEventRejected        = "EVENT_REJECTED"
+	NotificationTypeEventChangesRequired = "EVENT_CHANGES_REQUESTED"
+	NotificationTypeEventSuspended       = "EVENT_SUSPENDED"
+	NotificationTypeEventUnsuspended     = "EVENT_UNSUSPENDED"
 )
 
 // Notification maps to the `notifications` table in migration 000001_initial_schema.

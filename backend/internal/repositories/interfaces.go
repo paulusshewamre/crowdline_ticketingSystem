@@ -111,3 +111,146 @@ type NotificationRepository interface {
 	GetByIDAndUserID(ctx context.Context, id, userID uuid.UUID) (*models.Notification, error)
 	MarkReadByID(ctx context.Context, id, userID uuid.UUID) (*models.Notification, error)
 }
+
+// PublicEventListFilter defines validated discovery filters for public APPROVED events (FR-07).
+type PublicEventListFilter struct {
+	Query    string
+	Category *models.EventCategory
+	DateFrom *time.Time
+	DateTo   *time.Time
+	Location string
+	Page     int
+	Limit    int
+}
+
+// PublicEventRecord pairs an APPROVED event with organizer info, primary image, and active category rollup.
+type PublicEventRecord struct {
+	Event            models.Event
+	OrganizerID      uuid.UUID
+	OrganizerName    string
+	StartingPrice    *string
+	Currency         string
+	AvailableTickets int
+	PrimaryImageID   *uuid.UUID
+}
+
+// OrganizerEventListFilter defines validated filters for an organizer's own event list.
+type OrganizerEventListFilter struct {
+	Status *models.EventStatus
+	Query  string
+	Page   int
+	Limit  int
+}
+
+// OrganizerEventListRecord pairs an organizer's event with live ticket allocation and sales/hold flags.
+type OrganizerEventListRecord struct {
+	Event             models.Event
+	AllocatedQuantity int
+	HasSalesOrHolds   bool
+}
+
+// AdminEventListFilter defines validated filters for the admin event moderation queue (FR-06).
+type AdminEventListFilter struct {
+	Status      *models.EventStatus
+	OrganizerID *uuid.UUID
+	Category    *models.EventCategory
+	Query       string
+	Page        int
+	Limit       int
+}
+
+// AdminEventListRecord pairs an event with organizer details and ticket allocation summary.
+type AdminEventListRecord struct {
+	Event                   models.Event
+	AllocatedQuantity       int
+	HasSalesOrHolds         bool
+	OrganizerUserID         uuid.UUID
+	OrganizerName           string
+	OrganizerApprovalStatus models.ApprovalStatus
+	OrganizerContactEmail   string
+}
+
+// SuspensionCascadeResult summarizes atomic side effects when an APPROVED event is suspended (FR-06).
+type SuspensionCascadeResult struct {
+	Event                 *models.Event
+	CancelledReservations int64
+	CancelledOrders       int64
+	SuspendedTickets      int64
+	AffectedCustomerIDs   []uuid.UUID
+}
+
+// UnsuspensionCascadeResult summarizes atomic side effects when a SUSPENDED event is reinstated (FR-06).
+type UnsuspensionCascadeResult struct {
+	Event           *models.Event
+	RestoredTickets int64
+}
+
+// EventRepository defines persistence and moderation cascade operations for `events`.
+type EventRepository interface {
+	Create(ctx context.Context, event *models.Event) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Event, error)
+	GetByIDForUpdate(ctx context.Context, id uuid.UUID) (*models.Event, error)
+	GetByIDAndOrganizerID(ctx context.Context, id, organizerID uuid.UUID) (*models.Event, error)
+	GetByIDAndOrganizerIDForUpdate(ctx context.Context, id, organizerID uuid.UUID) (*models.Event, error)
+	Update(ctx context.Context, event *models.Event) (*models.Event, error)
+	ListPublic(ctx context.Context, filter PublicEventListFilter) ([]PublicEventRecord, int64, error)
+	GetPublicDetailByID(ctx context.Context, id uuid.UUID) (*PublicEventRecord, error)
+	ListByOrganizerID(ctx context.Context, organizerID uuid.UUID, filter OrganizerEventListFilter) ([]OrganizerEventListRecord, int64, error)
+	ListAdmin(ctx context.Context, filter AdminEventListFilter) ([]AdminEventListRecord, int64, error)
+	GetAdminDetailByID(ctx context.Context, id uuid.UUID) (*AdminEventListRecord, error)
+	UpdateReviewDecision(
+		ctx context.Context,
+		id uuid.UUID,
+		status models.EventStatus,
+		reviewComments *string,
+		reviewedBy uuid.UUID,
+		reviewedAt time.Time,
+		publishedAt *time.Time,
+	) (*models.Event, error)
+	SuspendCascade(
+		ctx context.Context,
+		id uuid.UUID,
+		suspendedBy uuid.UUID,
+		suspendedAt time.Time,
+		reason string,
+	) (*SuspensionCascadeResult, error)
+	UnsuspendCascade(
+		ctx context.Context,
+		id uuid.UUID,
+		reviewedBy uuid.UUID,
+		reviewedAt time.Time,
+		comments *string,
+	) (*UnsuspensionCascadeResult, error)
+}
+
+// EventDocumentRepository defines event-scoped persistence operations for `event_documents`.
+type EventDocumentRepository interface {
+	Create(ctx context.Context, doc *models.EventDocument) error
+	ListByEventID(ctx context.Context, eventID uuid.UUID) ([]models.EventDocument, error)
+	CountByEventID(ctx context.Context, eventID uuid.UUID) (int64, error)
+	GetByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) (*models.EventDocument, error)
+	DeleteByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) error
+}
+
+// EventImageRepository defines event-scoped persistence operations for `event_images`.
+type EventImageRepository interface {
+	Create(ctx context.Context, img *models.EventImage) error
+	ListByEventID(ctx context.Context, eventID uuid.UUID) ([]models.EventImage, error)
+	CountByEventID(ctx context.Context, eventID uuid.UUID) (int64, error)
+	GetByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) (*models.EventImage, error)
+	SetPrimary(ctx context.Context, eventID, imageID uuid.UUID) error
+	DeleteByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) error
+}
+
+// TicketCategoryRepository defines event-scoped persistence operations for `ticket_categories`.
+type TicketCategoryRepository interface {
+	Create(ctx context.Context, category *models.TicketCategory) error
+	ListByEventID(ctx context.Context, eventID uuid.UUID, includeInactive bool) ([]models.TicketCategory, error)
+	CountActiveByEventID(ctx context.Context, eventID uuid.UUID) (int64, error)
+	GetByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) (*models.TicketCategory, error)
+	GetByIDAndEventIDForUpdate(ctx context.Context, id, eventID uuid.UUID) (*models.TicketCategory, error)
+	Update(ctx context.Context, category *models.TicketCategory) (*models.TicketCategory, error)
+	SumAllocatedByEventID(ctx context.Context, eventID uuid.UUID) (int64, error)
+	HasHistoricalReferences(ctx context.Context, categoryID uuid.UUID) (bool, error)
+	DeleteByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) error
+}

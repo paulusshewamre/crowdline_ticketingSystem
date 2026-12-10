@@ -57,6 +57,7 @@ type RouterOptions struct {
 	RefreshTokenTTLDays   int
 	CORSAllowedOrigins    []string
 	UploadDir             string
+	DefaultCurrency       string
 	AuthRateLimitPerMin   int
 }
 
@@ -127,6 +128,7 @@ func run() error {
 		RefreshTokenTTLDays:   cfg.RefreshTokenTTLDays,
 		CORSAllowedOrigins:    cfg.CORSAllowedOrigins,
 		UploadDir:             cfg.UploadDir,
+		DefaultCurrency:       cfg.DefaultCurrency,
 		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
 	})
 	if err != nil {
@@ -224,6 +226,7 @@ func newRouter(
 		CORSAllowedOrigins:    []string{"http://localhost:4200"},
 		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
 		UploadDir:             filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
+		DefaultCurrency:       "ETB",
 	})
 }
 
@@ -239,6 +242,9 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	}
 	if opts.AuthRateLimitPerMin <= 0 {
 		opts.AuthRateLimitPerMin = defaultAuthRateLimitPerMinute
+	}
+	if strings.TrimSpace(opts.DefaultCurrency) == "" {
+		opts.DefaultCurrency = "ETB"
 	}
 
 	jwtManager, err := utils.NewJWTManager(
@@ -316,13 +322,38 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 		return nil, fmt.Errorf("initialize notification service: %w", err)
 	}
 
+	eventRepo := repositories.NewEventRepository(opts.DB)
+	eventDocRepo := repositories.NewEventDocumentRepository(opts.DB)
+	eventImgRepo := repositories.NewEventImageRepository(opts.DB)
+	ticketCatRepo := repositories.NewTicketCategoryRepository(opts.DB)
+
+	eventService, err := services.NewEventService(
+		txManager,
+		userRepo,
+		organizerRepo,
+		eventRepo,
+		eventDocRepo,
+		eventImgRepo,
+		ticketCatRepo,
+		notificationRepo,
+		auditRepo,
+		storageSvc,
+		opts.DefaultCurrency,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize event service: %w", err)
+	}
+	eventService.SetLogger(opts.Logger)
+
 	userHandler := handlers.NewUserHandler(userService)
 	organizerHandler := handlers.NewOrganizerHandler(organizerService, storageSvc)
 	notificationHandler := handlers.NewNotificationHandler(notificationService)
+	eventHandler := handlers.NewEventHandler(eventService, storageSvc)
 
 	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
 	jwtAuth := middleware.JWTAuth(jwtManager, userRepo)
 	optionalJWTAuth := middleware.OptionalJWTAuth(jwtManager, userRepo)
+	requireApprovedOrg := middleware.RequireApprovedOrganizer(organizerRepo)
 
 	router := gin.New()
 
@@ -336,7 +367,11 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 		recoveryMiddleware(opts.Logger),
 		middleware.SecurityHeaders(opts.CookieSecure),
 		middleware.CORS(opts.CORSAllowedOrigins),
-		routeAwareMaxBodySizeMiddleware(middleware.DefaultMaxRequestBodyBytes, storage.MaxMultipartRequestBytes),
+		routeAwareMaxBodySizeMiddleware(
+			middleware.DefaultMaxRequestBodyBytes,
+			storage.MaxMultipartRequestBytes,
+			storage.MaxImageMultipartRequestBytes,
+		),
 	)
 
 	router.GET("/health", handlers.HealthCheck(opts.DB))
@@ -376,6 +411,47 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			organizersGroup.DELETE("/me/documents/:docId", organizerHandler.DeleteMyDocument)
 		}
 
+		// Public event discovery & image streaming (FR-07, BR-02)
+		publicEventsGroup := v1.Group("/events")
+		{
+			publicEventsGroup.GET("", eventHandler.ListPublicEvents)
+			publicEventsGroup.GET("/:id", eventHandler.GetPublicEvent)
+			publicEventsGroup.GET("/:id/images/:imgId", optionalJWTAuth, eventHandler.GetEventImage)
+			publicEventsGroup.GET("/:id/ticket-categories", eventHandler.ListPublicEventTicketCategories)
+		}
+
+		// Authenticated owning-organizer or admin binary download of private event legal permits
+		v1.GET(
+			"/events/:id/documents/:docId",
+			jwtAuth,
+			middleware.RequireRole(models.RoleOrganizer, models.RoleAdmin),
+			eventHandler.DownloadEventDocument,
+		)
+
+		// Approved organizer event management (FR-05, FR-08, BR-01)
+		organizerEventsReadGroup := v1.Group("/organizer/events")
+		organizerEventsReadGroup.Use(jwtAuth, middleware.RequireRole(models.RoleOrganizer), requireApprovedOrg)
+		{
+			organizerEventsReadGroup.GET("", eventHandler.ListOrganizerEvents)
+			organizerEventsReadGroup.GET("/:id", eventHandler.GetOrganizerEvent)
+		}
+
+		organizerEventsWriteGroup := v1.Group("/events")
+		organizerEventsWriteGroup.Use(jwtAuth, middleware.RequireRole(models.RoleOrganizer), requireApprovedOrg)
+		{
+			organizerEventsWriteGroup.POST("", eventHandler.CreateEvent)
+			organizerEventsWriteGroup.PATCH("/:id", eventHandler.UpdateEvent)
+			organizerEventsWriteGroup.POST("/:id/submit", eventHandler.SubmitEvent)
+			organizerEventsWriteGroup.POST("/:id/documents", eventHandler.UploadEventDocument)
+			organizerEventsWriteGroup.DELETE("/:id/documents/:docId", eventHandler.DeleteEventDocument)
+			organizerEventsWriteGroup.POST("/:id/images", eventHandler.UploadEventImage)
+			organizerEventsWriteGroup.PATCH("/:id/images/:imgId/primary", eventHandler.SetPrimaryEventImage)
+			organizerEventsWriteGroup.DELETE("/:id/images/:imgId", eventHandler.DeleteEventImage)
+			organizerEventsWriteGroup.POST("/:id/ticket-categories", eventHandler.CreateTicketCategory)
+			organizerEventsWriteGroup.PATCH("/:id/ticket-categories/:catId", eventHandler.UpdateTicketCategory)
+			organizerEventsWriteGroup.DELETE("/:id/ticket-categories/:catId", eventHandler.DeleteTicketCategory)
+		}
+
 		adminGroup := v1.Group("/admin")
 		adminGroup.Use(jwtAuth, middleware.RequireRole(models.RoleAdmin))
 		{
@@ -386,6 +462,14 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			adminGroup.GET("/organizers/:id/documents/:docId", organizerHandler.AdminDownloadDocument)
 			adminGroup.PATCH("/organizers/:id/approve", organizerHandler.AdminApproveOrganizer)
 			adminGroup.PATCH("/organizers/:id/reject", organizerHandler.AdminRejectOrganizer)
+
+			adminGroup.GET("/events", eventHandler.AdminListEvents)
+			adminGroup.GET("/events/:id", eventHandler.AdminGetEvent)
+			adminGroup.PATCH("/events/:id/approve", eventHandler.AdminApproveEvent)
+			adminGroup.PATCH("/events/:id/request-changes", eventHandler.AdminRequestEventChanges)
+			adminGroup.PATCH("/events/:id/reject", eventHandler.AdminRejectEvent)
+			adminGroup.PATCH("/events/:id/suspend", eventHandler.AdminSuspendEvent)
+			adminGroup.PATCH("/events/:id/unsuspend", eventHandler.AdminUnsuspendEvent)
 		}
 
 		notificationsGroup := v1.Group("/notifications")
@@ -444,14 +528,32 @@ func newRequestID() string {
 	)
 }
 
-func routeAwareMaxBodySizeMiddleware(defaultLimit, multipartUploadLimit int64) gin.HandlerFunc {
+func routeAwareMaxBodySizeMiddleware(defaultLimit, documentUploadLimit, imageUploadLimit int64) gin.HandlerFunc {
 	defaultLimiter := middleware.MaxBodySize(defaultLimit)
-	uploadLimiter := middleware.MaxBodySize(multipartUploadLimit)
+	docUploadLimiter := middleware.MaxBodySize(documentUploadLimit)
+	imgUploadLimiter := middleware.MaxBodySize(imageUploadLimit)
 
 	return func(c *gin.Context) {
-		if c.Request.Method == http.MethodPost && c.Request.URL.Path == "/api/v1/organizers/me/documents" {
-			uploadLimiter(c)
-			return
+		if c.Request.Method == http.MethodPost {
+			path := c.Request.URL.Path
+			if path == "/api/v1/organizers/me/documents" {
+				docUploadLimiter(c)
+				return
+			}
+			if strings.HasPrefix(path, "/api/v1/events/") {
+				rest := strings.TrimPrefix(path, "/api/v1/events/")
+				parts := strings.Split(rest, "/")
+				if len(parts) == 2 && parts[0] != "" {
+					if parts[1] == "documents" {
+						docUploadLimiter(c)
+						return
+					}
+					if parts[1] == "images" {
+						imgUploadLimiter(c)
+						return
+					}
+				}
+			}
 		}
 		defaultLimiter(c)
 	}
