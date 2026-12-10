@@ -12,6 +12,7 @@ import { AuthService } from '../services/auth.service';
 import {
   IS_RETRY_AFTER_REFRESH,
   PUBLIC_API_ENDPOINT,
+  REQUIRE_AUTH_HEADER,
   SKIP_AUTH_REFRESH,
 } from './http-context.tokens';
 
@@ -104,7 +105,13 @@ function isLogoutEndpoint(url: string): boolean {
   return matchesExactEndpoint(url, LOGOUT_PATH);
 }
 
+const PRIVATE_EVENT_DOC_PATTERN = /\/events\/[^/]+\/documents\/[^/]+$/;
+
 function isPublicEndpoint(req: HttpRequest<unknown>): boolean {
+  if (req.context.get(REQUIRE_AUTH_HEADER)) {
+    return false;
+  }
+
   if (req.context.get(PUBLIC_API_ENDPOINT)) {
     return true;
   }
@@ -114,6 +121,10 @@ function isPublicEndpoint(req: HttpRequest<unknown>): boolean {
   }
 
   if (req.method.toUpperCase() === 'GET') {
+    const cleanPath = stripQueryAndHash(req.url);
+    if (PRIVATE_EVENT_DOC_PATTERN.test(cleanPath)) {
+      return false;
+    }
     return PUBLIC_GET_PREFIXES.some((prefix) =>
       matchesPathOrPrefix(req.url, prefix),
     );

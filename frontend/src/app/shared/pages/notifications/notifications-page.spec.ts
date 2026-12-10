@@ -270,4 +270,90 @@ describe('NotificationsPage (/*/notifications — Stage C5)', () => {
 
     expect(host.textContent).toContain('Page 1 of 1');
   });
+
+  it('resolves role-specific deep-links for event lifecycle notifications', async () => {
+    await signInOrganizer();
+
+    const fixture = TestBed.createComponent(NotificationsPage);
+    fixture.detectChanges();
+
+    const eventChangesNotif: UserNotification = {
+      id: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+      title: 'Changes Requested for Event',
+      message: 'Please attach a venue safety clearance.',
+      type: 'EVENT_CHANGES_REQUESTED',
+      entity_id: '11111111-1111-1111-1111-111111111111',
+      is_read: false,
+      created_at: '2026-12-10T09:00:00Z',
+    };
+    const eventApprovedNotif: UserNotification = {
+      id: 'eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee',
+      title: 'Event Approved',
+      message: 'Your event is now live.',
+      type: 'EVENT_APPROVED',
+      is_read: true,
+      created_at: '2026-12-10T09:05:00Z',
+    };
+
+    httpMock.expectOne(`${apiBase}/notifications?page=1&limit=20`).flush({
+      data: {
+        notifications: [eventChangesNotif, eventApprovedNotif],
+        unread_count: 1,
+      },
+      pagination: { page: 1, limit: 20, total: 2, total_pages: 1 },
+    });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Update & Resubmit Event');
+    expect(host.textContent).toContain('View My Events');
+    const links = Array.from(host.querySelectorAll('a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(links).toContain(
+      '/organizer/events/11111111-1111-1111-1111-111111111111/edit',
+    );
+    expect(links).toContain('/organizer/events');
+
+    // Customer sees /customer/tickets deep-link on EVENT_SUSPENDED
+    const customerUser: User = {
+      ...organizerUser,
+      id: '99999999-9999-9999-9999-999999999999',
+      role: 'CUSTOMER',
+    };
+    const custLogin = firstValueFrom(
+      authService.login({ email: 'cust@daftech.et', password: 'Password123!' }),
+    );
+    httpMock.expectOne(`${apiBase}/auth/login`).flush({
+      data: { access_token: 'jwt-cust', user: customerUser },
+    });
+    await custLogin;
+
+    const custFixture = TestBed.createComponent(NotificationsPage);
+    custFixture.detectChanges();
+    httpMock.expectOne(`${apiBase}/notifications?page=1&limit=20`).flush({
+      data: {
+        notifications: [
+          {
+            id: 'ffffffff-ffff-ffff-ffff-ffffffffffff',
+            title: 'Event Suspended',
+            message: 'An event you purchased tickets for was suspended.',
+            type: 'EVENT_SUSPENDED',
+            is_read: false,
+            created_at: '2026-12-10T09:10:00Z',
+          },
+        ],
+        unread_count: 1,
+      },
+      pagination: { page: 1, limit: 20, total: 1, total_pages: 1 },
+    });
+    custFixture.detectChanges();
+
+    const custHost = custFixture.nativeElement as HTMLElement;
+    expect(custHost.textContent).toContain('View Affected Tickets');
+    const custLinks = Array.from(custHost.querySelectorAll('a')).map((a) =>
+      a.getAttribute('href'),
+    );
+    expect(custLinks).toContain('/customer/tickets');
+  });
 });

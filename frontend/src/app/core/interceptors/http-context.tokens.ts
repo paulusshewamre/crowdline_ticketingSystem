@@ -25,3 +25,10 @@ export const SKIP_AUTH_REFRESH = new HttpContextToken<boolean>(() => false);
 export const IS_RETRY_AFTER_REFRESH = new HttpContextToken<boolean>(
   () => false,
 );
+
+/**
+ * Forces attachment of the authenticated Bearer token (and 401 refresh recovery)
+ * even on routes that share a prefix with public GET endpoints (e.g. non-APPROVED
+ * event image previews via OptionalJWTAuth).
+ */
+export const REQUIRE_AUTH_HEADER = new HttpContextToken<boolean>(() => false);

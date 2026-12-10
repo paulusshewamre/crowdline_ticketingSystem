@@ -1,6 +1,11 @@
 export type UserNotificationType =
   | 'ORGANIZER_APPROVED'
   | 'ORGANIZER_REJECTED'
+  | 'EVENT_APPROVED'
+  | 'EVENT_REJECTED'
+  | 'EVENT_CHANGES_REQUESTED'
+  | 'EVENT_SUSPENDED'
+  | 'EVENT_UNSUSPENDED'
   | (string & {});
 
 export interface UserNotification {
@@ -8,6 +13,7 @@ export interface UserNotification {
   title: string;
   message: string;
   type: UserNotificationType;
+  entity_id?: string | null;
   is_read: boolean;
   created_at: string;
 }

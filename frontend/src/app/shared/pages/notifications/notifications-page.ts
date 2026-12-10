@@ -235,11 +235,28 @@ export class NotificationsPage implements OnInit {
   }
 
   protected getActionRoute(item: UserNotification): string | null {
-    if (
-      this.authService.isOrganizer() &&
-      (item.type === 'ORGANIZER_APPROVED' || item.type === 'ORGANIZER_REJECTED')
-    ) {
-      return '/organizer/profile';
+    if (this.authService.isOrganizer()) {
+      if (
+        item.type === 'ORGANIZER_APPROVED' ||
+        item.type === 'ORGANIZER_REJECTED'
+      ) {
+        return '/organizer/profile';
+      }
+      if (
+        item.type === 'EVENT_APPROVED' ||
+        item.type === 'EVENT_REJECTED' ||
+        item.type === 'EVENT_CHANGES_REQUESTED' ||
+        item.type === 'EVENT_SUSPENDED' ||
+        item.type === 'EVENT_UNSUSPENDED'
+      ) {
+        if (item.entity_id && item.entity_id.trim() !== '') {
+          return `/organizer/events/${encodeURIComponent(item.entity_id.trim())}/edit`;
+        }
+        return '/organizer/events';
+      }
+    }
+    if (this.authService.isCustomer() && item.type === 'EVENT_SUSPENDED') {
+      return '/customer/tickets';
     }
     return null;
   }
@@ -250,6 +267,21 @@ export class NotificationsPage implements OnInit {
     }
     if (item.type === 'ORGANIZER_APPROVED') {
       return 'View Verified Profile';
+    }
+    if (item.type === 'EVENT_CHANGES_REQUESTED') {
+      return 'Update & Resubmit Event';
+    }
+    if (item.type === 'EVENT_SUSPENDED') {
+      return this.authService.isCustomer()
+        ? 'View Affected Tickets'
+        : 'Review Suspension Notice';
+    }
+    if (
+      item.type === 'EVENT_APPROVED' ||
+      item.type === 'EVENT_REJECTED' ||
+      item.type === 'EVENT_UNSUSPENDED'
+    ) {
+      return 'View My Events';
     }
     return 'View Details';
   }

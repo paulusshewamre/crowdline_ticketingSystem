@@ -10,16 +10,9 @@ export const EVENT_ROUTES: Routes = [
   },
   {
     path: ':id',
-    data: {
-      portal: 'Events Discovery',
-      title: 'Event Details & Tickets',
-      description: 'Review event schedule, venue details, and ticket packages.',
-      backLink: '/events',
-      backLabel: 'Back to Events',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/public-event-detail/public-event-detail-page').then(
+        (m) => m.PublicEventDetailPage,
       ),
   },
 ];

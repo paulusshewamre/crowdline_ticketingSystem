@@ -20,6 +20,7 @@ import { AuthService } from '../services/auth.service';
 import { authInterceptor } from './auth.interceptor';
 import {
   PUBLIC_API_ENDPOINT,
+  REQUIRE_AUTH_HEADER,
   SKIP_AUTH_REFRESH,
 } from './http-context.tokens';
 
@@ -300,5 +301,34 @@ describe('authInterceptor', () => {
     httpMock.expectNone(`${apiBase}/auth/refresh`);
     expect(authService.isAuthenticated()).toBe(false);
     expect(navSpy).toHaveBeenCalledWith(['/auth/login'], { queryParams: undefined });
+  });
+
+  it('attaches Bearer token on private event document downloads and REQUIRE_AUTH_HEADER image previews', async () => {
+    await seedLogin('jwt-private-doc');
+
+    const docPromise = firstValueFrom(
+      http.get(`${apiBase}/events/evt-1/documents/doc-1`, {
+        responseType: 'blob',
+      }),
+    );
+    const docReq = httpMock.expectOne(`${apiBase}/events/evt-1/documents/doc-1`);
+    expect(docReq.request.headers.get('Authorization')).toBe(
+      'Bearer jwt-private-doc',
+    );
+    docReq.flush(new Blob(['pdf'], { type: 'application/pdf' }));
+    await docPromise;
+
+    const imgPromise = firstValueFrom(
+      http.get(`${apiBase}/events/evt-1/images/img-1`, {
+        responseType: 'blob',
+        context: new HttpContext().set(REQUIRE_AUTH_HEADER, true),
+      }),
+    );
+    const imgReq = httpMock.expectOne(`${apiBase}/events/evt-1/images/img-1`);
+    expect(imgReq.request.headers.get('Authorization')).toBe(
+      'Bearer jwt-private-doc',
+    );
+    imgReq.flush(new Blob(['png'], { type: 'image/png' }));
+    await imgPromise;
   });
 });

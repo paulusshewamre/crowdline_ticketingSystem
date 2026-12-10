@@ -42,46 +42,25 @@ export const ORGANIZER_ROUTES: Routes = [
   {
     path: 'events',
     canActivate: [approvedOrganizerGuard],
-    data: {
-      portal: 'Organizer Studio',
-      title: 'My Events',
-      description: 'Create, submit, and manage your ticketed events.',
-      backLink: '/organizer/events/new',
-      backLabel: '+ Create Event',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-events-list/organizer-events-list-page').then(
+        (m) => m.OrganizerEventsListPage,
       ),
   },
   {
     path: 'events/new',
     canActivate: [approvedOrganizerGuard],
-    data: {
-      portal: 'Organizer Studio',
-      title: 'Create Event',
-      description: 'Configure event details, ticket categories, media, and permits.',
-      backLink: '/organizer/events',
-      backLabel: 'Back to My Events',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-event-builder/organizer-event-builder-page').then(
+        (m) => m.OrganizerEventBuilderPage,
       ),
   },
   {
     path: 'events/:id/edit',
     canActivate: [approvedOrganizerGuard],
-    data: {
-      portal: 'Organizer Studio',
-      title: 'Edit Event',
-      description: 'Update event configuration, ticket tiers, and documents.',
-      backLink: '/organizer/events',
-      backLabel: 'Back to My Events',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-event-builder/organizer-event-builder-page').then(
+        (m) => m.OrganizerEventBuilderPage,
       ),
   },
   {

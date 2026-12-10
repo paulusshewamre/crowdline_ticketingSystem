@@ -36,28 +36,16 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'events',
-    data: {
-      portal: 'Admin Console',
-      title: 'Event Review & Moderation',
-      description: 'Approve, request changes, reject, or suspend platform events.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-events-queue/admin-events-queue-page').then(
+        (m) => m.AdminEventsQueuePage,
       ),
   },
   {
     path: 'events/:id',
-    data: {
-      portal: 'Admin Console',
-      title: 'Event Review Detail',
-      description: 'Verify event metadata, capacity, and legal permits.',
-      backLink: '/admin/events',
-      backLabel: 'Back to Events Queue',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-event-review/admin-event-review-page').then(
+        (m) => m.AdminEventReviewPage,
       ),
   },
   {
