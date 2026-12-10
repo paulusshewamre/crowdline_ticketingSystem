@@ -130,6 +130,32 @@ definitions:
     - contact_phone
     - organization_name
     type: object
+  dto.CreateReservationItemRequest:
+    properties:
+      quantity:
+        maximum: 1000000
+        minimum: 1
+        type: integer
+      ticket_category_id:
+        type: string
+    required:
+    - quantity
+    - ticket_category_id
+    type: object
+  dto.CreateReservationRequest:
+    properties:
+      event_id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/dto.CreateReservationItemRequest'
+        maxItems: 20
+        minItems: 1
+        type: array
+    required:
+    - event_id
+    - items
+    type: object
   dto.CreateTicketCategoryRequest:
     properties:
       description:
@@ -533,6 +559,52 @@ definitions:
     required:
     - comments
     type: object
+  dto.ReservationItemResponse:
+    properties:
+      id:
+        type: string
+      line_total:
+        type: string
+      quantity:
+        type: integer
+      ticket_category_id:
+        type: string
+      ticket_category_name:
+        type: string
+      unit_price:
+        type: string
+    type: object
+  dto.ReservationResponse:
+    properties:
+      created_at:
+        type: string
+      currency:
+        type: string
+      customer_id:
+        type: string
+      event_id:
+        type: string
+      event_location:
+        type: string
+      event_name:
+        type: string
+      event_start_date:
+        type: string
+      expires_at:
+        type: string
+      id:
+        type: string
+      is_expired:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/dto.ReservationItemResponse'
+        type: array
+      status:
+        $ref: '#/definitions/models.ReservationStatus'
+      total_amount:
+        type: string
+    type: object
   dto.SuccessResponse:
     properties:
       data: {}
@@ -767,6 +839,18 @@ definitions:
     - EventStatusApproved
     - EventStatusRejected
     - EventStatusSuspended
+  models.ReservationStatus:
+    enum:
+    - ACTIVE
+    - CONFIRMED
+    - EXPIRED
+    - CANCELLED
+    type: string
+    x-enum-varnames:
+    - ReservationStatusActive
+    - ReservationStatusConfirmed
+    - ReservationStatusExpired
+    - ReservationStatusCancelled
   models.UserRole:
     enum:
     - ADMIN
@@ -2886,6 +2970,136 @@ paths:
       summary: Download an owned organizer legal document (Organizer only)
       tags:
       - Organizers
+  /api/v1/reservations:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Reservation items
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateReservationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ReservationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a temporary ticket reservation hold
+      tags:
+      - Reservations
+  /api/v1/reservations/{id}:
+    delete:
+      parameters:
+      - description: Reservation UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Cancel an owned active reservation hold and release inventory
+      tags:
+      - Reservations
+    get:
+      parameters:
+      - description: Reservation UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ReservationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get an owned ticket reservation hold
+      tags:
+      - Reservations
   /health:
     get:
       description: Checks whether the API can communicate with its database.

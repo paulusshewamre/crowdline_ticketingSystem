@@ -14,6 +14,7 @@ import {
   catchError,
   distinctUntilChanged,
   EMPTY,
+  finalize,
   map,
   merge,
   Subject,
@@ -32,6 +33,7 @@ import {
 } from '../../../../core/models/event.model';
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { ReservationService } from '../../../../core/services/reservation.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
 import { ErrorState } from '../../../../shared/components/error-state/error-state';
 import { LoadingState } from '../../../../shared/components/loading-state/loading-state';
@@ -97,6 +99,17 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
             <p class="mt-0.5 text-xs">
               Online ticket reservations close automatically once an event reaches its scheduled start time.
             </p>
+          </div>
+        }
+
+        @if (conflictBanner(); as conflictMsg) {
+          <div
+            role="alert"
+            data-testid="reservation-conflict-alert"
+            class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+          >
+            <p class="font-semibold">Ticket Availability Updated</p>
+            <p class="mt-0.5 text-xs">{{ conflictMsg }}</p>
           </div>
         }
 
@@ -286,7 +299,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                             [attr.data-testid]="'decrement-cat-' + cat.id"
                             [attr.aria-label]="'Decrease ' + cat.name + ' quantity'"
                             (click)="decrement(cat)"
-                            [disabled]="!ev.is_purchasable || getSelectedQty(cat.id) <= 0"
+                            [disabled]="!ev.is_purchasable || submittingReservation() || getSelectedQty(cat.id) <= 0"
                             class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-white text-base font-bold text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             −
@@ -304,6 +317,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                             (click)="increment(cat)"
                             [disabled]="
                               !ev.is_purchasable ||
+                              submittingReservation() ||
                               cat.available_quantity <= 0 ||
                               getSelectedQty(cat.id) >= cat.available_quantity
                             "
@@ -342,11 +356,13 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                   type="button"
                   data-testid="reserve-tickets-btn"
                   (click)="handleReserveClick(ev)"
-                  [disabled]="!ev.is_purchasable || totalSelectedTickets() === 0"
+                  [disabled]="!ev.is_purchasable || totalSelectedTickets() === 0 || submittingReservation()"
                   class="mt-4 min-h-11 w-full rounded-lg bg-brand-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   @if (!ev.is_purchasable) {
                     Ticket Sales Closed
+                  } @else if (submittingReservation()) {
+                    Reserving Tickets...
                   } @else if (!authService.isAuthenticated()) {
                     Sign In to Reserve Tickets
                   } @else {
@@ -366,13 +382,16 @@ export class PublicEventDetailPage implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly publicEventsService = inject(PublicEventsService);
+  private readonly reservationService = inject(ReservationService);
   protected readonly authService = inject(AuthService);
   private readonly toastService = inject(NotificationService);
 
   private readonly reloadTrigger$ = new Subject<void>();
 
   protected readonly loading = signal(true);
+  protected readonly submittingReservation = signal(false);
   protected readonly loadError = signal<ApiError | null>(null);
+  protected readonly conflictBanner = signal<string | null>(null);
   protected readonly event = signal<PublicEventDetail | null>(null);
   protected readonly selectedImageId = signal<string | null>(null);
   protected readonly failedImageIds = signal<ReadonlySet<string>>(new Set());
@@ -446,6 +465,9 @@ export class PublicEventDetailPage implements OnInit {
     const routeEventId$ = this.route.paramMap.pipe(
       map((params) => params.get('id') ?? ''),
       distinctUntilChanged(),
+      tap(() => {
+        this.conflictBanner.set(null);
+      }),
     );
 
     const manualRetry$ = this.reloadTrigger$.pipe(
@@ -485,6 +507,7 @@ export class PublicEventDetailPage implements OnInit {
   }
 
   protected loadEvent(): void {
+    this.conflictBanner.set(null);
     this.reloadTrigger$.next();
   }
 
@@ -510,7 +533,7 @@ export class PublicEventDetailPage implements OnInit {
 
   protected increment(cat: TicketCategory): void {
     const ev = this.event();
-    if (!ev || !ev.is_purchasable || cat.available_quantity <= 0) {
+    if (!ev || !ev.is_purchasable || this.submittingReservation() || cat.available_quantity <= 0) {
       return;
     }
     this.quantities.update((prev) => {
@@ -523,6 +546,10 @@ export class PublicEventDetailPage implements OnInit {
   }
 
   protected decrement(cat: TicketCategory): void {
+    const ev = this.event();
+    if (!ev || !ev.is_purchasable || this.submittingReservation()) {
+      return;
+    }
     this.quantities.update((prev) => {
       const current = prev[cat.id] ?? 0;
       if (current <= 0) {
@@ -533,7 +560,7 @@ export class PublicEventDetailPage implements OnInit {
   }
 
   protected handleReserveClick(ev: PublicEventDetail): void {
-    if (!ev.is_purchasable || this.totalSelectedTickets() === 0) {
+    if (!ev.is_purchasable || this.totalSelectedTickets() === 0 || this.submittingReservation()) {
       return;
     }
 
@@ -552,12 +579,41 @@ export class PublicEventDetailPage implements OnInit {
       return;
     }
 
-    // Note: Phase 6 POST /api/v1/reservations submits only { ticket_category_id, quantity };
-    // PostgreSQL authoritatively validates availability and calculates order totals.
-    this.toastService.success(
-      'Selection Ready for Checkout',
-      `Selected ${this.totalSelectedTickets()} ticket(s) totaling ${formatMinorUnitsToCurrency(this.totalSelectedAmountMinorUnits(), ev.currency)}. Reservation checkout will connect in Phase 6.`,
-    );
+    this.conflictBanner.set(null);
+    this.submittingReservation.set(true);
+
+    const items = this.selectedLines().map((line) => ({
+      ticket_category_id: line.category.id,
+      quantity: line.quantity,
+    }));
+
+    this.reservationService
+      .createReservation({
+        event_id: ev.id,
+        items,
+      })
+      .pipe(
+        finalize(() => this.submittingReservation.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (created) => {
+          this.toastService.success(
+            'Tickets Reserved',
+            'Your temporary hold is active. Complete checkout before the timer expires.',
+          );
+          void this.router.navigate(['/customer/checkout', created.id]);
+        },
+        error: (err: unknown) => {
+          const apiErr = extractApiError(err);
+          if (apiErr.status === 409) {
+            this.conflictBanner.set(apiErr.message);
+            this.reloadTrigger$.next();
+            return;
+          }
+          this.toastService.error('Reservation Failed', apiErr.message);
+        },
+      });
   }
 
   protected categoryLabel(category: string): string {

@@ -22,8 +22,10 @@ type Config struct {
 	RefreshTokenTTLDays   int      `env:"REFRESH_TOKEN_TTL_DAYS" envDefault:"7"`
 	CORSAllowedOrigins    []string `env:"CORS_ALLOWED_ORIGINS" envDefault:"http://localhost:4200"`
 
-	ReservationTTLMinutes int    `env:"RESERVATION_TTL_MINUTES" envDefault:"10"`
-	DefaultCurrency       string `env:"DEFAULT_CURRENCY" envDefault:"ETB"`
+	ReservationTTLMinutes             int    `env:"RESERVATION_TTL_MINUTES" envDefault:"10"`
+	ReservationSweeperIntervalSeconds int    `env:"RESERVATION_SWEEPER_INTERVAL_SECONDS" envDefault:"30"`
+	ReservationRateLimitPerMin        int    `env:"RESERVATION_RATE_LIMIT_PER_MIN" envDefault:"30"`
+	DefaultCurrency                   string `env:"DEFAULT_CURRENCY" envDefault:"ETB"`
 
 	CookieSecure  bool `env:"COOKIE_SECURE" envDefault:"false"`
 	EnableSwagger bool `env:"ENABLE_SWAGGER" envDefault:"true"`
@@ -121,6 +123,14 @@ func (c *Config) Validate() error {
 
 	if c.ReservationTTLMinutes <= 0 {
 		return fmt.Errorf("RESERVATION_TTL_MINUTES must be greater than zero")
+	}
+
+	if c.ReservationSweeperIntervalSeconds <= 0 {
+		return fmt.Errorf("RESERVATION_SWEEPER_INTERVAL_SECONDS must be greater than zero")
+	}
+
+	if c.ReservationRateLimitPerMin <= 0 {
+		return fmt.Errorf("RESERVATION_RATE_LIMIT_PER_MIN must be greater than zero")
 	}
 
 	if len(c.DefaultCurrency) != 3 ||

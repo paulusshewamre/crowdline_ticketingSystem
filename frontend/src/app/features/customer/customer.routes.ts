@@ -12,12 +12,10 @@ export const CUSTOMER_ROUTES: Routes = [
       portal: 'Customer Portal',
       title: 'Checkout & SkyPay Payment',
       description: 'Complete your ticket reservation before the timer expires.',
-      backLink: '/customer/orders',
-      backLabel: 'View Orders',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/customer-checkout/customer-checkout-page').then(
+        (m) => m.CustomerCheckoutPage,
       ),
   },
   {

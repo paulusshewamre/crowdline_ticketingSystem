@@ -254,3 +254,18 @@ type TicketCategoryRepository interface {
 	HasHistoricalReferences(ctx context.Context, categoryID uuid.UUID) (bool, error)
 	DeleteByIDAndEventID(ctx context.Context, id, eventID uuid.UUID) error
 }
+
+// ReservationRepository defines persistence and inventory-hold operations for `reservations` and `reservation_items`.
+type ReservationRepository interface {
+	CreateWithItems(ctx context.Context, reservation *models.Reservation, items []models.ReservationItem) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Reservation, error)
+	GetByIDForUpdate(ctx context.Context, id uuid.UUID) (*models.Reservation, error)
+	GetDetailByID(ctx context.Context, id uuid.UUID) (*models.Reservation, error)
+	ListItemsByReservationID(ctx context.Context, reservationID uuid.UUID) ([]models.ReservationItem, error)
+	UpdateStatus(ctx context.Context, id uuid.UUID, status models.ReservationStatus) error
+	LockCategoriesByIDsForUpdate(ctx context.Context, eventID uuid.UUID, categoryIDs []uuid.UUID) ([]models.TicketCategory, error)
+	IncrementReservedQuantity(ctx context.Context, categoryID uuid.UUID, delta int) error
+	DecrementReservedQuantity(ctx context.Context, categoryID uuid.UUID, delta int) error
+	LockAndCheckBlockingOrderForReservation(ctx context.Context, reservationID uuid.UUID) (bool, error)
+	ExpireOverdueBatch(ctx context.Context, now time.Time, batchSize int) (int64, error)
+}

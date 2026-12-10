@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"os"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -328,4 +329,331 @@ func TestEventAndCategoryRepositories_PostgreSQL(t *testing.T) {
 	var usedStatus string
 	require.NoError(t, db.Raw(`SELECT status FROM tickets WHERE id = ?`, usedTicket).Scan(&usedStatus).Error)
 	require.Equal(t, "USED", usedStatus)
+}
+
+// queryBackendPID returns the PostgreSQL backend process ID for the connection bound to ctx.
+func queryBackendPID(ctx context.Context, fallbackDB *gorm.DB) (int, error) {
+	var pid int
+	err := database.DBFromContext(ctx, fallbackDB).Raw("SELECT pg_backend_pid()").Scan(&pid).Error
+	return pid, err
+}
+
+func TestEnforceEventCapacity_TwoConnections_PostgreSQL(t *testing.T) {
+	db := setupEventRepoTestDB(t)
+	ctx := context.Background()
+
+	eventRepo := NewEventRepository(db)
+	catRepo := NewTicketCategoryRepository(db)
+	txMgr := database.NewTransactionManager(db)
+
+	_, orgID := seedApprovedOrganizer(t, db, "cap-barrier")
+
+	t.Run("concurrent category creation across two distinct DB connections cannot exceed event capacity", func(t *testing.T) {
+		event := &models.Event{
+			OrganizerID: orgID,
+			Name:        "Capacity Barrier Create Event",
+			Category:    models.EventCategoryConcert,
+			Description: "Testing two-connection READ COMMITTED capacity trigger.",
+			StartDate:   time.Now().UTC().Add(48 * time.Hour),
+			Location:    "Addis Ababa",
+			Capacity:    100,
+		}
+		event.Status = models.EventStatusDraft
+		require.NoError(t, eventRepo.Create(ctx, event))
+
+		var connsReady sync.WaitGroup
+		connsReady.Add(2)
+		startRace := make(chan struct{})
+
+		var wg sync.WaitGroup
+		errs := make([]error, 2)
+		pids := make([]int, 2)
+
+		for i := 0; i < 2; i++ {
+			wg.Add(1)
+			go func(idx int) {
+				defer wg.Done()
+				errs[idx] = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
+					pid, err := queryBackendPID(txCtx, db)
+					if err != nil {
+						connsReady.Done()
+						return err
+					}
+					pids[idx] = pid
+					connsReady.Done()
+					<-startRace
+
+					evLocked, err := eventRepo.GetByIDForUpdate(txCtx, event.ID)
+					if err != nil {
+						return err
+					}
+					allocated, err := catRepo.SumAllocatedByEventID(txCtx, event.ID)
+					if err != nil {
+						return err
+					}
+					if allocated+60 > int64(evLocked.Capacity) {
+						return domain.NewError(domain.ErrConflict, "CAPACITY_EXCEEDED", "exceeds capacity", nil)
+					}
+					return catRepo.Create(txCtx, &models.TicketCategory{
+						EventID:       event.ID,
+						Name:          "Tier-" + uuid.NewString()[:8],
+						Description:   "Concurrent tier",
+						Price:         "500.00",
+						Currency:      "ETB",
+						TotalQuantity: 60,
+						IsActive:      true,
+					})
+				})
+			}(i)
+		}
+
+		connsReady.Wait()
+		close(startRace)
+		wg.Wait()
+
+		require.NotZero(t, pids[0])
+		require.NotZero(t, pids[1])
+		require.NotEqual(t, pids[0], pids[1], "expected two distinct PostgreSQL backend connections")
+
+		successCount := 0
+		conflictCount := 0
+		for _, err := range errs {
+			if err == nil {
+				successCount++
+			} else {
+				require.ErrorIs(t, err, domain.ErrConflict)
+				conflictCount++
+			}
+		}
+		require.Equal(t, 1, successCount)
+		require.Equal(t, 1, conflictCount)
+
+		finalAllocated, err := catRepo.SumAllocatedByEventID(ctx, event.ID)
+		require.NoError(t, err)
+		require.Equal(t, int64(60), finalAllocated)
+	})
+
+	t.Run("concurrent category updates across two distinct DB connections cannot exceed event capacity", func(t *testing.T) {
+		event := &models.Event{
+			OrganizerID: orgID,
+			Name:        "Capacity Barrier Update Event",
+			Category:    models.EventCategoryConference,
+			Description: "Testing concurrent category total_quantity updates.",
+			StartDate:   time.Now().UTC().Add(72 * time.Hour),
+			Location:    "Science Museum",
+			Capacity:    100,
+		}
+		event.Status = models.EventStatusDraft
+		require.NoError(t, eventRepo.Create(ctx, event))
+
+		catA := &models.TicketCategory{
+			EventID:       event.ID,
+			Name:          "Alpha",
+			Description:   "Tier A",
+			Price:         "300.00",
+			Currency:      "ETB",
+			TotalQuantity: 40,
+			IsActive:      true,
+		}
+		catB := &models.TicketCategory{
+			EventID:       event.ID,
+			Name:          "Beta",
+			Description:   "Tier B",
+			Price:         "600.00",
+			Currency:      "ETB",
+			TotalQuantity: 40,
+			IsActive:      true,
+		}
+		require.NoError(t, catRepo.Create(ctx, catA))
+		require.NoError(t, catRepo.Create(ctx, catB))
+
+		var connsReady sync.WaitGroup
+		connsReady.Add(2)
+		startRace := make(chan struct{})
+
+		var wg sync.WaitGroup
+		errs := make([]error, 2)
+		pids := make([]int, 2)
+		targets := []*models.TicketCategory{catA, catB}
+
+		for i := 0; i < 2; i++ {
+			wg.Add(1)
+			go func(idx int) {
+				defer wg.Done()
+				errs[idx] = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
+					pid, err := queryBackendPID(txCtx, db)
+					if err != nil {
+						connsReady.Done()
+						return err
+					}
+					pids[idx] = pid
+					connsReady.Done()
+					<-startRace
+
+					evLocked, err := eventRepo.GetByIDForUpdate(txCtx, event.ID)
+					if err != nil {
+						return err
+					}
+					catLocked, err := catRepo.GetByIDAndEventIDForUpdate(txCtx, targets[idx].ID, event.ID)
+					if err != nil {
+						return err
+					}
+					allocated, err := catRepo.SumAllocatedByEventID(txCtx, event.ID)
+					if err != nil {
+						return err
+					}
+					if allocated-int64(catLocked.TotalQuantity)+60 > int64(evLocked.Capacity) {
+						return domain.NewError(domain.ErrConflict, "CAPACITY_EXCEEDED", "exceeds capacity", nil)
+					}
+					catLocked.TotalQuantity = 60
+					_, err = catRepo.Update(txCtx, catLocked)
+					return err
+				})
+			}(i)
+		}
+
+		connsReady.Wait()
+		close(startRace)
+		wg.Wait()
+
+		require.NotZero(t, pids[0])
+		require.NotZero(t, pids[1])
+		require.NotEqual(t, pids[0], pids[1], "expected two distinct PostgreSQL backend connections")
+
+		successCount := 0
+		conflictCount := 0
+		for _, err := range errs {
+			if err == nil {
+				successCount++
+			} else {
+				require.ErrorIs(t, err, domain.ErrConflict)
+				conflictCount++
+			}
+		}
+		require.Equal(t, 1, successCount)
+		require.Equal(t, 1, conflictCount)
+
+		finalAllocated, err := catRepo.SumAllocatedByEventID(ctx, event.ID)
+		require.NoError(t, err)
+		require.Equal(t, int64(100), finalAllocated)
+	})
+
+	t.Run("event capacity reduction racing with category creation across two distinct DB connections", func(t *testing.T) {
+		event := &models.Event{
+			OrganizerID: orgID,
+			Name:        "Capacity Reduction Race Event",
+			Category:    models.EventCategoryFestival,
+			Description: "Testing trg_events_enforce_event_capacity vs trg_ticket_categories_enforce_event_capacity.",
+			StartDate:   time.Now().UTC().Add(96 * time.Hour),
+			Location:    "Ghion Grounds",
+			Capacity:    100,
+		}
+		event.Status = models.EventStatusDraft
+		require.NoError(t, eventRepo.Create(ctx, event))
+
+		require.NoError(t, catRepo.Create(ctx, &models.TicketCategory{
+			EventID:       event.ID,
+			Name:          "Existing",
+			Description:   "Initial 50",
+			Price:         "200.00",
+			Currency:      "ETB",
+			TotalQuantity: 50,
+			IsActive:      true,
+		}))
+
+		var connsReady sync.WaitGroup
+		connsReady.Add(2)
+		startRace := make(chan struct{})
+
+		var wg sync.WaitGroup
+		var reduceErr, createErr error
+		pids := make([]int, 2)
+
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			reduceErr = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
+				pid, err := queryBackendPID(txCtx, db)
+				if err != nil {
+					connsReady.Done()
+					return err
+				}
+				pids[0] = pid
+				connsReady.Done()
+				<-startRace
+
+				evLocked, err := eventRepo.GetByIDForUpdate(txCtx, event.ID)
+				if err != nil {
+					return err
+				}
+				allocated, err := catRepo.SumAllocatedByEventID(txCtx, event.ID)
+				if err != nil {
+					return err
+				}
+				if int64(70) < allocated {
+					return domain.NewError(domain.ErrConflict, "CAPACITY_EXCEEDED", "below allocated", nil)
+				}
+				evLocked.Capacity = 70
+				_, err = eventRepo.Update(txCtx, evLocked)
+				return err
+			})
+		}()
+
+		go func() {
+			defer wg.Done()
+			createErr = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
+				pid, err := queryBackendPID(txCtx, db)
+				if err != nil {
+					connsReady.Done()
+					return err
+				}
+				pids[1] = pid
+				connsReady.Done()
+				<-startRace
+
+				evLocked, err := eventRepo.GetByIDForUpdate(txCtx, event.ID)
+				if err != nil {
+					return err
+				}
+				allocated, err := catRepo.SumAllocatedByEventID(txCtx, event.ID)
+				if err != nil {
+					return err
+				}
+				if allocated+40 > int64(evLocked.Capacity) {
+					return domain.NewError(domain.ErrConflict, "CAPACITY_EXCEEDED", "exceeds capacity", nil)
+				}
+				return catRepo.Create(txCtx, &models.TicketCategory{
+					EventID:       event.ID,
+					Name:          "Second",
+					Description:   "Additional 40",
+					Price:         "350.00",
+					Currency:      "ETB",
+					TotalQuantity: 40,
+					IsActive:      true,
+				})
+			})
+		}()
+
+		connsReady.Wait()
+		close(startRace)
+		wg.Wait()
+
+		require.NotZero(t, pids[0])
+		require.NotZero(t, pids[1])
+		require.NotEqual(t, pids[0], pids[1], "expected two distinct PostgreSQL backend connections")
+
+		require.True(t, (reduceErr == nil) != (createErr == nil), "expected exactly one winner: reduceErr=%v createErr=%v", reduceErr, createErr)
+		if reduceErr != nil {
+			require.ErrorIs(t, reduceErr, domain.ErrConflict)
+		}
+		if createErr != nil {
+			require.ErrorIs(t, createErr, domain.ErrConflict)
+		}
+
+		finalEv, err := eventRepo.GetByID(ctx, event.ID)
+		require.NoError(t, err)
+		finalAllocated, err := catRepo.SumAllocatedByEventID(ctx, event.ID)
+		require.NoError(t, err)
+		require.LessOrEqual(t, finalAllocated, int64(finalEv.Capacity))
+	})
 }

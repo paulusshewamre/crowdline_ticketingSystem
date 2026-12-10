@@ -42,6 +42,13 @@ func translateEventPGError(err error) error {
 					"A ticket category with this name already exists for this event",
 					nil,
 				)
+			case "uq_reservation_items_reservation_category":
+				return domain.NewError(
+					domain.ErrConflict,
+					"DUPLICATE_RESERVATION_CATEGORY",
+					"Duplicate ticket category in reservation",
+					nil,
+				)
 			case "uq_event_images_primary":
 				return domain.NewError(
 					domain.ErrConflict,

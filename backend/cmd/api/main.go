@@ -32,6 +32,7 @@ import (
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
 	"daftech/backend/internal/integrations/storage"
+	"daftech/backend/internal/jobs"
 	"daftech/backend/internal/middleware"
 	"daftech/backend/internal/models"
 	"daftech/backend/internal/repositories"
@@ -44,21 +45,27 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
-const defaultAuthRateLimitPerMinute = 20
+const (
+	defaultAuthRateLimitPerMinute     = 20
+	defaultReservationTTLMinutes      = 10
+	defaultReservationRateLimitPerMin = 30
+)
 
 // RouterOptions configures HTTP middleware, security policies, and route dependencies.
 type RouterOptions struct {
-	DB                    *gorm.DB
-	Logger                *slog.Logger
-	EnableSwagger         bool
-	CookieSecure          bool
-	JWTSecret             string
-	AccessTokenTTLMinutes int
-	RefreshTokenTTLDays   int
-	CORSAllowedOrigins    []string
-	UploadDir             string
-	DefaultCurrency       string
-	AuthRateLimitPerMin   int
+	DB                         *gorm.DB
+	Logger                     *slog.Logger
+	EnableSwagger              bool
+	CookieSecure               bool
+	JWTSecret                  string
+	AccessTokenTTLMinutes      int
+	RefreshTokenTTLDays        int
+	CORSAllowedOrigins         []string
+	UploadDir                  string
+	DefaultCurrency            string
+	AuthRateLimitPerMin        int
+	ReservationTTLMinutes      int
+	ReservationRateLimitPerMin int
 }
 
 func main() {
@@ -119,17 +126,19 @@ func run() error {
 	logger.Info("database connected successfully")
 
 	router, err := newRouterWithOptions(RouterOptions{
-		DB:                    db,
-		Logger:                logger,
-		EnableSwagger:         cfg.EnableSwagger,
-		CookieSecure:          cfg.CookieSecure,
-		JWTSecret:             cfg.JWTSecret,
-		AccessTokenTTLMinutes: cfg.AccessTokenTTLMinutes,
-		RefreshTokenTTLDays:   cfg.RefreshTokenTTLDays,
-		CORSAllowedOrigins:    cfg.CORSAllowedOrigins,
-		UploadDir:             cfg.UploadDir,
-		DefaultCurrency:       cfg.DefaultCurrency,
-		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
+		DB:                         db,
+		Logger:                     logger,
+		EnableSwagger:              cfg.EnableSwagger,
+		CookieSecure:               cfg.CookieSecure,
+		JWTSecret:                  cfg.JWTSecret,
+		AccessTokenTTLMinutes:      cfg.AccessTokenTTLMinutes,
+		RefreshTokenTTLDays:        cfg.RefreshTokenTTLDays,
+		CORSAllowedOrigins:         cfg.CORSAllowedOrigins,
+		UploadDir:                  cfg.UploadDir,
+		DefaultCurrency:            cfg.DefaultCurrency,
+		AuthRateLimitPerMin:        defaultAuthRateLimitPerMinute,
+		ReservationTTLMinutes:      cfg.ReservationTTLMinutes,
+		ReservationRateLimitPerMin: cfg.ReservationRateLimitPerMin,
 	})
 	if err != nil {
 		logger.Error("router initialization failed", "error", err)
@@ -146,6 +155,20 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
+	sweeperTxManager := database.NewTransactionManager(db)
+	sweeperResRepo := repositories.NewReservationRepository(db)
+	sweeper, err := jobs.NewReservationExpirySweeper(
+		sweeperTxManager,
+		sweeperResRepo,
+		time.Duration(cfg.ReservationSweeperIntervalSeconds)*time.Second,
+		100,
+	)
+	if err != nil {
+		logger.Error("reservation expiry sweeper initialization failed", "error", err)
+		return err
+	}
+	sweeper.SetLogger(logger)
+
 	// Listen for operating system shutdown signals.
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -153,6 +176,13 @@ func run() error {
 		syscall.SIGTERM,
 	)
 	defer stop()
+
+	sweeperCtx, cancelSweeper := context.WithCancel(context.Background())
+	defer func() {
+		cancelSweeper()
+		sweeper.Wait()
+	}()
+	sweeper.Start(sweeperCtx)
 
 	serverErrors := make(chan error, 1)
 
@@ -205,6 +235,10 @@ func run() error {
 		return err
 	}
 
+	cancelSweeper()
+	sweeper.Wait()
+	logger.Info("reservation expiry sweeper stopped gracefully")
+
 	logger.Info("HTTP server stopped gracefully")
 
 	return nil
@@ -216,17 +250,19 @@ func newRouter(
 	enableSwagger bool,
 ) (*gin.Engine, error) {
 	return newRouterWithOptions(RouterOptions{
-		DB:                    db,
-		Logger:                logger,
-		EnableSwagger:         enableSwagger,
-		CookieSecure:          false,
-		JWTSecret:             "test-only-fallback-secret-0123456789abcdef",
-		AccessTokenTTLMinutes: 15,
-		RefreshTokenTTLDays:   7,
-		CORSAllowedOrigins:    []string{"http://localhost:4200"},
-		AuthRateLimitPerMin:   defaultAuthRateLimitPerMinute,
-		UploadDir:             filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
-		DefaultCurrency:       "ETB",
+		DB:                         db,
+		Logger:                     logger,
+		EnableSwagger:              enableSwagger,
+		CookieSecure:               false,
+		JWTSecret:                  "test-only-fallback-secret-0123456789abcdef",
+		AccessTokenTTLMinutes:      15,
+		RefreshTokenTTLDays:        7,
+		CORSAllowedOrigins:         []string{"http://localhost:4200"},
+		AuthRateLimitPerMin:        defaultAuthRateLimitPerMinute,
+		UploadDir:                  filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
+		DefaultCurrency:            "ETB",
+		ReservationTTLMinutes:      defaultReservationTTLMinutes,
+		ReservationRateLimitPerMin: defaultReservationRateLimitPerMin,
 	})
 }
 
@@ -242,6 +278,12 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	}
 	if opts.AuthRateLimitPerMin <= 0 {
 		opts.AuthRateLimitPerMin = defaultAuthRateLimitPerMinute
+	}
+	if opts.ReservationTTLMinutes <= 0 {
+		opts.ReservationTTLMinutes = defaultReservationTTLMinutes
+	}
+	if opts.ReservationRateLimitPerMin <= 0 {
+		opts.ReservationRateLimitPerMin = defaultReservationRateLimitPerMin
 	}
 	if strings.TrimSpace(opts.DefaultCurrency) == "" {
 		opts.DefaultCurrency = "ETB"
@@ -348,9 +390,26 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	userHandler := handlers.NewUserHandler(userService)
 	organizerHandler := handlers.NewOrganizerHandler(organizerService, storageSvc)
 	notificationHandler := handlers.NewNotificationHandler(notificationService)
+	reservationRepo := repositories.NewReservationRepository(opts.DB)
+	reservationService, err := services.NewReservationService(
+		txManager,
+		userRepo,
+		eventRepo,
+		reservationRepo,
+		auditRepo,
+		time.Duration(opts.ReservationTTLMinutes)*time.Minute,
+		opts.DefaultCurrency,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize reservation service: %w", err)
+	}
+	reservationService.SetLogger(opts.Logger)
+
 	eventHandler := handlers.NewEventHandler(eventService, storageSvc)
+	reservationHandler := handlers.NewReservationHandler(reservationService)
 
 	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
+	reservationRateLimiter := middleware.NewRateLimiter(opts.ReservationRateLimitPerMin, time.Minute)
 	jwtAuth := middleware.JWTAuth(jwtManager, userRepo)
 	optionalJWTAuth := middleware.OptionalJWTAuth(jwtManager, userRepo)
 	requireApprovedOrg := middleware.RequireApprovedOrganizer(organizerRepo)
@@ -470,6 +529,15 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			adminGroup.PATCH("/events/:id/reject", eventHandler.AdminRejectEvent)
 			adminGroup.PATCH("/events/:id/suspend", eventHandler.AdminSuspendEvent)
 			adminGroup.PATCH("/events/:id/unsuspend", eventHandler.AdminUnsuspendEvent)
+		}
+
+		// Customer ticket reservations (FR-08, FR-09, BR-02, BR-08)
+		reservationsGroup := v1.Group("/reservations")
+		reservationsGroup.Use(jwtAuth, middleware.RequireRole(models.RoleCustomer))
+		{
+			reservationsGroup.POST("", reservationRateLimiter.Middleware(), reservationHandler.CreateReservation)
+			reservationsGroup.GET("/:id", reservationHandler.GetReservation)
+			reservationsGroup.DELETE("/:id", reservationHandler.CancelReservation)
 		}
 
 		notificationsGroup := v1.Group("/notifications")
