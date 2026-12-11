@@ -48,5 +48,63 @@ services:
       retries: 10
       start_period: 10s
 
+  migrate:
+    image: migrate/migrate:v4.18.2
+    profiles: ["fullstack"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend/migrations:/migrations:ro,Z
+    command:
+      - -path=/migrations
+      - -database=postgres://${POSTGRES_USER:-daftech}:${POSTGRES_PASSWORD:-daftech_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
+      - up
+    restart: "no"
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    profiles: ["fullstack"]
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      APP_PORT: 8080
+      DATABASE_URL: postgres://daftech_app:${DAFTECH_APP_PASSWORD:-daftech_app_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:-replace-this-local-fullstack-jwt-secret-min-32-chars}
+      QR_HMAC_SECRETS: ${QR_HMAC_SECRETS:-v1:replace-this-local-fullstack-qr-hmac-secret}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ENABLE_SWAGGER: ${ENABLE_SWAGGER:-false}
+      SKYPAY_MODE: ${SKYPAY_MODE:-mock}
+      SKYPAY_BASE_URL: ${SKYPAY_BASE_URL:-https://sandbox.skypay.local}
+      SKYPAY_MERCHANT_ID: ${SKYPAY_MERCHANT_ID:-daftech-local-merchant}
+      SKYPAY_API_KEY: ${SKYPAY_API_KEY:-daftech-local-api-key}
+      SKYPAY_CALLBACK_SECRET: ${SKYPAY_CALLBACK_SECRET:-daftech-local-callback-secret}
+      DEFAULT_GLOBAL_COMMISSION_RATE: ${DEFAULT_GLOBAL_COMMISSION_RATE:-5.00}
+      DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-ETB}
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - daftech_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    profiles: ["fullstack"]
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8081}:8080"
+
 volumes:
   daftech_postgres_data:
+  daftech_uploads:

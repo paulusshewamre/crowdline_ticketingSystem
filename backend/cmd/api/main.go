@@ -205,6 +205,24 @@ func run() error {
 	}
 	sweeper.SetLogger(logger)
 
+	orphanStore, err := storage.NewLocalStorageService(cfg.UploadDir)
+	if err != nil {
+		logger.Error("storage orphan sweeper store initialization failed", "error", err)
+		return err
+	}
+	orphanSweeper, err := jobs.NewStorageOrphanSweeper(
+		orphanStore,
+		repositories.NewStorageKeyLookupRepository(db),
+		time.Duration(cfg.StorageOrphanSweeperIntervalMinutes)*time.Minute,
+		time.Duration(cfg.StorageOrphanMinAgeHours)*time.Hour,
+		500,
+	)
+	if err != nil {
+		logger.Error("storage orphan sweeper initialization failed", "error", err)
+		return err
+	}
+	orphanSweeper.SetLogger(logger)
+
 	// Listen for operating system shutdown signals.
 	ctx, stop := signal.NotifyContext(
 		context.Background(),
@@ -217,8 +235,10 @@ func run() error {
 	defer func() {
 		cancelSweeper()
 		sweeper.Wait()
+		orphanSweeper.Wait()
 	}()
 	sweeper.Start(sweeperCtx)
+	orphanSweeper.Start(sweeperCtx)
 
 	serverErrors := make(chan error, 1)
 
@@ -273,7 +293,8 @@ func run() error {
 
 	cancelSweeper()
 	sweeper.Wait()
-	logger.Info("reservation expiry sweeper stopped gracefully")
+	orphanSweeper.Wait()
+	logger.Info("background sweepers stopped gracefully")
 
 	logger.Info("HTTP server stopped gracefully")
 

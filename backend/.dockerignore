@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+uploads/
+.git/
+tmp/
+*.log

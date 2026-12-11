@@ -76,6 +76,11 @@ type AuditLogQueryRepository interface {
 	List(ctx context.Context, filter AuditLogListFilter) ([]AuditLogRecord, int64, error)
 }
 
+// StorageKeyLookupRepository checks which storage keys are still referenced by active document/image rows (§18.2).
+type StorageKeyLookupRepository interface {
+	FilterExistingKeys(ctx context.Context, keys []string) (map[string]struct{}, error)
+}
+
 // OrganizerListFilter defines validated pagination and filter criteria for admin organizer queries.
 type OrganizerListFilter struct {
 	Status *models.ApprovalStatus

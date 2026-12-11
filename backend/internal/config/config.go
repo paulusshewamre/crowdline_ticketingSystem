@@ -36,6 +36,9 @@ type Config struct {
 
 	UploadDir string `env:"UPLOAD_DIR" envDefault:"./uploads"`
 
+	StorageOrphanSweeperIntervalMinutes int `env:"STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES" envDefault:"60"`
+	StorageOrphanMinAgeHours            int `env:"STORAGE_ORPHAN_MIN_AGE_HOURS" envDefault:"24"`
+
 	SkyPayMode           string `env:"SKYPAY_MODE" envDefault:"mock"`
 	SkyPayTimeoutSeconds int    `env:"SKYPAY_TIMEOUT_SECONDS" envDefault:"10"`
 	SkyPayBaseURL        string `env:"SKYPAY_BASE_URL"`
@@ -176,6 +179,15 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("SKYPAY_TIMEOUT_SECONDS must be greater than zero")
 	}
 
+	if strings.EqualFold(strings.TrimSpace(c.AppEnv), "production") {
+		if !c.CookieSecure {
+			return fmt.Errorf("COOKIE_SECURE must be true when APP_ENV=production")
+		}
+		if c.EnableSwagger {
+			return fmt.Errorf("ENABLE_SWAGGER must be false when APP_ENV=production")
+		}
+	}
+
 	if strings.EqualFold(strings.TrimSpace(c.AppEnv), "production") || c.SkyPayMode == "live" {
 		if strings.TrimSpace(c.SkyPayBaseURL) == "" {
 			return fmt.Errorf("SKYPAY_BASE_URL is required when APP_ENV=production or SKYPAY_MODE=live")
@@ -209,6 +221,19 @@ func (c *Config) Validate() error {
 
 	if strings.TrimSpace(c.UploadDir) == "" {
 		return fmt.Errorf("UPLOAD_DIR cannot be empty")
+	}
+
+	if c.StorageOrphanSweeperIntervalMinutes == 0 {
+		c.StorageOrphanSweeperIntervalMinutes = 60
+	}
+	if c.StorageOrphanSweeperIntervalMinutes < 0 {
+		return fmt.Errorf("STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES must be greater than zero")
+	}
+	if c.StorageOrphanMinAgeHours == 0 {
+		c.StorageOrphanMinAgeHours = 24
+	}
+	if c.StorageOrphanMinAgeHours < 0 {
+		return fmt.Errorf("STORAGE_ORPHAN_MIN_AGE_HOURS must be greater than zero")
 	}
 
 	if c.DBMaxOpenConns <= 0 {

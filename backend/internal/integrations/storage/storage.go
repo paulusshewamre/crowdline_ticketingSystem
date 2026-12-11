@@ -5,9 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
+	"time"
 
 	"daftech/backend/internal/domain"
 )
@@ -231,4 +234,73 @@ func (s *LocalStorageService) Delete(ctx context.Context, key string) error {
 	}
 
 	return nil
+}
+
+// ListKeysOlderThan scans rootDir without following symlinks and returns safe storage keys
+// for regular files whose modification time is at least minAge old (§18.2).
+func (s *LocalStorageService) ListKeysOlderThan(ctx context.Context, minAge time.Duration) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if minAge < 0 {
+		return nil, domain.NewError(domain.ErrValidation, "INVALID_MIN_AGE", "minAge cannot be negative", nil)
+	}
+
+	cutoff := time.Now().UTC().Add(-minAge)
+	var keys []string
+
+	walkErr := filepath.WalkDir(s.rootDir, func(path string, d fs.DirEntry, err error) error {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
+		if err != nil {
+			return err
+		}
+		if path == s.rootDir {
+			return nil
+		}
+
+		// Never traverse or index symlinks.
+		if d.Type()&os.ModeSymlink != 0 {
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.IsDir() {
+			return nil
+		}
+		if !d.Type().IsRegular() {
+			return nil
+		}
+
+		rel, relErr := filepath.Rel(s.rootDir, path)
+		if relErr != nil {
+			return relErr
+		}
+		key := filepath.ToSlash(rel)
+		if _, safeErr := s.resolveSafePath(key); safeErr != nil {
+			return nil
+		}
+
+		info, infoErr := d.Info()
+		if infoErr != nil {
+			if errors.Is(infoErr, os.ErrNotExist) {
+				return nil
+			}
+			return infoErr
+		}
+		if info.ModTime().UTC().After(cutoff) {
+			return nil
+		}
+
+		keys = append(keys, key)
+		return nil
+	})
+	if walkErr != nil {
+		return nil, fmt.Errorf("scan storage keys: %w", walkErr)
+	}
+
+	sort.Strings(keys)
+	return keys, nil
 }

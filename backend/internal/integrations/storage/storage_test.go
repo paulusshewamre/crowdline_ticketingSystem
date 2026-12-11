@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"daftech/backend/internal/domain"
 )
@@ -239,4 +240,48 @@ func (zeroReader) Read(p []byte) (int, error) {
 		p[i] = 0
 	}
 	return len(p), nil
+}
+
+func TestLocalStorageServiceListKeysOlderThan(t *testing.T) {
+	t.Parallel()
+	ctx := context.Background()
+
+	root := t.TempDir()
+	svc, err := NewLocalStorageService(root)
+	if err != nil {
+		t.Fatalf("NewLocalStorageService: %v", err)
+	}
+
+	oldKey := "events/old-doc.pdf"
+	newKey := "events/new-doc.pdf"
+	for _, k := range []string{oldKey, newKey} {
+		if _, err := svc.Save(ctx, k, bytes.NewReader([]byte("%PDF-1.7\nok"))); err != nil {
+			t.Fatalf("Save(%s): %v", k, err)
+		}
+	}
+
+	oldTime := time.Now().UTC().Add(-25 * time.Hour)
+	if err := os.Chtimes(filepath.Join(root, filepath.FromSlash(oldKey)), oldTime, oldTime); err != nil {
+		t.Fatalf("Chtimes: %v", err)
+	}
+
+	outsideFile := filepath.Join(t.TempDir(), "outside.pdf")
+	if err := os.WriteFile(outsideFile, []byte("secret"), 0o600); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	if err := os.Symlink(outsideFile, filepath.Join(root, "escape-link.pdf")); err != nil {
+		t.Fatalf("Symlink: %v", err)
+	}
+
+	keys, err := svc.ListKeysOlderThan(ctx, 24*time.Hour)
+	if err != nil {
+		t.Fatalf("ListKeysOlderThan: %v", err)
+	}
+	if len(keys) != 1 || keys[0] != oldKey {
+		t.Fatalf("expected [%s], got %v", oldKey, keys)
+	}
+
+	if _, err := svc.ListKeysOlderThan(ctx, -1*time.Second); !errors.Is(err, domain.ErrValidation) {
+		t.Fatalf("expected ErrValidation for negative minAge, got %v", err)
+	}
 }

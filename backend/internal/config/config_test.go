@@ -20,6 +20,10 @@ var managedEnvKeys = []string{
 	"COOKIE_SECURE",
 	"ENABLE_SWAGGER",
 	"UPLOAD_DIR",
+	"STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES",
+	"STORAGE_ORPHAN_MIN_AGE_HOURS",
+	"SKYPAY_MODE",
+	"SKYPAY_TIMEOUT_SECONDS",
 	"SKYPAY_BASE_URL",
 	"SKYPAY_MERCHANT_ID",
 	"SKYPAY_API_KEY",
@@ -262,6 +266,42 @@ func TestLoadValidationErrors(t *testing.T) {
 			overrides: map[string]string{"DB_CONN_MAX_IDLE_TIME_MINUTES": "0"},
 			wantSub:   "DB_CONN_MAX_IDLE_TIME_MINUTES",
 		},
+		{
+			name:      "negative STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES",
+			overrides: map[string]string{"STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES": "-1"},
+			wantSub:   "STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES",
+		},
+		{
+			name:      "negative STORAGE_ORPHAN_MIN_AGE_HOURS",
+			overrides: map[string]string{"STORAGE_ORPHAN_MIN_AGE_HOURS": "-1"},
+			wantSub:   "STORAGE_ORPHAN_MIN_AGE_HOURS",
+		},
+		{
+			name: "production requires COOKIE_SECURE=true",
+			overrides: map[string]string{
+				"APP_ENV":                "production",
+				"COOKIE_SECURE":          "false",
+				"ENABLE_SWAGGER":         "false",
+				"SKYPAY_BASE_URL":        "https://sandbox.skypay.et",
+				"SKYPAY_MERCHANT_ID":     "merch-1",
+				"SKYPAY_API_KEY":         "key-1",
+				"SKYPAY_CALLBACK_SECRET": "cb-secret-1",
+			},
+			wantSub: "COOKIE_SECURE must be true",
+		},
+		{
+			name: "production requires ENABLE_SWAGGER=false",
+			overrides: map[string]string{
+				"APP_ENV":                "production",
+				"COOKIE_SECURE":          "true",
+				"ENABLE_SWAGGER":         "true",
+				"SKYPAY_BASE_URL":        "https://sandbox.skypay.et",
+				"SKYPAY_MERCHANT_ID":     "merch-1",
+				"SKYPAY_API_KEY":         "key-1",
+				"SKYPAY_CALLBACK_SECRET": "cb-secret-1",
+			},
+			wantSub: "ENABLE_SWAGGER must be false",
+		},
 	}
 
 	for _, tc := range tests {
@@ -280,5 +320,26 @@ func TestLoadValidationErrors(t *testing.T) {
 				t.Fatalf("expected error containing %q, got %v", tc.wantSub, err)
 			}
 		})
+	}
+}
+
+func TestLoadValidProductionConfig(t *testing.T) {
+	envMap := validEnvBase()
+	envMap["APP_ENV"] = "production"
+	envMap["COOKIE_SECURE"] = "true"
+	envMap["ENABLE_SWAGGER"] = "false"
+	envMap["SKYPAY_MODE"] = "live"
+	envMap["SKYPAY_BASE_URL"] = "https://api.skypay.et"
+	envMap["SKYPAY_MERCHANT_ID"] = "merch-live"
+	envMap["SKYPAY_API_KEY"] = "key-live"
+	envMap["SKYPAY_CALLBACK_SECRET"] = "cb-secret-live"
+	isolateConfigEnv(t, envMap)
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("expected valid production config, got %v", err)
+	}
+	if cfg.StorageOrphanSweeperIntervalMinutes != 60 || cfg.StorageOrphanMinAgeHours != 24 {
+		t.Fatalf("unexpected storage sweeper defaults: interval=%d age=%d", cfg.StorageOrphanSweeperIntervalMinutes, cfg.StorageOrphanMinAgeHours)
 	}
 }
