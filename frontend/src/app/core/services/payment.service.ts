@@ -1,9 +1,17 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map, Observable } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { ApiSuccessResponse } from '../models/api-response.model';
+import {
+  ApiSuccessResponse,
+  PaginatedResult,
+  toPaginatedResult,
+} from '../models/api-response.model';
+import {
+  AdminPaymentListItem,
+  AdminPaymentListQuery,
+} from '../models/dashboard.model';
 import {
   InitiatePaymentRequest,
   InitiatePaymentResponse,
@@ -14,7 +22,8 @@ import {
 @Injectable({ providedIn: 'root' })
 export class PaymentService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl.replace(/\/+$/, '')}/payments`;
+  private readonly apiBase = environment.apiBaseUrl.replace(/\/+$/, '');
+  private readonly baseUrl = `${this.apiBase}/payments`;
 
   initiatePayment(
     payload: InitiatePaymentRequest,
@@ -55,5 +64,38 @@ export class PaymentService {
         },
       )
       .pipe(map((res) => res.data));
+  }
+
+  listAdminPayments(
+    query: AdminPaymentListQuery = {},
+  ): Observable<PaginatedResult<AdminPaymentListItem>> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    let params = new HttpParams()
+      .set('page', String(page))
+      .set('limit', String(limit));
+
+    if (query.status && query.status !== 'ALL') {
+      params = params.set('status', query.status);
+    }
+    if (query.order_id && query.order_id.trim() !== '') {
+      params = params.set('order_id', query.order_id.trim());
+    }
+    if (query.q && query.q.trim() !== '') {
+      params = params.set('q', query.q.trim());
+    }
+    if (query.from && query.from.trim() !== '') {
+      params = params.set('from', query.from.trim());
+    }
+    if (query.to && query.to.trim() !== '') {
+      params = params.set('to', query.to.trim());
+    }
+
+    return this.http
+      .get<ApiSuccessResponse<AdminPaymentListItem[]>>(
+        `${this.apiBase}/admin/payments`,
+        { params },
+      )
+      .pipe(map((res) => toPaginatedResult(res, page, limit)));
   }
 }

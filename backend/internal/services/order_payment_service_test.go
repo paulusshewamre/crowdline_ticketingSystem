@@ -961,3 +961,28 @@ func TestPaymentTimeoutRejectionAndCallbackGuards(t *testing.T) {
 		require.ErrorIs(t, err, domain.ErrUnauthorized)
 	})
 }
+
+func (r *memP7CommissionRepo) ListRules(_ context.Context, _ repositories.CommissionRuleListFilter) ([]repositories.CommissionRuleRecord, int64, error) {
+	return nil, 0, nil
+}
+func (r *memP7CommissionRepo) GetRuleByID(_ context.Context, _ uuid.UUID) (*repositories.CommissionRuleRecord, error) {
+	return nil, domain.ErrNotFound
+}
+func (r *memP7CommissionRepo) GetRuleByIDForUpdate(_ context.Context, _ uuid.UUID) (*models.CommissionRule, error) {
+	return nil, domain.ErrNotFound
+}
+func (r *memP7CommissionRepo) LockRuleTarget(_ context.Context, _ models.CommissionScopeType, _, _ *uuid.UUID) error {
+	return nil
+}
+func (r *memP7CommissionRepo) LockActiveRuleForTarget(_ context.Context, _ models.CommissionScopeType, _, _ *uuid.UUID) (*models.CommissionRule, error) {
+	return nil, nil
+}
+func (r *memP7CommissionRepo) DeactivateRule(_ context.Context, _ uuid.UUID) error { return nil }
+func (r *memP7CommissionRepo) ActivateRule(_ context.Context, _ uuid.UUID) error   { return nil }
+func (r *memP7CommissionRepo) CreateRule(_ context.Context, rule *models.CommissionRule) (*models.CommissionRule, error) {
+	return rule, nil
+}
+func (r *memP7CommissionRepo) UpdateRuleRate(_ context.Context, _ uuid.UUID, _ string) (*models.CommissionRule, error) {
+	return nil, domain.ErrNotFound
+}
+func (r *memP7CommissionRepo) CountActiveGlobalRules(_ context.Context) (int64, error) { return 1, nil }

@@ -1,5 +1,43 @@
 basePath: /
 definitions:
+  dto.AdminCustomerTicketMetrics:
+    properties:
+      active_customers:
+        type: integer
+      total_customers:
+        type: integer
+      total_tickets_sold:
+        type: integer
+      total_tickets_used:
+        type: integer
+    type: object
+  dto.AdminDashboardResponse:
+    properties:
+      currency:
+        type: string
+      customer_and_ticket_metrics:
+        $ref: '#/definitions/dto.AdminCustomerTicketMetrics'
+      event_counts:
+        $ref: '#/definitions/dto.OrganizerEventCounts'
+      filter:
+        $ref: '#/definitions/dto.DateRangeFilter'
+      organizer_counts:
+        $ref: '#/definitions/dto.AdminOrganizerCounts'
+      payment_and_financial_metrics:
+        $ref: '#/definitions/dto.AdminFinancialMetrics'
+      top_events:
+        items:
+          $ref: '#/definitions/dto.AdminTopEventRow'
+        type: array
+      top_organizers:
+        items:
+          $ref: '#/definitions/dto.AdminTopOrganizerRow'
+        type: array
+      volume_series:
+        items:
+          $ref: '#/definitions/dto.VolumeSeriesPoint'
+        type: array
+    type: object
   dto.AdminEventResponse:
     properties:
       allocated_quantity:
@@ -59,6 +97,103 @@ definitions:
       updated_at:
         type: string
     type: object
+  dto.AdminFinancialMetrics:
+    properties:
+      failed_payments:
+        type: integer
+      gross_transaction_volume:
+        type: string
+      net_organizer_payout_liability:
+        type: string
+      pending_or_unknown_payments:
+        type: integer
+      refund_required_orders:
+        type: integer
+      successful_payments:
+        type: integer
+      total_platform_commission:
+        type: string
+    type: object
+  dto.AdminOrganizerCounts:
+    properties:
+      approved:
+        type: integer
+      pending:
+        type: integer
+      rejected:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.AdminPaymentListItem:
+    properties:
+      amount:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      event_id:
+        type: string
+      event_name:
+        type: string
+      failure_reason:
+        type: string
+      id:
+        type: string
+      order_id:
+        type: string
+      order_number:
+        type: string
+      order_status:
+        $ref: '#/definitions/models.OrderStatus'
+      payment_reference:
+        type: string
+      provider:
+        type: string
+      provider_reference:
+        type: string
+      status:
+        $ref: '#/definitions/models.PaymentStatus'
+      verified_at:
+        type: string
+    type: object
+  dto.AdminTopEventRow:
+    properties:
+      capacity:
+        type: integer
+      checked_in_quantity:
+        type: integer
+      event_id:
+        type: string
+      event_name:
+        type: string
+      gross_volume:
+        type: string
+      location:
+        type: string
+      organization_name:
+        type: string
+      sold_quantity:
+        type: integer
+      status:
+        $ref: '#/definitions/models.EventStatus'
+    type: object
+  dto.AdminTopOrganizerRow:
+    properties:
+      approved_events:
+        type: integer
+      commission_amount:
+        type: string
+      gross_volume:
+        type: string
+      organization_name:
+        type: string
+      organizer_id:
+        type: string
+      tickets_sold:
+        type: integer
+    type: object
   dto.ApproveEventRequest:
     properties:
       comments:
@@ -69,6 +204,66 @@ definitions:
     properties:
       comments:
         maxLength: 1000
+        type: string
+    type: object
+  dto.AuditLogResponse:
+    properties:
+      action:
+        type: string
+      actor_email:
+        type: string
+      actor_name:
+        type: string
+      actor_role:
+        type: string
+      created_at:
+        type: string
+      details:
+        additionalProperties: {}
+        type: object
+      entity_id:
+        type: string
+      entity_type:
+        type: string
+      id:
+        type: string
+      ip_address:
+        type: string
+      user_id:
+        type: string
+    type: object
+  dto.CategorySalesPoint:
+    properties:
+      category_name:
+        type: string
+      gross_amount:
+        type: string
+      percentage:
+        type: string
+      tickets_sold:
+        type: integer
+    type: object
+  dto.CommissionRuleResponse:
+    properties:
+      created_at:
+        type: string
+      created_by:
+        type: string
+      event_id:
+        type: string
+      id:
+        type: string
+      is_active:
+        type: boolean
+      organizer_id:
+        type: string
+      rate:
+        type: string
+      scope_type:
+        $ref: '#/definitions/models.CommissionScopeType'
+      target_name:
+        type: string
+      updated_at:
         type: string
     type: object
   dto.CommissionSummaryResponse:
@@ -89,6 +284,20 @@ definitions:
         type: string
       organizer_net_amount:
         type: string
+    type: object
+  dto.CreateCommissionRuleRequest:
+    properties:
+      event_id:
+        type: string
+      organizer_id:
+        type: string
+      rate:
+        type: string
+      scope_type:
+        type: string
+    required:
+    - rate
+    - scope_type
     type: object
   dto.CreateEventRequest:
     properties:
@@ -199,6 +408,13 @@ definitions:
     - name
     - price
     - total_quantity
+    type: object
+  dto.DateRangeFilter:
+    properties:
+      from:
+        type: string
+      to:
+        type: string
     type: object
   dto.ErrorBody:
     properties:
@@ -375,6 +591,35 @@ definitions:
       updated_at:
         type: string
     type: object
+  dto.OrganizerDashboardResponse:
+    properties:
+      approval_status:
+        $ref: '#/definitions/models.ApprovalStatus'
+      currency:
+        type: string
+      event_counts:
+        $ref: '#/definitions/dto.OrganizerEventCounts'
+      event_performance:
+        items:
+          $ref: '#/definitions/dto.OrganizerEventPerformanceRow'
+        type: array
+      filter:
+        $ref: '#/definitions/dto.DateRangeFilter'
+      financials:
+        $ref: '#/definitions/dto.OrganizerFinancialMetrics'
+      organization_name:
+        type: string
+      recent_transactions:
+        items:
+          $ref: '#/definitions/dto.OrganizerRecentTransactionRow'
+        type: array
+      sales_by_category:
+        items:
+          $ref: '#/definitions/dto.CategorySalesPoint'
+        type: array
+      ticket_metrics:
+        $ref: '#/definitions/dto.OrganizerTicketMetrics'
+    type: object
   dto.OrganizerDocumentResponse:
     properties:
       document_type:
@@ -391,6 +636,42 @@ definitions:
         type: string
       uploaded_at:
         type: string
+    type: object
+  dto.OrganizerEventCounts:
+    properties:
+      approved:
+        type: integer
+      changes_requested:
+        type: integer
+      draft:
+        type: integer
+      pending_review:
+        type: integer
+      rejected:
+        type: integer
+      suspended:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.OrganizerEventPerformanceRow:
+    properties:
+      available_quantity:
+        type: integer
+      capacity:
+        type: integer
+      checked_in_quantity:
+        type: integer
+      event_id:
+        type: string
+      event_name:
+        type: string
+      net_revenue:
+        type: string
+      sold_quantity:
+        type: integer
+      status:
+        $ref: '#/definitions/models.EventStatus'
     type: object
   dto.OrganizerEventResponse:
     properties:
@@ -445,6 +726,17 @@ definitions:
       updated_at:
         type: string
     type: object
+  dto.OrganizerFinancialMetrics:
+    properties:
+      gross_sales_amount:
+        type: string
+      net_organizer_revenue:
+        type: string
+      platform_commission_amount:
+        type: string
+      successful_transactions:
+        type: integer
+    type: object
   dto.OrganizerOwnerSummary:
     properties:
       email:
@@ -492,6 +784,42 @@ definitions:
         type: string
       user_id:
         type: string
+    type: object
+  dto.OrganizerRecentTransactionRow:
+    properties:
+      category_summary:
+        type: string
+      commission_amount:
+        type: string
+      created_at:
+        type: string
+      event_id:
+        type: string
+      event_name:
+        type: string
+      gross_amount:
+        type: string
+      net_amount:
+        type: string
+      order_id:
+        type: string
+      order_number:
+        type: string
+      payment_reference:
+        type: string
+      status:
+        $ref: '#/definitions/models.OrderStatus'
+    type: object
+  dto.OrganizerTicketMetrics:
+    properties:
+      total_available:
+        type: integer
+      total_checked_in:
+        type: integer
+      total_reserved:
+        type: integer
+      total_sold:
+        type: integer
     type: object
   dto.Pagination:
     properties:
@@ -703,6 +1031,58 @@ definitions:
     required:
     - reason
     type: object
+  dto.ReportColumn:
+    properties:
+      key:
+        type: string
+      label:
+        type: string
+      type:
+        type: string
+    type: object
+  dto.ReportResponse:
+    properties:
+      columns:
+        items:
+          $ref: '#/definitions/dto.ReportColumn'
+        type: array
+      currency:
+        type: string
+      generated_at:
+        type: string
+      report_type:
+        $ref: '#/definitions/dto.ReportType'
+      rows:
+        items:
+          additionalProperties: {}
+          type: object
+        type: array
+      summary:
+        additionalProperties: {}
+        type: object
+      title:
+        type: string
+    type: object
+  dto.ReportType:
+    enum:
+    - organizers
+    - events
+    - ticket-sales
+    - transactions
+    - revenue
+    - commissions
+    - ticket-availability
+    - event-performance
+    type: string
+    x-enum-varnames:
+    - ReportTypeOrganizers
+    - ReportTypeEvents
+    - ReportTypeTicketSales
+    - ReportTypeTransactions
+    - ReportTypeRevenue
+    - ReportTypeCommissions
+    - ReportTypeTicketAvailability
+    - ReportTypeEventPerformance
   dto.RequestEventChangesRequest:
     properties:
       comments:
@@ -861,6 +1241,13 @@ definitions:
         maxLength: 1000
         type: string
     type: object
+  dto.UpdateCommissionRuleRequest:
+    properties:
+      is_active:
+        type: boolean
+      rate:
+        type: string
+    type: object
   dto.UpdateEventRequest:
     properties:
       capacity:
@@ -989,6 +1376,17 @@ definitions:
       ticket:
         $ref: '#/definitions/dto.TicketResponse'
     type: object
+  dto.VolumeSeriesPoint:
+    properties:
+      commission_amount:
+        type: string
+      date:
+        type: string
+      gross_volume:
+        type: string
+      successful_count:
+        type: integer
+    type: object
   handlers.healthData:
     properties:
       status:
@@ -1027,6 +1425,16 @@ definitions:
     - ApprovalStatusPending
     - ApprovalStatusApproved
     - ApprovalStatusRejected
+  models.CommissionScopeType:
+    enum:
+    - GLOBAL
+    - ORGANIZER
+    - EVENT
+    type: string
+    x-enum-varnames:
+    - CommissionScopeGlobal
+    - CommissionScopeOrganizer
+    - CommissionScopeEvent
   models.EventCategory:
     enum:
     - CONCERT
@@ -1135,6 +1543,267 @@ info:
   title: DAFTECH Event Ticketing Management System API
   version: "1.0"
 paths:
+  /api/v1/admin/audit-logs:
+    get:
+      parameters:
+      - description: Filter by entity type (e.g. event, organizer_profile, order,
+          payment, commission_rule, ticket, user)
+        in: query
+        name: entity_type
+        type: string
+      - description: Filter by action code (e.g. EVENT_SUSPENDED, COMMISSION_RULE_CREATED,
+          REFUND_RESOLVED)
+        in: query
+        name: action
+        type: string
+      - description: Filter by actor user UUID
+        in: query
+        name: user_id
+        type: string
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AuditLogResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Query the append-only audit trail chronologically with entity, action,
+        actor, and date filters
+      tags:
+      - Admin Audit Logs
+  /api/v1/admin/commission-rules:
+    get:
+      parameters:
+      - description: Filter by scope_type (GLOBAL, ORGANIZER, EVENT)
+        in: query
+        name: scope_type
+        type: string
+      - description: Filter by active state (true, false)
+        in: query
+        name: is_active
+        type: boolean
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.CommissionRuleResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List commission rules ordered by active status and recency
+      tags:
+      - Admin Commissions
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Commission rule specification
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateCommissionRuleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.CommissionRuleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a commission rule and atomically deactivate any prior active
+        rule for the same target
+      tags:
+      - Admin Commissions
+  /api/v1/admin/commission-rules/{id}:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Commission Rule UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated rate and/or active state
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateCommissionRuleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.CommissionRuleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update commission rule rate or active state
+      tags:
+      - Admin Commissions
+  /api/v1/admin/dashboard:
+    get:
+      parameters:
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.AdminDashboardResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Retrieve platform-wide operational, moderation, and financial monitoring
+        KPIs
+      tags:
+      - Admin Dashboard
   /api/v1/admin/events:
     get:
       parameters:
@@ -1851,6 +2520,146 @@ paths:
       summary: Reject a pending organizer application with reason (Admin only)
       tags:
       - Admin Organizers
+  /api/v1/admin/payments:
+    get:
+      parameters:
+      - description: Filter by payment status (INITIATING, PENDING, INITIATION_UNKNOWN,
+          SUCCESS, FAILED, CANCELLED)
+        in: query
+        name: status
+        type: string
+      - description: Filter by order UUID
+        in: query
+        name: order_id
+        type: string
+      - description: Search by payment reference, provider reference, order number,
+          or event name
+        in: query
+        name: q
+        type: string
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.AdminPaymentListItem'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List payment attempts across the platform for administrative monitoring
+        and reconciliation
+      tags:
+      - Admin Payments
+  /api/v1/admin/reports/{reportType}:
+    get:
+      parameters:
+      - description: Report slug (organizers, events, ticket-sales, transactions,
+          revenue, commissions, ticket-availability, event-performance)
+        in: path
+        name: reportType
+        required: true
+        type: string
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      - description: Filter by organizer profile UUID
+        in: query
+        name: organizer_id
+        type: string
+      - description: Filter by event UUID
+        in: query
+        name: event_id
+        type: string
+      - default: json
+        description: Output format (json, pdf, xlsx)
+        in: query
+        name: format
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ReportResponse'
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Run any of the 8 platform-wide SRS operational and financial reports
+      tags:
+      - Admin Reports
   /api/v1/admin/users:
     get:
       parameters:
@@ -3215,6 +4024,51 @@ paths:
         summary
       tags:
       - Orders
+  /api/v1/organizer/dashboard:
+    get:
+      parameters:
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrganizerDashboardResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Retrieve isolated KPIs, category sales, event performance, and recent
+        transactions for the authenticated organizer
+      tags:
+      - Organizer Dashboard
   /api/v1/organizer/events:
     get:
       parameters:
@@ -3363,6 +4217,80 @@ paths:
         at the event entrance
       tags:
       - Organizer Tickets
+  /api/v1/organizer/reports/{reportType}:
+    get:
+      parameters:
+      - description: Report slug (events, ticket-sales, transactions, revenue, commissions,
+          ticket-availability, event-performance)
+        in: path
+        name: reportType
+        required: true
+        type: string
+      - description: Start date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: from
+        type: string
+      - description: End date (YYYY-MM-DD or RFC3339 UTC)
+        in: query
+        name: to
+        type: string
+      - description: Filter by owned event UUID
+        in: query
+        name: event_id
+        type: string
+      - default: json
+        description: Output format (json, pdf, xlsx)
+        in: query
+        name: format
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ReportResponse'
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Run a date-filtered SRS report scoped strictly to the authenticated
+        approved organizer
+      tags:
+      - Organizer Reports
   /api/v1/organizers:
     post:
       consumes:

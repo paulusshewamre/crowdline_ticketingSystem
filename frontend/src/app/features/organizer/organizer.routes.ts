@@ -66,14 +66,9 @@ export const ORGANIZER_ROUTES: Routes = [
   {
     path: 'sales',
     canActivate: [approvedOrganizerGuard],
-    data: {
-      portal: 'Organizer Studio',
-      title: 'Sales & Transactions',
-      description: 'Review gross sales, commission deductions, and net earnings.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-sales/organizer-sales').then(
+        (m) => m.OrganizerSalesPage,
       ),
   },
   {
@@ -93,13 +88,11 @@ export const ORGANIZER_ROUTES: Routes = [
     path: 'reports',
     canActivate: [approvedOrganizerGuard],
     data: {
-      portal: 'Organizer Studio',
-      title: 'Organizer Reports & Exports',
-      description: 'Generate date-filtered event reports in PDF or Excel format.',
+      portal: 'organizer',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('../../shared/pages/reports-viewer/reports-viewer').then(
+        (m) => m.ReportsViewerPage,
       ),
   },
 ];

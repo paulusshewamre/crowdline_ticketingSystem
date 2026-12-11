@@ -23,6 +23,20 @@ const (
 	PaymentStatusCancelled         PaymentStatus = "CANCELLED"
 )
 
+func (s PaymentStatus) IsValid() bool {
+	switch s {
+	case PaymentStatusInitiating,
+		PaymentStatusPending,
+		PaymentStatusInitiationUnknown,
+		PaymentStatusSuccess,
+		PaymentStatusFailed,
+		PaymentStatusCancelled:
+		return true
+	default:
+		return false
+	}
+}
+
 // Payment maps to the `payments` table in migration 000001_initial_schema.
 type Payment struct {
 	ID                 uuid.UUID        `gorm:"type:uuid;default:gen_random_uuid();primaryKey" json:"id"`

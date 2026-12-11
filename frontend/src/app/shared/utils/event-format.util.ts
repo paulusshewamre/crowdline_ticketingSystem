@@ -195,3 +195,54 @@ export function resolveEventImageSrc(
   }
   return `${base}/${relativeOrFullUrl}`;
 }
+
+/**
+ * Formats an ISO-8601 UTC timestamp as compact local browser time `yyyy-MM-dd HH:mm`
+ * per DESIGN.md Section H for financial and audit tables.
+ */
+export function formatTableDateTime(isoDate: string | null | undefined): string {
+  if (!isoDate) {
+    return '—';
+  }
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+/**
+ * Formats a decimal percentage string or number (e.g. "5", "7.50") into `XX.XX%`.
+ */
+export function formatPercentValue(
+  rate: string | number | null | undefined,
+): string {
+  const minor = tryParseDecimalToMinorUnits(rate);
+  if (minor === null) {
+    return '—';
+  }
+  const sign = minor < 0 ? '-' : '';
+  const abs = Math.abs(minor);
+  const whole = Math.floor(abs / 100);
+  const cents = String(abs % 100).padStart(2, '0');
+  return `${sign}${whole}.${cents}%`;
+}
+
+/**
+ * Extracts a safe attachment filename from a Content-Disposition header or returns fallback.
+ */
+export function parseContentDispositionFilename(
+  headerValue: string | null | undefined,
+  fallback: string,
+): string {
+  if (!headerValue) {
+    return fallback;
+  }
+  const match = /filename\*?=(?:UTF-8''|")?([^";\r\n"]+)/i.exec(headerValue);
+  if (!match || !match[1]) {
+    return fallback;
+  }
+  const raw = match[1].trim().replace(/[/\\?%*:|"<>]/g, '-');
+  return raw || fallback;
+}

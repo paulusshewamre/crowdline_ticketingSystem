@@ -1,0 +1,229 @@
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  ElementRef,
+  input,
+  OnDestroy,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { Chart, ChartConfiguration, registerables } from 'chart.js';
+
+let chartRegistered = false;
+function ensureChartRegistered(): void {
+  if (!chartRegistered) {
+    Chart.register(...registerables);
+    chartRegistered = true;
+  }
+}
+
+export interface AnalyticsChartDataset {
+  label: string;
+  data: number[];
+  backgroundColor?: string | string[];
+  borderColor?: string | string[];
+  borderWidth?: number;
+}
+
+@Component({
+  selector: 'app-analytics-chart',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="space-y-3">
+      @if (labels().length === 0) {
+        <p class="py-8 text-center text-sm text-slate-500">
+          {{ emptyMessage() }}
+        </p>
+      } @else {
+        <div
+          class="relative w-full"
+          [style.height.px]="heightPx()"
+          [attr.aria-label]="ariaLabel()"
+          role="img"
+        >
+          <canvas #chartCanvas class="h-full w-full"></canvas>
+        </div>
+
+        @if (showFallbackTable() || !canvasRendered()) {
+          <div class="overflow-x-auto rounded-lg border border-slate-200">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th scope="col" class="px-3 py-2 text-left font-semibold">
+                    {{ categoryColumnLabel() }}
+                  </th>
+                  @for (ds of datasets(); track ds.label) {
+                    <th scope="col" class="px-3 py-2 text-right font-semibold">
+                      {{ ds.label }}
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                @for (label of labels(); track label; let idx = $index) {
+                  <tr>
+                    <td class="px-3 py-2 font-medium text-slate-800">
+                      {{ label }}
+                    </td>
+                    @for (ds of datasets(); track ds.label) {
+                      <td class="px-3 py-2 text-right text-slate-700 tabular-nums">
+                        {{ ds.data[idx] ?? 0 }}
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <table class="sr-only">
+            <caption>{{ ariaLabel() }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ categoryColumnLabel() }}</th>
+                @for (ds of datasets(); track ds.label) {
+                  <th scope="col">{{ ds.label }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (label of labels(); track label; let idx = $index) {
+                <tr>
+                  <td>{{ label }}</td>
+                  @for (ds of datasets(); track ds.label) {
+                    <td>{{ ds.data[idx] ?? 0 }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      }
+    </div>
+  `,
+})
+export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
+  readonly chartType = input<'bar' | 'doughnut' | 'line'>('bar');
+  readonly labels = input<string[]>([]);
+  readonly datasets = input<AnalyticsChartDataset[]>([]);
+  readonly heightPx = input<number>(240);
+  readonly ariaLabel = input<string>('Analytics chart');
+  readonly emptyMessage = input<string>('No chart data available for this range.');
+  readonly categoryColumnLabel = input<string>('Segment');
+  readonly currencyPrefix = input<string>('');
+  readonly showFallbackTable = input<boolean>(false);
+
+  private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
+  private readonly viewReady = signal(false);
+  protected readonly canvasRendered = signal(false);
+  private chartInstance: Chart | null = null;
+
+  constructor() {
+    effect(() => {
+      const ready = this.viewReady();
+      const canvas = this.canvasRef()?.nativeElement;
+      const type = this.chartType();
+      const labels = this.labels();
+      const datasets = this.datasets();
+      const prefix = this.currencyPrefix();
+
+      if (!ready || !canvas || labels.length === 0) {
+        this.destroyChart();
+        return;
+      }
+
+      this.renderChart(canvas, type, labels, datasets, prefix);
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.viewReady.set(true);
+  }
+
+  ngOnDestroy(): void {
+    this.destroyChart();
+  }
+
+  private renderChart(
+    canvas: HTMLCanvasElement,
+    type: 'bar' | 'doughnut' | 'line',
+    labels: string[],
+    datasets: AnalyticsChartDataset[],
+    currencyPrefix: string,
+  ): void {
+    this.destroyChart();
+    const ctx = canvas.getContext?.('2d');
+    if (!ctx) {
+      this.canvasRendered.set(false);
+      return;
+    }
+
+    ensureChartRegistered();
+
+    const config: ChartConfiguration = {
+      type,
+      data: {
+        labels,
+        datasets: datasets.map((d) => ({
+          ...d,
+          tension: type === 'line' ? 0.3 : undefined,
+        })),
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 12,
+              color: '#475569',
+              font: { size: 12 },
+            },
+          },
+          tooltip: {
+            callbacks: currencyPrefix
+              ? {
+                  label: (context) => {
+                    const num = Number(context.parsed?.y ?? context.parsed ?? 0);
+                    return `${context.dataset.label}: ${currencyPrefix} ${num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                  },
+                }
+              : undefined,
+          },
+        },
+        scales:
+          type === 'doughnut'
+            ? undefined
+            : {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: '#64748B', font: { size: 11 } },
+                },
+                y: {
+                  beginAtZero: true,
+                  grid: { color: '#E2E8F0' },
+                  ticks: { color: '#64748B', font: { size: 11 } },
+                },
+              },
+      },
+    };
+
+    try {
+      this.chartInstance = new Chart(ctx, config);
+      this.canvasRendered.set(true);
+    } catch {
+      this.canvasRendered.set(false);
+    }
+  }
+
+  private destroyChart(): void {
+    if (this.chartInstance) {
+      this.chartInstance.destroy();
+      this.chartInstance = null;
+    }
+  }
+}

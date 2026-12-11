@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -237,4 +238,103 @@ func (r *GORMPaymentRepository) UpdateVerificationResult(
 		return nil, domain.ErrNotFound
 	}
 	return r.GetByIDForUpdate(ctx, id)
+}
+
+func (r *GORMPaymentRepository) ListAdminPayments(ctx context.Context, filter AdminPaymentListFilter) ([]AdminPaymentRecord, int64, error) {
+	_, limit, offset, err := normalizePagination(filter.Page, filter.Limit)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	base := r.conn(ctx).
+		Table("payments AS p").
+		Joins("JOIN orders AS o ON o.id = p.order_id").
+		Joins("JOIN events AS ev ON ev.id = o.event_id")
+
+	if filter.Status != nil {
+		base = base.Where("p.status = ?", *filter.Status)
+	}
+	if filter.OrderID != nil {
+		base = base.Where("p.order_id = ?", *filter.OrderID)
+	}
+	if filter.From != nil {
+		base = base.Where("p.created_at >= ?", *filter.From)
+	}
+	if filter.To != nil {
+		base = base.Where("p.created_at <= ?", *filter.To)
+	}
+	if q := strings.TrimSpace(filter.Query); q != "" {
+		like := "%" + escapeLike(q) + "%"
+		base = base.Where(
+			`(p.payment_reference ILIKE ? ESCAPE '\' OR COALESCE(p.provider_reference, '') ILIKE ? ESCAPE '\' OR o.order_number ILIKE ? ESCAPE '\' OR ev.name ILIKE ? ESCAPE '\')`,
+			like, like, like, like,
+		)
+	}
+
+	var total int64
+	if err := base.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	type row struct {
+		ID                uuid.UUID            `gorm:"column:id"`
+		OrderID           uuid.UUID            `gorm:"column:order_id"`
+		Provider          string               `gorm:"column:provider"`
+		PaymentReference  string               `gorm:"column:payment_reference"`
+		ProviderReference *string              `gorm:"column:provider_reference"`
+		IdempotencyKey    string               `gorm:"column:idempotency_key"`
+		Amount            string               `gorm:"column:amount"`
+		Currency          string               `gorm:"column:currency"`
+		Status            models.PaymentStatus `gorm:"column:status"`
+		FailureReason     *string              `gorm:"column:failure_reason"`
+		VerifiedAt        *time.Time           `gorm:"column:verified_at"`
+		CreatedAt         time.Time            `gorm:"column:created_at"`
+		UpdatedAt         time.Time            `gorm:"column:updated_at"`
+		OrderNumber       string               `gorm:"column:order_number"`
+		OrderStatus       models.OrderStatus   `gorm:"column:order_status"`
+		EventID           uuid.UUID            `gorm:"column:event_id"`
+		EventName         string               `gorm:"column:event_name"`
+	}
+
+	var rows []row
+	err = base.
+		Select(`
+			p.id, p.order_id, p.provider, p.payment_reference, p.provider_reference,
+			p.idempotency_key, p.amount, p.currency, p.status, p.failure_reason,
+			p.verified_at, p.created_at, p.updated_at,
+			o.order_number, o.status AS order_status, ev.id AS event_id, ev.name AS event_name
+		`).
+		Order("p.created_at DESC, p.id DESC").
+		Limit(limit).
+		Offset(offset).
+		Scan(&rows).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	out := make([]AdminPaymentRecord, 0, len(rows))
+	for _, item := range rows {
+		out = append(out, AdminPaymentRecord{
+			Payment: models.Payment{
+				ID:                item.ID,
+				OrderID:           item.OrderID,
+				Provider:          item.Provider,
+				PaymentReference:  item.PaymentReference,
+				ProviderReference: item.ProviderReference,
+				IdempotencyKey:    item.IdempotencyKey,
+				Amount:            item.Amount,
+				Currency:          item.Currency,
+				Status:            item.Status,
+				FailureReason:     item.FailureReason,
+				VerifiedAt:        item.VerifiedAt,
+				CreatedAt:         item.CreatedAt,
+				UpdatedAt:         item.UpdatedAt,
+			},
+			OrderNumber: item.OrderNumber,
+			OrderStatus: item.OrderStatus,
+			EventID:     item.EventID,
+			EventName:   item.EventName,
+		})
+	}
+	return out, total, nil
 }

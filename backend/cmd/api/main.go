@@ -55,9 +55,13 @@ const (
 )
 
 var (
-	_ handlers.OrderService   = (*services.OrderService)(nil)
-	_ handlers.PaymentService = (*services.PaymentService)(nil)
-	_ handlers.TicketService  = (*services.TicketService)(nil)
+	_ handlers.OrderService           = (*services.OrderService)(nil)
+	_ handlers.PaymentService         = (*services.PaymentService)(nil)
+	_ handlers.TicketService          = (*services.TicketService)(nil)
+	_ handlers.CommissionAdminService = (*services.CommissionAdminService)(nil)
+	_ handlers.DashboardService       = (*services.DashboardService)(nil)
+	_ handlers.ReportService          = (*services.ReportService)(nil)
+	_ handlers.AuditLogService        = (*services.AuditLogService)(nil)
 )
 
 // RouterOptions configures HTTP middleware, security policies, and route dependencies.
@@ -475,6 +479,33 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	paymentRepo := repositories.NewPaymentRepository(opts.DB)
 	ticketRepo := repositories.NewTicketRepository(opts.DB)
 	commissionRepo := repositories.NewCommissionRepository(opts.DB)
+	analyticsRepo := repositories.NewAnalyticsRepository(opts.DB)
+
+	dashboardService, err := services.NewDashboardService(organizerRepo, analyticsRepo, paymentRepo, opts.DefaultCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("initialize dashboard service: %w", err)
+	}
+	dashboardHandler := handlers.NewDashboardHandler(dashboardService)
+
+	reportRepo := repositories.NewReportRepository(opts.DB)
+	reportService, err := services.NewReportService(reportRepo, organizerRepo, eventRepo, opts.DefaultCurrency)
+	if err != nil {
+		return nil, fmt.Errorf("initialize report service: %w", err)
+	}
+	reportHandler := handlers.NewReportHandler(reportService)
+
+	auditQueryRepo := repositories.NewAuditLogQueryRepository(opts.DB)
+	auditLogService, err := services.NewAuditLogService(auditQueryRepo)
+	if err != nil {
+		return nil, fmt.Errorf("initialize audit log service: %w", err)
+	}
+	auditLogHandler := handlers.NewAuditLogHandler(auditLogService)
+
+	commissionAdminService, err := services.NewCommissionAdminService(txManager, commissionRepo, organizerRepo, eventRepo, auditRepo)
+	if err != nil {
+		return nil, fmt.Errorf("initialize commission admin service: %w", err)
+	}
+	commissionHandler := handlers.NewCommissionHandler(commissionAdminService)
 
 	if opts.DB != nil {
 		seedCtx, cancelSeed := context.WithTimeout(context.Background(), 5*time.Second)
@@ -581,7 +612,7 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	ticketService.SetLogger(opts.Logger)
 
 	orderHandler := handlers.NewOrderHandler(orderService)
-	paymentHandler := handlers.NewPaymentHandler(paymentService, mockGateway)
+	paymentHandler := handlers.NewPaymentHandler(paymentService, mockGateway).WithAdminPaymentService(dashboardService)
 	ticketHandler := handlers.NewTicketHandler(ticketService)
 
 	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
@@ -665,6 +696,23 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			eventHandler.DownloadEventDocument,
 		)
 
+		// Organizer dashboard (FR-14, BR-10; unapproved gate context exposed cleanly via response approval_status)
+		v1.GET(
+			"/organizer/dashboard",
+			jwtAuth,
+			middleware.RequireRole(models.RoleOrganizer),
+			dashboardHandler.GetOrganizerDashboard,
+		)
+
+		// Approved organizer reports (FR-17, BR-01)
+		v1.GET(
+			"/organizer/reports/:reportType",
+			jwtAuth,
+			middleware.RequireRole(models.RoleOrganizer),
+			requireApprovedOrg,
+			reportHandler.GetOrganizerReport,
+		)
+
 		// Approved organizer event management (FR-05, FR-08, BR-01)
 		organizerEventsReadGroup := v1.Group("/organizer/events")
 		organizerEventsReadGroup.Use(jwtAuth, middleware.RequireRole(models.RoleOrganizer), requireApprovedOrg)
@@ -711,6 +759,15 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			adminGroup.GET("/orders", orderHandler.AdminListOrders)
 			adminGroup.GET("/orders/:id", orderHandler.GetOrder)
 			adminGroup.POST("/orders/:id/resolve-refund", orderHandler.AdminResolveRefund)
+			adminGroup.GET("/payments", paymentHandler.AdminListPayments)
+			adminGroup.GET("/dashboard", dashboardHandler.GetAdminDashboard)
+
+			adminGroup.GET("/commission-rules", commissionHandler.ListRules)
+			adminGroup.POST("/commission-rules", commissionHandler.CreateRule)
+			adminGroup.PATCH("/commission-rules/:id", commissionHandler.UpdateRule)
+
+			adminGroup.GET("/reports/:reportType", reportHandler.GetAdminReport)
+			adminGroup.GET("/audit-logs", auditLogHandler.ListAuditLogs)
 		}
 
 		// Customer ticket reservations & checkout (FR-08, FR-09, FR-10, BR-02, BR-08)

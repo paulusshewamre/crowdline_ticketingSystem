@@ -50,50 +50,33 @@ export const ADMIN_ROUTES: Routes = [
   },
   {
     path: 'transactions',
-    data: {
-      portal: 'Admin Console',
-      title: 'Transactions & Refund Resolution',
-      description: 'Monitor SkyPay payments and resolve REFUND_REQUIRED orders.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-transactions/admin-transactions').then(
+        (m) => m.AdminTransactionsPage,
       ),
   },
   {
     path: 'commissions',
-    data: {
-      portal: 'Admin Console',
-      title: 'Commission Rules',
-      description: 'Configure GLOBAL, ORGANIZER, and EVENT commission percentages.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-commissions/admin-commissions').then(
+        (m) => m.AdminCommissionsPage,
       ),
   },
   {
     path: 'reports',
     data: {
-      portal: 'Admin Console',
-      title: 'System Reports & Exports',
-      description: 'Run all 8 platform reports and export to PDF or XLSX.',
+      portal: 'admin',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('../../shared/pages/reports-viewer/reports-viewer').then(
+        (m) => m.ReportsViewerPage,
       ),
   },
   {
     path: 'audit-logs',
-    data: {
-      portal: 'Admin Console',
-      title: 'Audit Logs',
-      description: 'Inspect append-only security and operational audit records.',
-    },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/admin-audit-logs/admin-audit-logs').then(
+        (m) => m.AdminAuditLogsPage,
       ),
   },
   {

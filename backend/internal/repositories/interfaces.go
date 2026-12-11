@@ -51,6 +51,31 @@ type AuditLogRepository interface {
 	Create(ctx context.Context, entry *models.AuditLog) error
 }
 
+// AuditLogListFilter defines validated filters for chronological admin audit queries.
+type AuditLogListFilter struct {
+	EntityType string
+	Action     string
+	UserID     *uuid.UUID
+	From       *time.Time
+	To         *time.Time
+	Page       int
+	Limit      int
+}
+
+// AuditLogRecord bundles an append-only audit entry with optional joined actor metadata.
+type AuditLogRecord struct {
+	Entry      models.AuditLog
+	ActorName  *string
+	ActorEmail *string
+	ActorRole  *string
+}
+
+// AuditLogQueryRepository defines read-only chronological querying over `audit_logs` (FR-18, DEC-32).
+// It intentionally exposes zero Update or Delete operations.
+type AuditLogQueryRepository interface {
+	List(ctx context.Context, filter AuditLogListFilter) ([]AuditLogRecord, int64, error)
+}
+
 // OrganizerListFilter defines validated pagination and filter criteria for admin organizer queries.
 type OrganizerListFilter struct {
 	Status *models.ApprovalStatus
@@ -367,9 +392,209 @@ type TicketRepository interface {
 }
 
 // CommissionRepository defines commission rule seeding/resolution and immutable commission record creation.
+type CommissionRuleListFilter struct {
+	ScopeType *models.CommissionScopeType
+	IsActive  *bool
+	Page      int
+	Limit     int
+}
+
+type CommissionRuleRecord struct {
+	Rule       models.CommissionRule
+	TargetName string
+}
+
 type CommissionRepository interface {
 	EnsureDefaultGlobalRule(ctx context.Context, defaultRate string) (*models.CommissionRule, error)
 	ResolveActiveRule(ctx context.Context, eventID, organizerID uuid.UUID) (*models.CommissionRule, error)
 	CreateRecord(ctx context.Context, record *models.CommissionRecord) error
 	GetByOrderID(ctx context.Context, orderID uuid.UUID) (*models.CommissionRecord, error)
+	ListRules(ctx context.Context, filter CommissionRuleListFilter) ([]CommissionRuleRecord, int64, error)
+	GetRuleByID(ctx context.Context, id uuid.UUID) (*CommissionRuleRecord, error)
+	GetRuleByIDForUpdate(ctx context.Context, id uuid.UUID) (*models.CommissionRule, error)
+	LockRuleTarget(ctx context.Context, scopeType models.CommissionScopeType, organizerID, eventID *uuid.UUID) error
+	LockActiveRuleForTarget(ctx context.Context, scopeType models.CommissionScopeType, organizerID, eventID *uuid.UUID) (*models.CommissionRule, error)
+	DeactivateRule(ctx context.Context, id uuid.UUID) error
+	ActivateRule(ctx context.Context, id uuid.UUID) error
+	CreateRule(ctx context.Context, rule *models.CommissionRule) (*models.CommissionRule, error)
+	UpdateRuleRate(ctx context.Context, id uuid.UUID, rate string) (*models.CommissionRule, error)
+	CountActiveGlobalRules(ctx context.Context) (int64, error)
+}
+
+// AdminPaymentListFilter defines validated query criteria for Admin SkyPay payment monitoring.
+type AdminPaymentListFilter struct {
+	Status  *models.PaymentStatus
+	OrderID *uuid.UUID
+	Query   string
+	From    *time.Time
+	To      *time.Time
+	Page    int
+	Limit   int
+}
+
+// AdminPaymentRecord bundles a Payment with its order and event context for Admin monitoring.
+type AdminPaymentRecord struct {
+	Payment     models.Payment
+	OrderNumber string
+	OrderStatus models.OrderStatus
+	EventID     uuid.UUID
+	EventName   string
+}
+
+// AdminPaymentQueryRepository defines read-only paginated queries over `payments` for Admin monitoring.
+type AdminPaymentQueryRepository interface {
+	ListAdminPayments(ctx context.Context, filter AdminPaymentListFilter) ([]AdminPaymentRecord, int64, error)
+}
+
+// AnalyticsDateFilter defines optional UTC bounds for dashboard/reporting queries.
+type AnalyticsDateFilter struct {
+	From *time.Time
+	To   *time.Time
+}
+
+// OrganizerDashboardSnapshot captures exact integer minor-unit dashboard data scoped to one organizer.
+type OrganizerDashboardSnapshot struct {
+	TotalEvents            int64
+	DraftEvents            int64
+	PendingReviewEvents    int64
+	ChangesRequestedEvents int64
+	ApprovedEvents         int64
+	RejectedEvents         int64
+	SuspendedEvents        int64
+	TotalSold              int64
+	TotalAvailable         int64
+	TotalReserved          int64
+	TotalCheckedIn         int64
+	SuccessfulTransactions int64
+	GrossSalesCents        int64
+	CommissionCents        int64
+	NetRevenueCents        int64
+	SalesByCategory        []CategorySalesRecord
+	EventPerformance       []OrganizerEventPerformanceRecord
+	RecentTransactions     []OrganizerRecentTransactionRecord
+}
+
+type CategorySalesRecord struct {
+	CategoryName string
+	TicketsSold  int64
+	GrossCents   int64
+}
+
+type OrganizerEventPerformanceRecord struct {
+	EventID           uuid.UUID
+	EventName         string
+	Status            models.EventStatus
+	Capacity          int
+	SoldQuantity      int64
+	CheckedInQuantity int64
+	AvailableQuantity int64
+	NetRevenueCents   int64
+}
+
+type OrganizerRecentTransactionRecord struct {
+	OrderID          uuid.UUID
+	OrderNumber      string
+	PaymentReference *string
+	EventID          uuid.UUID
+	EventName        string
+	CategorySummary  string
+	Status           models.OrderStatus
+	GrossCents       int64
+	CommissionCents  int64
+	NetCents         int64
+	CreatedAt        time.Time
+}
+
+// AdminDashboardSnapshot captures platform-wide integer minor-unit metrics for Admin monitoring.
+type AdminDashboardSnapshot struct {
+	TotalOrganizers             int64
+	ApprovedOrganizers          int64
+	PendingOrganizers           int64
+	RejectedOrganizers          int64
+	TotalEvents                 int64
+	DraftEvents                 int64
+	PendingReviewEvents         int64
+	ChangesRequestedEvents      int64
+	ApprovedEvents              int64
+	RejectedEvents              int64
+	SuspendedEvents             int64
+	TotalCustomers              int64
+	ActiveCustomers             int64
+	TotalTicketsSold            int64
+	TotalTicketsUsed            int64
+	SuccessfulPayments          int64
+	FailedPayments              int64
+	PendingOrUnknownPayments    int64
+	RefundRequiredOrders        int64
+	GrossTransactionVolumeCents int64
+	PlatformCommissionCents     int64
+	NetPayoutLiabilityCents     int64
+	VolumeSeries                []VolumeSeriesRecord
+	TopOrganizers               []AdminTopOrganizerRecord
+	TopEvents                   []AdminTopEventRecord
+}
+
+type VolumeSeriesRecord struct {
+	Date            string
+	GrossCents      int64
+	CommissionCents int64
+	SuccessfulCount int64
+}
+
+type AdminTopOrganizerRecord struct {
+	OrganizerID      uuid.UUID
+	OrganizationName string
+	ApprovedEvents   int64
+	TicketsSold      int64
+	GrossCents       int64
+	CommissionCents  int64
+}
+
+type AdminTopEventRecord struct {
+	EventID           uuid.UUID
+	EventName         string
+	Location          string
+	OrganizationName  string
+	Status            models.EventStatus
+	SoldQuantity      int64
+	Capacity          int
+	CheckedInQuantity int64
+	GrossCents        int64
+}
+
+// AnalyticsRepository defines aggregated organizer and admin dashboard queries.
+type AnalyticsRepository interface {
+	GetOrganizerDashboardData(ctx context.Context, organizerID uuid.UUID, filter AnalyticsDateFilter) (*OrganizerDashboardSnapshot, error)
+	GetAdminDashboardData(ctx context.Context, filter AnalyticsDateFilter) (*AdminDashboardSnapshot, error)
+}
+
+// ReportQueryFilter defines validated scope and filter criteria across the 8 SRS reports.
+type ReportQueryFilter struct {
+	ReportType  string
+	OrganizerID *uuid.UUID
+	EventID     *uuid.UUID
+	From        *time.Time
+	To          *time.Time
+	Page        int
+	Limit       int
+}
+
+// ReportColumnSpec describes one column in a report dataset.
+type ReportColumnSpec struct {
+	Key   string
+	Label string
+	Type  string
+}
+
+// ReportDataset holds tabular rows, total count, column definitions, and report-level summary values.
+type ReportDataset struct {
+	Columns []ReportColumnSpec
+	Rows    []map[string]any
+	Summary map[string]any
+	Total   int64
+}
+
+// ReportRepository executes read-only SQL queries for all 8 SRS reports.
+type ReportRepository interface {
+	RunReport(ctx context.Context, filter ReportQueryFilter) (*ReportDataset, error)
 }

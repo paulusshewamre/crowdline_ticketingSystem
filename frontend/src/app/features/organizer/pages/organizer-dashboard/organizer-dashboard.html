@@ -1,25 +1,29 @@
 <div class="space-y-6">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
         Organizer Dashboard
       </h1>
-      <p class="mt-1 text-sm text-text-secondary">
-        Manage organization verification, ticketed events, and sales operations.
+      <p class="mt-1 text-sm text-slate-600">
+        @if (organizerContext.profile()?.organization_name; as orgName) {
+          Isolated operational and financial overview for {{ orgName }}.
+        } @else {
+          Manage organization verification, ticketed events, and sales operations.
+        }
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 items-center justify-center rounded-lg border border-border-strong bg-white px-4 text-sm font-medium text-text-primary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
       >
         Organization Profile
       </a>
       @if (organizerContext.isApproved()) {
         <a
           routerLink="/organizer/events/new"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          class="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF] focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
         >
           + Create Event
         </a>
@@ -40,7 +44,7 @@
             Action Required
           </span>
           <h2 class="text-base font-semibold text-blue-950">
-            Complete Your Organization Profile & Verification
+            Complete Your Organization Profile &amp; Verification
           </h2>
         </div>
         <p class="text-sm leading-relaxed text-blue-900">
@@ -49,7 +53,7 @@
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF]"
       >
         Complete Organization Profile
       </a>
@@ -75,9 +79,9 @@
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-medium text-amber-950 transition hover:bg-amber-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-medium text-amber-950 transition hover:bg-amber-100/60"
       >
-        View Profile & Documents
+        View Profile &amp; Documents
       </a>
     </section>
   } @else if (organizerContext.approvalStatus() === 'REJECTED') {
@@ -107,77 +111,290 @@
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
+        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
       >
-        Update & Resubmit Application
+        Update &amp; Resubmit Application
       </a>
     </section>
   } @else {
     <section
       aria-label="Verified organizer status"
       data-testid="approval-banner-approved"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 sm:flex-row sm:items-center"
+      class="flex flex-col justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 sm:flex-row sm:items-center"
     >
-      <div class="space-y-1">
-        <div class="flex items-center gap-2">
-          <span class="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-            APPROVED
-          </span>
-          <h2 class="text-base font-semibold text-emerald-950">
-            {{ organizerContext.profile()?.organization_name }} — Verified Organizer
-          </h2>
-        </div>
-        <p class="text-sm text-emerald-900">
-          Your organization is verified and authorized to create events, manage ticket categories, and run entrance check-ins.
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span class="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+          APPROVED
+        </span>
+        <p class="text-sm font-medium text-emerald-950">
+          {{ organizerContext.profile()?.organization_name }} is verified. Payout disbursements are settled externally.
         </p>
       </div>
-      <a
-        routerLink="/organizer/events"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-emerald-300 bg-white px-4 text-sm font-medium text-emerald-950 transition hover:bg-emerald-100/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
-      >
-        Manage My Events
-      </a>
+      <div class="flex items-center gap-3">
+        <a
+          routerLink="/organizer/sales"
+          class="text-sm font-semibold text-emerald-900 hover:underline"
+        >
+          View Sales Ledger →
+        </a>
+        <a
+          routerLink="/organizer/reports"
+          class="text-sm font-semibold text-[#1D4ED8] hover:underline"
+        >
+          Run Reports →
+        </a>
+      </div>
     </section>
   }
 
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-    <div class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
-      <p class="text-xs font-semibold tracking-wide text-text-muted uppercase">
-        Verification Status
-      </p>
-      <p class="mt-2 text-xl font-bold text-text-primary">
-        {{ organizerContext.approvalStatus() ?? 'NOT SUBMITTED' }}
-      </p>
-      <a
-        routerLink="/organizer/profile"
-        class="mt-3 inline-block text-sm font-medium text-brand-action hover:underline"
-      >
-        Manage profile & legal documents →
-      </a>
-    </div>
+  @if (organizerContext.approvalStatus() !== null) {
+    <app-date-range-filter
+      [from]="fromDate()"
+      [to]="toDate()"
+      (rangeChange)="onDateRangeChange($event)"
+    />
 
-    <div class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
-      <p class="text-xs font-semibold tracking-wide text-text-muted uppercase">
-        Unread Notifications
-      </p>
-      <p class="mt-2 text-xl font-bold text-text-primary tabular-nums">
-        {{ notificationCenter.unreadCount() }}
-      </p>
-      <a
-        routerLink="/organizer/notifications"
-        class="mt-3 inline-block text-sm font-medium text-brand-action hover:underline"
-      >
-        Open Notification Center →
-      </a>
-    </div>
+    @if (loading()) {
+      <app-loading-state message="Loading organizer metrics..." />
+    } @else if (errorMessage(); as errMsg) {
+      <app-error-state
+        title="Unable to load organizer dashboard"
+        [message]="errMsg"
+        [requestId]="errorRequestId()"
+        (retry)="loadDashboard()"
+      />
+    } @else if (dashboard(); as data) {
+      <!-- 4-Column KPI Grid -->
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <app-kpi-card
+          label="Registered Events"
+          [value]="data.event_counts.total"
+          [subtitle]="eventsSubtitle()"
+          [badge]="data.event_counts.suspended > 0 ? data.event_counts.suspended + ' Suspended' : null"
+        />
 
-    <div class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs sm:col-span-2 lg:col-span-1">
-      <p class="text-xs font-semibold tracking-wide text-text-muted uppercase">
-        Event & Sales Analytics
-      </p>
-      <p class="mt-2 text-sm text-text-secondary">
-        Event KPIs, ticket sales charts, and revenue summaries activate once event management is enabled.
-      </p>
-    </div>
-  </div>
+        <app-kpi-card
+          label="Tickets Sold"
+          [value]="data.ticket_metrics.total_sold"
+          [subtitle]="ticketsSubtitle()"
+        />
+
+        <app-kpi-card
+          label="Total Gross Sales"
+          [value]="grossSalesDisplay()"
+          [subtitle]="data.financials.successful_transactions + ' Successful Transactions'"
+          [badge]="currencyCode()"
+        />
+
+        <app-kpi-card
+          label="Net Organizer Revenue"
+          [value]="netRevenueDisplay()"
+          [subtitle]="'Platform Commission: ' + commissionDisplay()"
+          [badge]="currencyCode()"
+        />
+      </div>
+
+      <!-- Revenue Split Strip: Gross = Commission + Organizer Net -->
+      <section
+        aria-label="Revenue and commission breakdown"
+        class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">
+              Revenue &amp; Commission Breakdown
+            </h2>
+            <p class="text-xs text-slate-600">
+              Gross Sales = Platform Commission Deductions + Net Organizer Revenue ({{ currencyCode() }})
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium tabular-nums">
+            <span class="inline-flex items-center gap-1.5 text-slate-700">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#0D9488]"></span>
+              Organizer Net: {{ netRevenueDisplay() }} ({{ splitPercentages().netPercent }}%)
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-slate-700">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#64748B]"></span>
+              Commission: {{ commissionDisplay() }} ({{ splitPercentages().commissionPercent }}%)
+            </span>
+          </div>
+        </div>
+
+        <div class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            class="bg-[#0D9488] transition-all"
+            [style.width.%]="splitPercentages().netPercent"
+          ></div>
+          <div
+            class="bg-[#64748B] transition-all"
+            [style.width.%]="splitPercentages().commissionPercent"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Category Sales Chart & Event Performance Summary -->
+      <div class="grid gap-6 lg:grid-cols-12">
+        <section
+          class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
+        >
+          <h2 class="text-base font-semibold text-slate-900">
+            Ticket Sales by Category
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-500">
+            Gross revenue distribution across active and historical categories.
+          </p>
+          <div class="mt-4">
+            <app-analytics-chart
+              chartType="doughnut"
+              [labels]="categoryChartLabels()"
+              [datasets]="categoryChartDatasets()"
+              categoryColumnLabel="Category"
+              [currencyPrefix]="currencyCode()"
+              ariaLabel="Ticket sales by category chart"
+              emptyMessage="No confirmed ticket sales in the selected period."
+            />
+          </div>
+        </section>
+
+        <section
+          class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs lg:col-span-7"
+        >
+          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">
+                Event Performance Summary
+              </h2>
+              <p class="text-xs text-slate-500">
+                Live sales, gate check-in attendance, and net revenue per event.
+              </p>
+            </div>
+            <a
+              routerLink="/organizer/events"
+              class="text-xs font-semibold text-[#1D4ED8] hover:underline"
+            >
+              All Events →
+            </a>
+          </div>
+
+          @if (data.event_performance.length === 0) {
+            <div class="p-6">
+              <app-empty-state
+                title="No event performance records yet"
+                description="Create and publish an event to track ticket sales and check-ins."
+              />
+            </div>
+          } @else {
+            <div class="overflow-x-auto">
+              <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 text-left">Event Name</th>
+                    <th scope="col" class="px-4 py-3 text-left">Status</th>
+                    <th scope="col" class="px-4 py-3 text-right">Sold / Capacity</th>
+                    <th scope="col" class="px-4 py-3 text-right">Attendance (Used/Sold)</th>
+                    <th scope="col" class="px-4 py-3 text-right">Net Revenue ({{ currencyCode() }})</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  @for (ev of data.event_performance; track ev.event_id) {
+                    <tr class="hover:bg-slate-50/70">
+                      <td class="px-4 py-3 font-medium text-slate-900">
+                        {{ ev.event_name }}
+                      </td>
+                      <td class="px-4 py-3">
+                        <app-event-status-badge [status]="ev.status" />
+                      </td>
+                      <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                        {{ ev.sold_quantity }} / {{ ev.capacity }}
+                      </td>
+                      <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                        {{ ev.checked_in_quantity }} / {{ ev.sold_quantity }}
+                      </td>
+                      <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                        {{ formatMoney(ev.net_revenue) }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      </div>
+
+      <!-- Recent Transaction History -->
+      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">
+              Recent Transaction History
+            </h2>
+            <p class="text-xs text-slate-500">
+              Latest orders for your events within the selected date filter.
+            </p>
+          </div>
+          @if (organizerContext.isApproved()) {
+            <a
+              routerLink="/organizer/sales"
+              class="text-xs font-semibold text-[#1D4ED8] hover:underline"
+            >
+              Open Full Sales Ledger →
+            </a>
+          }
+        </div>
+
+        @if (data.recent_transactions.length === 0) {
+          <div class="p-6">
+            <app-empty-state
+              title="No transactions found"
+              description="Orders placed for your events will appear here once checkout activity begins."
+            />
+          </div>
+        } @else {
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-left">Order #</th>
+                  <th scope="col" class="px-4 py-3 text-left">Payment Ref</th>
+                  <th scope="col" class="px-4 py-3 text-left">Event</th>
+                  <th scope="col" class="px-4 py-3 text-left">Category</th>
+                  <th scope="col" class="px-4 py-3 text-left">Status</th>
+                  <th scope="col" class="px-4 py-3 text-right">Gross ({{ currencyCode() }})</th>
+                  <th scope="col" class="px-4 py-3 text-right">Net ({{ currencyCode() }})</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                @for (tx of data.recent_transactions; track tx.order_id) {
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                      {{ tx.order_number }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                      {{ tx.payment_reference || '—' }}
+                    </td>
+                    <td class="px-4 py-3 font-medium text-slate-900">
+                      {{ tx.event_name }}
+                    </td>
+                    <td class="px-4 py-3 text-slate-600">
+                      {{ tx.category_summary || '—' }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <app-order-status-badge [status]="tx.status" />
+                    </td>
+                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      {{ formatMoney(tx.gross_amount) }}
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                      {{ formatMoney(tx.net_amount) }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
 </div>

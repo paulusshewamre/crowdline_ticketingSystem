@@ -1,0 +1,299 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+          Audit Logs
+        </h1>
+        <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+          Append-Only Trail · UPDATE/DELETE Blocked at DB
+        </span>
+      </div>
+      <p class="mt-1 text-sm text-slate-600">
+        Chronological security, moderation, commission, and financial audit trail.
+      </p>
+    </div>
+  </div>
+
+  <!-- Filter Toolbar -->
+  <section
+    aria-label="Audit log filters"
+    class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+  >
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div>
+        <label for="audit-entity-type" class="block text-xs font-medium text-slate-600">
+          Entity Type
+        </label>
+        <select
+          id="audit-entity-type"
+          [ngModel]="entityTypeFilter()"
+          (ngModelChange)="entityTypeFilter.set($event)"
+          class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+        >
+          <option value="">All Entities</option>
+          @for (et of entityTypes; track et) {
+            <option [value]="et">{{ et }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="audit-action" class="block text-xs font-medium text-slate-600">
+          Action Code
+        </label>
+        <input
+          id="audit-action"
+          type="text"
+          [ngModel]="actionFilter()"
+          (ngModelChange)="actionFilter.set($event)"
+          (keydown.enter)="applyFilters()"
+          placeholder="e.g. COMMISSION_RULE_CREATED"
+          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="audit-user-id" class="block text-xs font-medium text-slate-600">
+          Actor User UUID
+        </label>
+        <input
+          id="audit-user-id"
+          type="text"
+          [ngModel]="userIdFilter()"
+          (ngModelChange)="userIdFilter.set($event)"
+          (keydown.enter)="applyFilters()"
+          placeholder="Optional user UUID"
+          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="audit-from" class="block text-xs font-medium text-slate-600">
+          From
+        </label>
+        <input
+          id="audit-from"
+          type="date"
+          [ngModel]="fromDate()"
+          (ngModelChange)="fromDate.set($event)"
+          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="audit-to" class="block text-xs font-medium text-slate-600">
+          To
+        </label>
+        <input
+          id="audit-to"
+          type="date"
+          [ngModel]="toDate()"
+          (ngModelChange)="toDate.set($event)"
+          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+        />
+      </div>
+    </div>
+
+    <div class="mt-3 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+      <button
+        type="button"
+        (click)="resetFilters()"
+        class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+      >
+        Reset
+      </button>
+      <button
+        type="button"
+        (click)="applyFilters()"
+        class="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white hover:bg-[#1E40AF]"
+      >
+        Apply Filters
+      </button>
+    </div>
+  </section>
+
+  <!-- Audit Table -->
+  @if (loading()) {
+    <app-loading-state message="Loading audit logs..." />
+  } @else if (errorMessage(); as errMsg) {
+    <app-error-state
+      title="Unable to load audit logs"
+      [message]="errMsg"
+      [requestId]="errorRequestId()"
+      (retry)="loadAuditLogs()"
+    />
+  } @else if (logs().length === 0) {
+    <app-empty-state
+      title="No audit log entries matched your filters"
+      description="Clear or widen your entity, action, actor, or date filters."
+    />
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">Timestamp</th>
+              <th scope="col" class="px-4 py-3 text-left">Actor</th>
+              <th scope="col" class="px-4 py-3 text-left">Action</th>
+              <th scope="col" class="px-4 py-3 text-left">Entity Type &amp; ID</th>
+              <th scope="col" class="px-4 py-3 text-left">IP Address</th>
+              <th scope="col" class="px-4 py-3 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            @for (entry of logs(); track entry.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                  {{ formatDate(entry.created_at) }}
+                </td>
+                <td class="px-4 py-3">
+                  @if (entry.actor_name || entry.actor_email) {
+                    <div class="font-medium text-slate-900">
+                      {{ entry.actor_name || 'User' }}
+                    </div>
+                    <div class="text-xs text-slate-500">
+                      {{ entry.actor_email || entry.user_id }}
+                      @if (entry.actor_role) {
+                        · {{ entry.actor_role }}
+                      }
+                    </div>
+                  } @else {
+                    <span class="text-xs font-medium text-slate-500">
+                      System / Background Job
+                    </span>
+                  }
+                </td>
+                <td class="px-4 py-3">
+                  <span class="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
+                    {{ entry.action }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="text-xs font-semibold text-slate-800">
+                    {{ entry.entity_type }}
+                  </div>
+                  @if (entry.entity_id) {
+                    <div class="font-mono text-[11px] text-slate-500">
+                      {{ entry.entity_id }}
+                    </div>
+                  }
+                </td>
+                <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                  {{ entry.ip_address || '—' }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <button
+                    type="button"
+                    (click)="inspectDetails(entry, $event)"
+                    class="inline-flex h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+                  >
+                    Inspect Details
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (pagination().total_pages > 1) {
+        <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          <span class="tabular-nums">
+            Page {{ pagination().page }} of {{ pagination().total_pages }} ({{ pagination().total }} entries)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="goToPage(pagination().page - 1)"
+              [disabled]="pagination().page <= 1"
+              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              (click)="goToPage(pagination().page + 1)"
+              [disabled]="pagination().page >= pagination().total_pages"
+              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Details Drawer / Modal -->
+  @if (selectedEntry(); as detail) {
+    <div
+      class="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-[1px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audit-details-title"
+    >
+      <div class="flex h-full w-full max-w-lg flex-col bg-white p-6 shadow-xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+          <div>
+            <h2 id="audit-details-title" class="text-lg font-semibold text-slate-900">
+              Audit Record Details
+            </h2>
+            <p class="mt-0.5 font-mono text-xs text-slate-600">
+              {{ detail.action }} · {{ detail.entity_type }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="closeDetails()"
+            aria-label="Close audit record details"
+            class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-4 flex-1 space-y-4 overflow-y-auto text-sm">
+          <dl class="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs">
+            <div>
+              <dt class="font-semibold text-slate-500 uppercase">Audit ID</dt>
+              <dd class="mt-0.5 font-mono text-slate-900 break-all">{{ detail.id }}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-slate-500 uppercase">Timestamp</dt>
+              <dd class="mt-0.5 text-slate-900 tabular-nums">{{ formatDate(detail.created_at) }}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-slate-500 uppercase">Actor</dt>
+              <dd class="mt-0.5 text-slate-900">{{ detail.actor_name || detail.actor_email || 'System' }}</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-slate-500 uppercase">IP Address</dt>
+              <dd class="mt-0.5 font-mono text-slate-900">{{ detail.ip_address || '—' }}</dd>
+            </div>
+          </dl>
+
+          <div>
+            <h3 class="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              Sanitized Metadata (JSONB)
+            </h3>
+            <pre
+              class="mt-2 max-h-96 overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-xs text-slate-100"
+            >{{ formatDetailsJson(detail.details) }}</pre>
+          </div>
+        </div>
+
+        <div class="mt-4 flex justify-end border-t border-slate-200 pt-4">
+          <button
+            type="button"
+            (click)="closeDetails()"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

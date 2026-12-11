@@ -8,6 +8,429 @@
     },
     "basePath": "/",
     "paths": {
+        "/api/v1/admin/audit-logs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Audit Logs"
+                ],
+                "summary": "Query the append-only audit trail chronologically with entity, action, actor, and date filters",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by entity type (e.g. event, organizer_profile, order, payment, commission_rule, ticket, user)",
+                        "name": "entity_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by action code (e.g. EVENT_SUSPENDED, COMMISSION_RULE_CREATED, REFUND_RESOLVED)",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by actor user UUID",
+                        "name": "user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/dto.AuditLogResponse"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/definitions/dto.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/commission-rules": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Commissions"
+                ],
+                "summary": "List commission rules ordered by active status and recency",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by scope_type (GLOBAL, ORGANIZER, EVENT)",
+                        "name": "scope_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Filter by active state (true, false)",
+                        "name": "is_active",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/dto.CommissionRuleResponse"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/definitions/dto.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Commissions"
+                ],
+                "summary": "Create a commission rule and atomically deactivate any prior active rule for the same target",
+                "parameters": [
+                    {
+                        "description": "Commission rule specification",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CreateCommissionRuleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.CommissionRuleResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/commission-rules/{id}": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Commissions"
+                ],
+                "summary": "Update commission rule rate or active state",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Commission Rule UUID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Updated rate and/or active state",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.UpdateCommissionRuleRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.CommissionRuleResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/dashboard": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Dashboard"
+                ],
+                "summary": "Retrieve platform-wide operational, moderation, and financial monitoring KPIs",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.AdminDashboardResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/admin/events": {
             "get": {
                 "security": [
@@ -1172,6 +1595,225 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/payments": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Payments"
+                ],
+                "summary": "List payment attempts across the platform for administrative monitoring and reconciliation",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Filter by payment status (INITIATING, PENDING, INITIATION_UNKNOWN, SUCCESS, FAILED, CANCELLED)",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by order UUID",
+                        "name": "order_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Search by payment reference, provider reference, order number, or event name",
+                        "name": "q",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/dto.AdminPaymentListItem"
+                                            }
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/definitions/dto.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/reports/{reportType}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Reports"
+                ],
+                "summary": "Run any of the 8 platform-wide SRS operational and financial reports",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Report slug (organizers, events, ticket-sales, transactions, revenue, commissions, ticket-availability, event-performance)",
+                        "name": "reportType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by organizer profile UUID",
+                        "name": "organizer_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by event UUID",
+                        "name": "event_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "default": "json",
+                        "description": "Output format (json, pdf, xlsx)",
+                        "name": "format",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.ReportResponse"
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/definitions/dto.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -3388,6 +4030,80 @@
                 }
             }
         },
+        "/api/v1/organizer/dashboard": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizer Dashboard"
+                ],
+                "summary": "Retrieve isolated KPIs, category sales, event performance, and recent transactions for the authenticated organizer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.OrganizerDashboardResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/organizer/events": {
             "get": {
                 "security": [
@@ -3623,6 +4339,121 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/organizer/reports/{reportType}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Organizer Reports"
+                ],
+                "summary": "Run a date-filtered SRS report scoped strictly to the authenticated approved organizer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Report slug (events, ticket-sales, transactions, revenue, commissions, ticket-availability, event-performance)",
+                        "name": "reportType",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End date (YYYY-MM-DD or RFC3339 UTC)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter by owned event UUID",
+                        "name": "event_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "default": "json",
+                        "description": "Output format (json, pdf, xlsx)",
+                        "name": "format",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Page number (default 1)",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Items per page (default 20, max 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.SuccessResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.ReportResponse"
+                                        },
+                                        "pagination": {
+                                            "$ref": "#/definitions/dto.Pagination"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -4685,6 +5516,64 @@
         }
     },
     "definitions": {
+        "dto.AdminCustomerTicketMetrics": {
+            "type": "object",
+            "properties": {
+                "active_customers": {
+                    "type": "integer"
+                },
+                "total_customers": {
+                    "type": "integer"
+                },
+                "total_tickets_sold": {
+                    "type": "integer"
+                },
+                "total_tickets_used": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.AdminDashboardResponse": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "customer_and_ticket_metrics": {
+                    "$ref": "#/definitions/dto.AdminCustomerTicketMetrics"
+                },
+                "event_counts": {
+                    "$ref": "#/definitions/dto.OrganizerEventCounts"
+                },
+                "filter": {
+                    "$ref": "#/definitions/dto.DateRangeFilter"
+                },
+                "organizer_counts": {
+                    "$ref": "#/definitions/dto.AdminOrganizerCounts"
+                },
+                "payment_and_financial_metrics": {
+                    "$ref": "#/definitions/dto.AdminFinancialMetrics"
+                },
+                "top_events": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.AdminTopEventRow"
+                    }
+                },
+                "top_organizers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.AdminTopOrganizerRow"
+                    }
+                },
+                "volume_series": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.VolumeSeriesPoint"
+                    }
+                }
+            }
+        },
         "dto.AdminEventResponse": {
             "type": "object",
             "properties": {
@@ -4774,6 +5663,154 @@
                 }
             }
         },
+        "dto.AdminFinancialMetrics": {
+            "type": "object",
+            "properties": {
+                "failed_payments": {
+                    "type": "integer"
+                },
+                "gross_transaction_volume": {
+                    "type": "string"
+                },
+                "net_organizer_payout_liability": {
+                    "type": "string"
+                },
+                "pending_or_unknown_payments": {
+                    "type": "integer"
+                },
+                "refund_required_orders": {
+                    "type": "integer"
+                },
+                "successful_payments": {
+                    "type": "integer"
+                },
+                "total_platform_commission": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.AdminOrganizerCounts": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer"
+                },
+                "pending": {
+                    "type": "integer"
+                },
+                "rejected": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.AdminPaymentListItem": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "event_name": {
+                    "type": "string"
+                },
+                "failure_reason": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "order_id": {
+                    "type": "string"
+                },
+                "order_number": {
+                    "type": "string"
+                },
+                "order_status": {
+                    "$ref": "#/definitions/models.OrderStatus"
+                },
+                "payment_reference": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "provider_reference": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/models.PaymentStatus"
+                },
+                "verified_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.AdminTopEventRow": {
+            "type": "object",
+            "properties": {
+                "capacity": {
+                    "type": "integer"
+                },
+                "checked_in_quantity": {
+                    "type": "integer"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "event_name": {
+                    "type": "string"
+                },
+                "gross_volume": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "organization_name": {
+                    "type": "string"
+                },
+                "sold_quantity": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/models.EventStatus"
+                }
+            }
+        },
+        "dto.AdminTopOrganizerRow": {
+            "type": "object",
+            "properties": {
+                "approved_events": {
+                    "type": "integer"
+                },
+                "commission_amount": {
+                    "type": "string"
+                },
+                "gross_volume": {
+                    "type": "string"
+                },
+                "organization_name": {
+                    "type": "string"
+                },
+                "organizer_id": {
+                    "type": "string"
+                },
+                "tickets_sold": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.ApproveEventRequest": {
             "type": "object",
             "properties": {
@@ -4789,6 +5826,97 @@
                 "comments": {
                     "type": "string",
                     "maxLength": 1000
+                }
+            }
+        },
+        "dto.AuditLogResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string"
+                },
+                "actor_email": {
+                    "type": "string"
+                },
+                "actor_name": {
+                    "type": "string"
+                },
+                "actor_role": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "details": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "entity_id": {
+                    "type": "string"
+                },
+                "entity_type": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "ip_address": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.CategorySalesPoint": {
+            "type": "object",
+            "properties": {
+                "category_name": {
+                    "type": "string"
+                },
+                "gross_amount": {
+                    "type": "string"
+                },
+                "percentage": {
+                    "type": "string"
+                },
+                "tickets_sold": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.CommissionRuleResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "organizer_id": {
+                    "type": "string"
+                },
+                "rate": {
+                    "type": "string"
+                },
+                "scope_type": {
+                    "$ref": "#/definitions/models.CommissionScopeType"
+                },
+                "target_name": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
                 }
             }
         },
@@ -4817,6 +5945,27 @@
                     "type": "string"
                 },
                 "organizer_net_amount": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.CreateCommissionRuleRequest": {
+            "type": "object",
+            "required": [
+                "rate",
+                "scope_type"
+            ],
+            "properties": {
+                "event_id": {
+                    "type": "string"
+                },
+                "organizer_id": {
+                    "type": "string"
+                },
+                "rate": {
+                    "type": "string"
+                },
+                "scope_type": {
                     "type": "string"
                 }
             }
@@ -4966,6 +6115,17 @@
                     "type": "integer",
                     "maximum": 1000000,
                     "minimum": 1
+                }
+            }
+        },
+        "dto.DateRangeFilter": {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
                 }
             }
         },
@@ -5235,6 +6395,50 @@
                 }
             }
         },
+        "dto.OrganizerDashboardResponse": {
+            "type": "object",
+            "properties": {
+                "approval_status": {
+                    "$ref": "#/definitions/models.ApprovalStatus"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "event_counts": {
+                    "$ref": "#/definitions/dto.OrganizerEventCounts"
+                },
+                "event_performance": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.OrganizerEventPerformanceRow"
+                    }
+                },
+                "filter": {
+                    "$ref": "#/definitions/dto.DateRangeFilter"
+                },
+                "financials": {
+                    "$ref": "#/definitions/dto.OrganizerFinancialMetrics"
+                },
+                "organization_name": {
+                    "type": "string"
+                },
+                "recent_transactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.OrganizerRecentTransactionRow"
+                    }
+                },
+                "sales_by_category": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.CategorySalesPoint"
+                    }
+                },
+                "ticket_metrics": {
+                    "$ref": "#/definitions/dto.OrganizerTicketMetrics"
+                }
+            }
+        },
         "dto.OrganizerDocumentResponse": {
             "type": "object",
             "properties": {
@@ -5258,6 +6462,61 @@
                 },
                 "uploaded_at": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.OrganizerEventCounts": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer"
+                },
+                "changes_requested": {
+                    "type": "integer"
+                },
+                "draft": {
+                    "type": "integer"
+                },
+                "pending_review": {
+                    "type": "integer"
+                },
+                "rejected": {
+                    "type": "integer"
+                },
+                "suspended": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        },
+        "dto.OrganizerEventPerformanceRow": {
+            "type": "object",
+            "properties": {
+                "available_quantity": {
+                    "type": "integer"
+                },
+                "capacity": {
+                    "type": "integer"
+                },
+                "checked_in_quantity": {
+                    "type": "integer"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "event_name": {
+                    "type": "string"
+                },
+                "net_revenue": {
+                    "type": "string"
+                },
+                "sold_quantity": {
+                    "type": "integer"
+                },
+                "status": {
+                    "$ref": "#/definitions/models.EventStatus"
                 }
             }
         },
@@ -5341,6 +6600,23 @@
                 }
             }
         },
+        "dto.OrganizerFinancialMetrics": {
+            "type": "object",
+            "properties": {
+                "gross_sales_amount": {
+                    "type": "string"
+                },
+                "net_organizer_revenue": {
+                    "type": "string"
+                },
+                "platform_commission_amount": {
+                    "type": "string"
+                },
+                "successful_transactions": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.OrganizerOwnerSummary": {
             "type": "object",
             "properties": {
@@ -5411,6 +6687,61 @@
                 },
                 "user_id": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.OrganizerRecentTransactionRow": {
+            "type": "object",
+            "properties": {
+                "category_summary": {
+                    "type": "string"
+                },
+                "commission_amount": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "event_name": {
+                    "type": "string"
+                },
+                "gross_amount": {
+                    "type": "string"
+                },
+                "net_amount": {
+                    "type": "string"
+                },
+                "order_id": {
+                    "type": "string"
+                },
+                "order_number": {
+                    "type": "string"
+                },
+                "payment_reference": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/models.OrderStatus"
+                }
+            }
+        },
+        "dto.OrganizerTicketMetrics": {
+            "type": "object",
+            "properties": {
+                "total_available": {
+                    "type": "integer"
+                },
+                "total_checked_in": {
+                    "type": "integer"
+                },
+                "total_reserved": {
+                    "type": "integer"
+                },
+                "total_sold": {
+                    "type": "integer"
                 }
             }
         },
@@ -5729,6 +7060,77 @@
                 }
             }
         },
+        "dto.ReportColumn": {
+            "type": "object",
+            "properties": {
+                "key": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "type": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.ReportResponse": {
+            "type": "object",
+            "properties": {
+                "columns": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.ReportColumn"
+                    }
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "generated_at": {
+                    "type": "string"
+                },
+                "report_type": {
+                    "$ref": "#/definitions/dto.ReportType"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": {}
+                    }
+                },
+                "summary": {
+                    "type": "object",
+                    "additionalProperties": {}
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.ReportType": {
+            "type": "string",
+            "enum": [
+                "organizers",
+                "events",
+                "ticket-sales",
+                "transactions",
+                "revenue",
+                "commissions",
+                "ticket-availability",
+                "event-performance"
+            ],
+            "x-enum-varnames": [
+                "ReportTypeOrganizers",
+                "ReportTypeEvents",
+                "ReportTypeTicketSales",
+                "ReportTypeTransactions",
+                "ReportTypeRevenue",
+                "ReportTypeCommissions",
+                "ReportTypeTicketAvailability",
+                "ReportTypeEventPerformance"
+            ]
+        },
         "dto.RequestEventChangesRequest": {
             "type": "object",
             "required": [
@@ -5966,6 +7368,17 @@
                 }
             }
         },
+        "dto.UpdateCommissionRuleRequest": {
+            "type": "object",
+            "properties": {
+                "is_active": {
+                    "type": "boolean"
+                },
+                "rate": {
+                    "type": "string"
+                }
+            }
+        },
         "dto.UpdateEventRequest": {
             "type": "object",
             "properties": {
@@ -6148,6 +7561,23 @@
                 }
             }
         },
+        "dto.VolumeSeriesPoint": {
+            "type": "object",
+            "properties": {
+                "commission_amount": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "gross_volume": {
+                    "type": "string"
+                },
+                "successful_count": {
+                    "type": "integer"
+                }
+            }
+        },
         "handlers.healthData": {
             "type": "object",
             "properties": {
@@ -6201,6 +7631,19 @@
                 "ApprovalStatusPending",
                 "ApprovalStatusApproved",
                 "ApprovalStatusRejected"
+            ]
+        },
+        "models.CommissionScopeType": {
+            "type": "string",
+            "enum": [
+                "GLOBAL",
+                "ORGANIZER",
+                "EVENT"
+            ],
+            "x-enum-varnames": [
+                "CommissionScopeGlobal",
+                "CommissionScopeOrganizer",
+                "CommissionScopeEvent"
             ]
         },
         "models.EventCategory": {

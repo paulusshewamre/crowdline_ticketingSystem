@@ -26,10 +26,16 @@ type PaymentService interface {
 	HandleSkyPayCallback(ctx context.Context, headers http.Header, rawBody []byte, ipAddress *string) error
 }
 
-// PaymentHandler exposes Phase 7 SkyPay payment HTTP endpoints (§15.4).
+// AdminPaymentQueryService defines paginated administrative payment monitoring queries.
+type AdminPaymentQueryService interface {
+	ListAdminPayments(ctx context.Context, q dto.AdminPaymentListQuery) ([]dto.AdminPaymentListItem, int64, int, int, error)
+}
+
+// PaymentHandler exposes Phase 7 & Phase 8 SkyPay payment HTTP endpoints (§15.4, §15.5).
 type PaymentHandler struct {
-	paymentService PaymentService
-	mockGateway    *skypay.MockSkyPayGateway
+	paymentService    PaymentService
+	adminQueryService AdminPaymentQueryService
+	mockGateway       *skypay.MockSkyPayGateway
 }
 
 // NewPaymentHandler constructs a PaymentHandler. mockGateway may be nil in live/production mode.
@@ -42,6 +48,12 @@ func NewPaymentHandler(paymentService PaymentService, mockGateway ...*skypay.Moc
 		paymentService: paymentService,
 		mockGateway:    mg,
 	}
+}
+
+// WithAdminPaymentService attaches an AdminPaymentQueryService for GET /api/v1/admin/payments.
+func (h *PaymentHandler) WithAdminPaymentService(svc AdminPaymentQueryService) *PaymentHandler {
+	h.adminQueryService = svc
+	return h
 }
 
 // InitiatePayment godoc
@@ -259,4 +271,42 @@ func (h *PaymentHandler) MockCompletePayment(c *gin.Context) {
 	}
 
 	RespondSuccess(c, http.StatusOK, resp)
+}
+
+// AdminListPayments godoc
+// @Summary List payment attempts across the platform for administrative monitoring and reconciliation
+// @Tags Admin Payments
+// @Security BearerAuth
+// @Produce json
+// @Param status query string false "Filter by payment status (INITIATING, PENDING, INITIATION_UNKNOWN, SUCCESS, FAILED, CANCELLED)"
+// @Param order_id query string false "Filter by order UUID"
+// @Param q query string false "Search by payment reference, provider reference, order number, or event name"
+// @Param from query string false "Start date (YYYY-MM-DD or RFC3339 UTC)"
+// @Param to query string false "End date (YYYY-MM-DD or RFC3339 UTC)"
+// @Param page query int false "Page number (default 1)"
+// @Param limit query int false "Items per page (default 20, max 100)"
+// @Success 200 {object} dto.SuccessResponse{data=[]dto.AdminPaymentListItem,pagination=dto.Pagination}
+// @Failure 400 {object} dto.ErrorResponse
+// @Failure 401 {object} dto.ErrorResponse
+// @Failure 403 {object} dto.ErrorResponse
+// @Router /api/v1/admin/payments [get]
+func (h *PaymentHandler) AdminListPayments(c *gin.Context) {
+	if h.adminQueryService == nil {
+		RespondInternalError(c)
+		return
+	}
+
+	var q dto.AdminPaymentListQuery
+	if err := c.ShouldBindQuery(&q); err != nil {
+		RespondError(c, http.StatusBadRequest, "VALIDATION_ERROR", "Invalid payment query parameters", nil)
+		return
+	}
+
+	items, total, page, limit, err := h.adminQueryService.ListAdminPayments(c.Request.Context(), q)
+	if err != nil {
+		RespondDomainError(c, err)
+		return
+	}
+
+	RespondSuccessWithPagination(c, http.StatusOK, items, buildHandlerPagination(page, limit, total))
 }

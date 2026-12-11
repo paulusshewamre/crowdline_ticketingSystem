@@ -1,0 +1,418 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Transactions &amp; Refund Resolution
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Monitor SkyPay payment attempts, run server-side verification, and record manual settlements for REFUND_REQUIRED orders.
+      </p>
+    </div>
+
+    <div class="inline-flex rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Transactions workspace views">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeSection() === 'refunds'"
+        (click)="activeSection.set('refunds')"
+        [class]="
+          activeSection() === 'refunds'
+            ? 'rounded-md bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900 shadow-xs'
+            : 'rounded-md px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900'
+        "
+      >
+        Refund Queue ({{ ordersPagination().total }})
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="activeSection() === 'payments'"
+        (click)="activeSection.set('payments')"
+        [class]="
+          activeSection() === 'payments'
+            ? 'rounded-md bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-900 shadow-xs'
+            : 'rounded-md px-3.5 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-900'
+        "
+      >
+        SkyPay Payment Monitor
+      </button>
+    </div>
+  </div>
+
+  <!-- Refund Required Orders Queue -->
+  @if (activeSection() === 'refunds') {
+    <section class="space-y-4" aria-label="Refund required orders queue">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div class="text-sm text-slate-700">
+          <span class="font-semibold text-slate-900">Refund Resolution Policy:</span>
+          Manual disbursement is settled offline or via the SkyPay merchant portal; record resolution references below to notify customers.
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="refund-order-status" class="text-xs font-medium text-slate-600">
+            Order Status
+          </label>
+          <select
+            id="refund-order-status"
+            [ngModel]="orderStatusFilter()"
+            (ngModelChange)="onOrderStatusChange($event)"
+            class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          >
+            <option value="REFUND_REQUIRED">REFUND_REQUIRED</option>
+            <option value="REFUNDED">REFUNDED</option>
+            <option value="ALL">All Orders</option>
+          </select>
+        </div>
+      </div>
+
+      @if (ordersLoading()) {
+        <app-loading-state message="Loading refund queue..." />
+      } @else if (ordersError(); as errMsg) {
+        <app-error-state
+          title="Unable to load orders queue"
+          [message]="errMsg"
+          [requestId]="ordersRequestId()"
+          (retry)="loadOrders()"
+        />
+      } @else if (orders().length === 0) {
+        <app-empty-state
+          title="No orders in this queue"
+          description="No orders currently match the selected refund status filter."
+        />
+      } @else {
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-left">Order #</th>
+                  <th scope="col" class="px-4 py-3 text-left">Latest Payment Ref</th>
+                  <th scope="col" class="px-4 py-3 text-left">Created At</th>
+                  <th scope="col" class="px-4 py-3 text-left">Order Status</th>
+                  <th scope="col" class="px-4 py-3 text-right">Amount (ETB)</th>
+                  <th scope="col" class="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                @for (ord of orders(); track ord.id) {
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                      {{ ord.order_number }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                      {{ latestPaymentRef(ord) }}
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">
+                      {{ formatDate(ord.created_at) }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <app-order-status-badge [status]="ord.status" />
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                      {{ formatMoney(ord.total_amount, ord.currency) }}
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      @if (ord.status === 'REFUND_REQUIRED') {
+                        <button
+                          type="button"
+                          (click)="openRefundModal(ord)"
+                          class="inline-flex h-8 items-center justify-center rounded-lg bg-[#1D4ED8] px-3 text-xs font-medium text-white transition hover:bg-[#1E40AF]"
+                        >
+                          Record Manual Refund
+                        </button>
+                      } @else {
+                        <span class="text-xs text-slate-400">No action</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (ordersPagination().total_pages > 1) {
+            <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+              <span class="tabular-nums">
+                Page {{ ordersPagination().page }} of {{ ordersPagination().total_pages }} ({{ ordersPagination().total }} orders)
+              </span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  (click)="goToOrdersPage(ordersPagination().page - 1)"
+                  [disabled]="ordersPagination().page <= 1"
+                  class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  (click)="goToOrdersPage(ordersPagination().page + 1)"
+                  [disabled]="ordersPagination().page >= ordersPagination().total_pages"
+                  class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Platform SkyPay Payment Monitor -->
+  @if (activeSection() === 'payments') {
+    <section class="space-y-4" aria-label="Platform SkyPay payment monitor">
+      <div class="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div class="min-w-56 flex-1">
+          <label for="payment-search" class="block text-xs font-medium text-slate-600">
+            Search Reference / Order # / Event
+          </label>
+          <input
+            id="payment-search"
+            type="text"
+            [ngModel]="paymentSearch()"
+            (ngModelChange)="paymentSearch.set($event)"
+            (keydown.enter)="applyPaymentFilters()"
+            placeholder="PAY-2026-... or ORD-2026-..."
+            class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="payment-status-filter" class="block text-xs font-medium text-slate-600">
+            SkyPay Status
+          </label>
+          <select
+            id="payment-status-filter"
+            [ngModel]="paymentStatusFilter()"
+            (ngModelChange)="paymentStatusFilter.set($event); applyPaymentFilters()"
+            class="mt-1 h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          >
+            @for (st of paymentStatuses; track st) {
+              <option [value]="st">{{ st === 'ALL' ? 'All Statuses' : st }}</option>
+            }
+          </select>
+        </div>
+
+        <button
+          type="button"
+          (click)="applyPaymentFilters()"
+          class="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF]"
+        >
+          Apply
+        </button>
+
+        <button
+          type="button"
+          (click)="resetPaymentFilters()"
+          class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          Reset
+        </button>
+      </div>
+
+      @if (paymentsLoading()) {
+        <app-loading-state message="Loading SkyPay payment attempts..." />
+      } @else if (paymentsError(); as errMsg) {
+        <app-error-state
+          title="Unable to load SkyPay payments"
+          [message]="errMsg"
+          [requestId]="paymentsRequestId()"
+          (retry)="loadPayments()"
+        />
+      } @else if (payments().length === 0) {
+        <app-empty-state
+          title="No payment attempts found"
+          description="Try clearing the search query or selecting a different SkyPay status."
+        />
+      } @else {
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-sm">
+              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-left">Payment Ref</th>
+                  <th scope="col" class="px-4 py-3 text-left">Provider Ref</th>
+                  <th scope="col" class="px-4 py-3 text-left">Order &amp; Event</th>
+                  <th scope="col" class="px-4 py-3 text-right">Amount (ETB)</th>
+                  <th scope="col" class="px-4 py-3 text-left">SkyPay Status</th>
+                  <th scope="col" class="px-4 py-3 text-left">Timestamp</th>
+                  <th scope="col" class="px-4 py-3 text-right">Verification</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 bg-white">
+                @for (pay of payments(); track pay.id) {
+                  <tr class="hover:bg-slate-50/70">
+                    <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                      {{ pay.payment_reference }}
+                    </td>
+                    <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                      {{ pay.provider_reference || '—' }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <div class="font-mono text-xs font-semibold text-slate-900">
+                        {{ pay.order_number }}
+                      </div>
+                      <div class="text-xs text-slate-500">
+                        {{ pay.event_name }} ({{ pay.order_status }})
+                      </div>
+                    </td>
+                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                      {{ formatMoney(pay.amount, pay.currency) }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <app-order-status-badge [status]="pay.status" />
+                      @if (pay.failure_reason) {
+                        <p class="mt-1 max-w-48 truncate text-[11px] text-red-700" [title]="pay.failure_reason">
+                          {{ pay.failure_reason }}
+                        </p>
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">
+                      {{ formatDate(pay.verified_at || pay.created_at) }}
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      @if (canVerifyPayment(pay.status)) {
+                        <button
+                          type="button"
+                          (click)="verifyPaymentStatus(pay)"
+                          [disabled]="verifyingPaymentId() !== null"
+                          class="inline-flex h-8 items-center justify-center rounded-lg border border-[#1D4ED8] bg-white px-3 text-xs font-medium text-[#1D4ED8] transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {{ verifyingPaymentId() === pay.id ? 'Verifying...' : 'Verify Payment Status' }}
+                        </button>
+                      } @else {
+                        <span class="text-xs text-slate-400">Settled</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (paymentsPagination().total_pages > 1) {
+            <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+              <span class="tabular-nums">
+                Page {{ paymentsPagination().page }} of {{ paymentsPagination().total_pages }} ({{ paymentsPagination().total }} attempts)
+              </span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  (click)="goToPaymentsPage(paymentsPagination().page - 1)"
+                  [disabled]="paymentsPagination().page <= 1"
+                  class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  (click)="goToPaymentsPage(paymentsPagination().page + 1)"
+                  [disabled]="paymentsPagination().page >= paymentsPagination().total_pages"
+                  class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- Record Manual Refund Resolution Modal -->
+  @if (refundModalOrder(); as ord) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="manual-refund-modal-title"
+    >
+      <div class="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2 id="manual-refund-modal-title" class="text-lg font-semibold text-slate-900">
+              Record Manual Refund Resolution
+            </h2>
+            <p class="mt-0.5 font-mono text-xs text-slate-600">
+              {{ ord.order_number }} · {{ formatMoney(ord.total_amount, ord.currency) }}
+            </p>
+          </div>
+          <button
+            type="button"
+            (click)="closeRefundModal()"
+            [disabled]="resolvingRefund()"
+            aria-label="Close modal"
+            class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+          Refund funds must already be disbursed externally via the SkyPay merchant portal or bank transfer (DEC-21). Recording this settlement transitions the order to REFUNDED and notifies the customer.
+        </div>
+
+        @if (refundModalError(); as errMsg) {
+          <div
+            role="alert"
+            class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-800"
+          >
+            {{ errMsg }}
+          </div>
+        }
+
+        <div class="mt-4 space-y-4">
+          <div>
+            <label for="refund-external-ref" class="block text-xs font-medium text-slate-700">
+              External Refund Reference (optional)
+            </label>
+            <input
+              id="refund-external-ref"
+              type="text"
+              [ngModel]="externalRefundRef()"
+              (ngModelChange)="externalRefundRef.set($event)"
+              placeholder="e.g. SKYPAY-REF-99182"
+              class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 font-mono text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="refund-resolution-notes" class="block text-xs font-medium text-slate-700">
+              Resolution Notes <span class="text-red-600">*</span>
+            </label>
+            <textarea
+              id="refund-resolution-notes"
+              rows="3"
+              [ngModel]="resolutionNotes()"
+              (ngModelChange)="resolutionNotes.set($event)"
+              placeholder="Document the SkyPay portal refund or bank settlement verification details..."
+              class="mt-1 w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+          <button
+            type="button"
+            (click)="closeRefundModal()"
+            [disabled]="resolvingRefund()"
+            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            (click)="submitManualRefund()"
+            [disabled]="resolvingRefund() || resolutionNotes().trim().length < 3"
+            class="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ resolvingRefund() ? 'Recording...' : 'Confirm Manual Refund' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,318 @@
+<div class="space-y-6">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Commission Rules
+      </h1>
+      <p class="mt-1 text-sm text-slate-600">
+        Configure platform, organizer, and event commission percentages applied at verified payment confirmation.
+      </p>
+    </div>
+  </div>
+
+  <!-- Precedence Explainer Banner (FR-13, UR-05 [Assumption]) -->
+  <div
+    class="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3.5 text-sm text-blue-950"
+    role="note"
+  >
+    <p class="font-semibold">
+      Precedence Rule: EVENT &gt; ORGANIZER &gt; GLOBAL <span class="font-normal text-blue-800">[Assumption]</span>
+    </p>
+    <p class="mt-0.5 text-xs text-blue-900">
+      Historical <span class="font-mono">commission_records</span> retain the exact snapshotted rate and ETB amounts from order confirmation; modifying or replacing rules only affects future confirmed payments. At least one active GLOBAL rule is required.
+    </p>
+  </div>
+
+  <!-- Create / Replace Active Rule Form -->
+  <section
+    aria-label="Create or replace active commission rule"
+    class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+  >
+    <h2 class="text-base font-semibold text-slate-900">
+      Create / Replace Active Rule
+    </h2>
+
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div>
+        <label for="comm-scope" class="block text-xs font-medium text-slate-700">
+          Scope Type
+        </label>
+        <select
+          id="comm-scope"
+          [ngModel]="newScope()"
+          (ngModelChange)="onNewScopeChange($event)"
+          class="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+        >
+          <option value="GLOBAL">GLOBAL (Platform Default)</option>
+          <option value="ORGANIZER">ORGANIZER (Override)</option>
+          <option value="EVENT">EVENT (Specific Override)</option>
+        </select>
+      </div>
+
+      @if (newScope() === 'ORGANIZER') {
+        <div>
+          <label for="comm-organizer" class="block text-xs font-medium text-slate-700">
+            Target Organizer <span class="text-red-600">*</span>
+          </label>
+          <select
+            id="comm-organizer"
+            [ngModel]="newOrganizerId()"
+            (ngModelChange)="newOrganizerId.set($event)"
+            class="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          >
+            <option value="">Select organizer...</option>
+            @for (org of organizers(); track org.id) {
+              <option [value]="org.id">{{ org.organization_name }} ({{ org.approval_status }})</option>
+            }
+          </select>
+        </div>
+      } @else if (newScope() === 'EVENT') {
+        <div>
+          <label for="comm-event" class="block text-xs font-medium text-slate-700">
+            Target Event <span class="text-red-600">*</span>
+          </label>
+          <select
+            id="comm-event"
+            [ngModel]="newEventId()"
+            (ngModelChange)="newEventId.set($event)"
+            class="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          >
+            <option value="">Select event...</option>
+            @for (ev of events(); track ev.id) {
+              <option [value]="ev.id">{{ ev.name }} ({{ ev.status }})</option>
+            }
+          </select>
+        </div>
+      } @else {
+        <div class="flex flex-col justify-end">
+          <div class="flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-600">
+            Target: Platform Global Fallback
+          </div>
+        </div>
+      }
+
+      <div>
+        <label for="comm-rate" class="block text-xs font-medium text-slate-700">
+          Commission Rate (%) <span class="text-red-600">*</span>
+        </label>
+        <input
+          id="comm-rate"
+          type="text"
+          inputmode="decimal"
+          [ngModel]="newRate()"
+          (ngModelChange)="newRate.set($event)"
+          placeholder="e.g. 5.00"
+          class="mt-1 h-10 w-full rounded-lg border border-slate-300 px-3 text-sm text-slate-900 tabular-nums focus:border-[#1D4ED8] focus:outline-none"
+        />
+      </div>
+
+      <div class="flex items-end">
+        <button
+          type="button"
+          (click)="submitCreateRule()"
+          [disabled]="!isCreateValid() || creating()"
+          class="inline-flex h-10 w-full items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {{ creating() ? 'Saving...' : 'Save Active Rule' }}
+        </button>
+      </div>
+    </div>
+
+    @if (matchingActiveRule(); as prev) {
+      <div
+        data-testid="replace-rule-warning"
+        class="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950"
+      >
+        Saving will atomically deactivate the existing active {{ prev.scope_type }} rule ({{ formatRate(prev.rate) }}) for <span class="font-semibold">{{ prev.target_name }}</span>.
+      </div>
+    }
+
+    @if (formError(); as errMsg) {
+      <div
+        role="alert"
+        class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+      >
+        {{ errMsg }}
+      </div>
+    }
+  </section>
+
+  <!-- Filter Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+    <div class="inline-flex flex-wrap rounded-lg bg-slate-100 p-1" role="tablist" aria-label="Commission scope filter">
+      @for (tab of ['', 'GLOBAL', 'ORGANIZER', 'EVENT']; track tab) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="scopeFilter() === tab"
+          (click)="onScopeTabChange($any(tab))"
+          [class]="
+            scopeFilter() === tab
+              ? 'rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-xs'
+              : 'rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900'
+          "
+        >
+          {{ tab === '' ? 'All Scopes' : tab }}
+        </button>
+      }
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label for="comm-active-filter" class="text-xs font-medium text-slate-600">
+        Status
+      </label>
+      <select
+        id="comm-active-filter"
+        [ngModel]="activeFilter()"
+        (ngModelChange)="onActiveFilterChange($event)"
+        class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+      >
+        <option value="">All Rules</option>
+        <option value="true">Active Only</option>
+        <option value="false">Inactive History</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Rules Table -->
+  @if (loading()) {
+    <app-loading-state message="Loading commission rules..." />
+  } @else if (errorMessage(); as errMsg) {
+    <app-error-state
+      title="Unable to load commission rules"
+      [message]="errMsg"
+      [requestId]="errorRequestId()"
+      (retry)="loadRules()"
+    />
+  } @else if (rules().length === 0) {
+    <app-empty-state
+      title="No commission rules matched your filter"
+      description="Create a commission rule above or switch scope filters."
+    />
+  } @else {
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <tr>
+              <th scope="col" class="px-4 py-3 text-left">Scope</th>
+              <th scope="col" class="px-4 py-3 text-left">Target</th>
+              <th scope="col" class="px-4 py-3 text-right">Rate</th>
+              <th scope="col" class="px-4 py-3 text-left">Status</th>
+              <th scope="col" class="px-4 py-3 text-left">Created</th>
+              <th scope="col" class="px-4 py-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 bg-white">
+            @for (rule of rules(); track rule.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3">
+                  <span class="inline-flex rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                    {{ rule.scope_type }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 font-medium text-slate-900">
+                  {{ rule.target_name }}
+                </td>
+                <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                  @if (editingRuleId() === rule.id) {
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [ngModel]="editingRate()"
+                      (ngModelChange)="editingRate.set($event)"
+                      aria-label="Edit commission rate"
+                      class="h-8 w-24 rounded-md border border-[#1D4ED8] px-2 text-right text-sm tabular-nums focus:outline-none"
+                    />
+                  } @else {
+                    {{ formatRate(rule.rate) }}
+                  }
+                </td>
+                <td class="px-4 py-3">
+                  @if (rule.is_active) {
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                      ACTIVE
+                    </span>
+                  } @else {
+                    <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                      <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                      INACTIVE
+                    </span>
+                  }
+                </td>
+                <td class="px-4 py-3 text-xs text-slate-600 tabular-nums">
+                  {{ formatDate(rule.created_at) }}
+                </td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-2">
+                    @if (editingRuleId() === rule.id) {
+                      <button
+                        type="button"
+                        (click)="saveEditRate(rule)"
+                        [disabled]="mutatingRuleId() === rule.id"
+                        class="h-8 rounded-lg bg-[#1D4ED8] px-2.5 text-xs font-medium text-white hover:bg-[#1E40AF]"
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        (click)="cancelEditRate()"
+                        class="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Cancel
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        (click)="startEditRate(rule)"
+                        class="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Edit Rate
+                      </button>
+                      <button
+                        type="button"
+                        (click)="toggleRuleActive(rule)"
+                        [disabled]="isLastActiveGlobal(rule) || mutatingRuleId() === rule.id"
+                        [title]="isLastActiveGlobal(rule) ? 'Cannot deactivate the last active GLOBAL rule' : ''"
+                        class="h-8 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {{ rule.is_active ? (isLastActiveGlobal(rule) ? 'Locked (Default)' : 'Deactivate') : 'Reactivate' }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (pagination().total_pages > 1) {
+        <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+          <span class="tabular-nums">
+            Page {{ pagination().page }} of {{ pagination().total_pages }} ({{ pagination().total }} rules)
+          </span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="goToPage(pagination().page - 1)"
+              [disabled]="pagination().page <= 1"
+              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              (click)="goToPage(pagination().page + 1)"
+              [disabled]="pagination().page >= pagination().total_pages"
+              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
