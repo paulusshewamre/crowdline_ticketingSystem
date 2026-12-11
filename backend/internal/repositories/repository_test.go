@@ -85,13 +85,31 @@ func setupRepoTestDB(t *testing.T) *gorm.DB {
 		_ = sqlDB.Close()
 	})
 
-	// Clean mutable auth tables before each test without failing on users
+	// Clean mutable tables before each test without failing on users
 	// intentionally pinned by append-only audit_logs from earlier tests.
-	if err := db.Exec("DELETE FROM refresh_tokens").Error; err != nil {
-		t.Fatalf("clean refresh_tokens: %v", err)
+	cleanupSQL := []string{
+		"DELETE FROM tickets",
+		"DELETE FROM commission_records",
+		"DELETE FROM commission_rules",
+		"DELETE FROM payments",
+		"DELETE FROM order_items",
+		"DELETE FROM orders",
+		"DELETE FROM reservation_items",
+		"DELETE FROM reservations",
+		"DELETE FROM ticket_categories",
+		"DELETE FROM event_images",
+		"DELETE FROM event_documents",
+		"DELETE FROM events",
+		"DELETE FROM organizer_documents",
+		"DELETE FROM organizer_profiles",
+		"DELETE FROM notifications",
+		"DELETE FROM refresh_tokens",
+		"DELETE FROM users WHERE id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)",
 	}
-	if err := db.Exec("DELETE FROM users WHERE id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)").Error; err != nil {
-		t.Fatalf("clean users: %v", err)
+	for _, stmt := range cleanupSQL {
+		if err := db.Exec(stmt).Error; err != nil {
+			t.Fatalf("clean (%s): %v", stmt, err)
+		}
 	}
 
 	return db

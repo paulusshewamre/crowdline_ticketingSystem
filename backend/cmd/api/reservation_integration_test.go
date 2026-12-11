@@ -61,6 +61,8 @@ func setupReservationIntegrationEnv(t *testing.T, rateLimitPerMin int) (*gin.Eng
 
 	cleanupSQL := []string{
 		"DELETE FROM tickets",
+		"DELETE FROM commission_records",
+		"DELETE FROM commission_rules",
 		"DELETE FROM payments",
 		"DELETE FROM order_items",
 		"DELETE FROM orders",
@@ -74,7 +76,7 @@ func setupReservationIntegrationEnv(t *testing.T, rateLimitPerMin int) (*gin.Eng
 		"DELETE FROM organizer_profiles",
 		"DELETE FROM notifications",
 		"DELETE FROM refresh_tokens",
-		"DELETE FROM users",
+		"DELETE FROM users WHERE id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)",
 	}
 	for _, stmt := range cleanupSQL {
 		require.NoError(t, db.Exec(stmt).Error)
@@ -109,8 +111,9 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 
 	_, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "res-org@daftech.et", models.RoleOrganizer)
 	_ = orgToken
-	var orgUserID uuid.UUID
-	require.NoError(t, db.Raw(`SELECT id FROM users WHERE email = 'res-org@daftech.et'`).Scan(&orgUserID).Error)
+	var orgUserIDStr string
+	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'res-org@daftech.et'`).Scan(&orgUserIDStr).Error)
+	orgUserID := uuid.MustParse(orgUserIDStr)
 
 	orgID := uuid.New()
 	require.NoError(t, db.Exec(
@@ -318,8 +321,9 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	require.NoError(t, json.Unmarshal(wCreate2.Body.Bytes(), &env))
 	res2ID := env.Data.ID
 
-	var cust1ID uuid.UUID
-	require.NoError(t, db.Raw(`SELECT id FROM users WHERE email = 'owner-cust@daftech.et'`).Scan(&cust1ID).Error)
+	var cust1IDStr string
+	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'owner-cust@daftech.et'`).Scan(&cust1IDStr).Error)
+	cust1ID := uuid.MustParse(cust1IDStr)
 
 	require.NoError(t, db.Exec(
 		`UPDATE reservations SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = ?`,

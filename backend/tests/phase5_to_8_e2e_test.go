@@ -3,6 +3,7 @@ package tests
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -41,31 +42,34 @@ func TestPhase5To8DBInvariants_PostgreSQL(t *testing.T) {
 		t.Fatal("expected trigger error on DELETE audit_logs")
 	}
 
-	// 2. Commission rules partial unique index & amount check invariants
-	tx, err := conn.Begin(ctx)
-	if err != nil {
-		t.Fatalf("begin tx: %v", err)
-	}
-	defer func() { _ = tx.Rollback(ctx) }()
+	// 2. Commission rules partial unique index invariant (isolated in rolled-back tx)
+	func() {
+		tx, beginErr := conn.Begin(ctx)
+		if beginErr != nil {
+			t.Fatalf("begin tx: %v", beginErr)
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
 
-	_, orgID := seedOrganizerFixture(t, ctx, conn, "p8-invariants")
-	evID := seedEventFixture(t, ctx, conn, orgID, "Invariant Concert", 50)
+		_, orgID := seedOrganizerFixture(t, ctx, conn, fmt.Sprintf("p8-inv-%d", time.Now().UnixNano()))
+		evID := seedEventFixture(t, ctx, conn, orgID, "Invariant Concert", 50)
 
-	_, _ = tx.Exec(ctx, `SAVEPOINT sp_comm`)
-	if _, err := tx.Exec(ctx, `
-		INSERT INTO commission_rules (scope_type, event_id, rate, is_active)
-		VALUES ('EVENT', $1, 5.00, TRUE)
-	`, evID); err != nil {
-		t.Fatalf("insert first active event rule: %v", err)
-	}
-	_, err = tx.Exec(ctx, `
-		INSERT INTO commission_rules (scope_type, event_id, rate, is_active)
-		VALUES ('EVENT', $1, 7.50, TRUE)
-	`, evID)
-	assertPgErrorCode(t, err, "23505")
-	_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_comm`)
+		_, _ = tx.Exec(ctx, `SAVEPOINT sp_comm`)
+		if _, execErr := tx.Exec(ctx, `
+			INSERT INTO commission_rules (scope_type, event_id, rate, is_active)
+			VALUES ('EVENT', $1, 5.00, TRUE)
+		`, evID); execErr != nil {
+			t.Fatalf("insert first active event rule: %v", execErr)
+		}
+		_, dupErr := tx.Exec(ctx, `
+			INSERT INTO commission_rules (scope_type, event_id, rate, is_active)
+			VALUES ('EVENT', $1, 7.50, TRUE)
+		`, evID)
+		assertPgErrorCode(t, dupErr, "23505")
+		_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_comm`)
+	}()
 
 	// 3. Orphan storage sweeper against real organizer_documents/event_documents/event_images rows
+	// Seed committed fixtures after tx rollback so GORM pool sees evID cleanly.
 	gormDB, err := database.Connect(ctx, dsn, database.PoolConfig{
 		MaxOpenConns:           4,
 		MaxIdleConns:           2,
@@ -77,6 +81,9 @@ func TestPhase5To8DBInvariants_PostgreSQL(t *testing.T) {
 	}
 	sqlDB, _ := gormDB.DB()
 	defer func() { _ = sqlDB.Close() }()
+
+	sweeperOrgUserID, orgID := seedOrganizerFixture(t, ctx, conn, fmt.Sprintf("p8-sweeper-%d", time.Now().UnixNano()))
+	evID := seedEventFixture(t, ctx, conn, orgID, "Sweeper Concert", 50)
 
 	tempUploadDir := t.TempDir()
 	store, err := storage.NewLocalStorageService(tempUploadDir)
@@ -104,6 +111,7 @@ func TestPhase5To8DBInvariants_PostgreSQL(t *testing.T) {
 		_ = gormDB.Exec(`DELETE FROM event_documents WHERE storage_key = ?`, activeKey).Error
 		_ = gormDB.Exec(`DELETE FROM events WHERE id = ?`, evID).Error
 		_ = gormDB.Exec(`DELETE FROM organizer_profiles WHERE id = ?`, orgID).Error
+		_ = gormDB.Exec(`DELETE FROM users WHERE id = ? AND id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)`, sweeperOrgUserID).Error
 	})
 
 	sweeper, err := jobs.NewStorageOrphanSweeper(

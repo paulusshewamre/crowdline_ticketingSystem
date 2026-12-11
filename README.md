@@ -47,13 +47,15 @@ Start the isolated test PostgreSQL container (ephemeral `tmpfs` storage, separat
 docker compose --profile test up -d postgres-test
 ```
 
-Run the full backend unit + PostgreSQL integration/concurrency/migration test suite:
+Run the full backend unit + PostgreSQL integration/concurrency/migration test suite sequentially (`-p 1` avoids cross-package cleanup collisions on the shared test DB):
 
 ```bash
 cd backend
 TEST_DATABASE_URL="postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable" \
 TEST_MIGRATION_LIFECYCLE=1 \
-go test -v -race ./...
+go test -v -count=1 -run TestMigrationsLifecycle ./tests/
+TEST_DATABASE_URL="postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable" \
+go test -v -count=1 -race -p 1 ./...
 ```
 
 Stop and remove the isolated test container:
@@ -88,5 +90,30 @@ govulncheck ./...
 ```bash
 cd frontend
 npx ng test --watch=false
-npx ng build
+npm run build
+```
+
+## Containerized Full-Stack Stack & Operations
+
+Start the complete containerized stack (`postgres`, `migrate`, `api`, `frontend` on `http://127.0.0.1:8081`):
+
+```bash
+# Plain-HTTP local container testing (allows http://localhost cookies and mock SkyPay checkout):
+APP_ENV=development COOKIE_SECURE=false SKYPAY_MODE=mock \
+  docker compose --profile app up -d --build
+
+# Seed the initial system administrator (one-shot):
+SEED_ADMIN_EMAIL="admin@daftech.et" \
+SEED_ADMIN_PASSWORD="DaftechAdmin#2026!" \
+  docker compose --profile seed run --rm seed-admin
+```
+
+For production TLS defaults (`APP_ENV=production`, `COOKIE_SECURE=true`), database backup/restore drills, `QR_HMAC_SECRETS` key rotation, sweeper monitoring, and `UR-01` SkyPay live cutover steps, see [deployment-and-backup-runbook.md](file:///home/blart/Documents/Daftech/docs/operations/deployment-and-backup-runbook.md).
+
+## End-to-End Playwright Suite
+
+Run the full Playwright E2E suite against the ephemeral test stack:
+
+```bash
+./e2e/run-e2e.sh
 ```

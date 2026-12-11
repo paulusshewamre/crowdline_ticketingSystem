@@ -114,7 +114,7 @@ func setupPhase7IntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTM
 		"DELETE FROM organizer_profiles",
 		"DELETE FROM notifications",
 		"DELETE FROM refresh_tokens",
-		"DELETE FROM users",
+		"DELETE FROM users WHERE id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)",
 	}
 	for _, stmt := range cleanupSQL {
 		require.NoError(t, db.Exec(stmt).Error)

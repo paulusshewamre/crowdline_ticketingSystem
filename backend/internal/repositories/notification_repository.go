@@ -93,11 +93,11 @@ func (r *gormNotificationRepository) MarkReadByID(ctx context.Context, id, userI
 		return nil, res.Error
 	}
 	if res.RowsAffected == 0 {
-		var ownerID uuid.UUID
+		var existing models.Notification
 		checkErr := db.Model(&models.Notification{}).
 			Select("user_id").
 			Where("id = ?", id).
-			First(&ownerID).Error
+			Take(&existing).Error
 		if checkErr == nil {
 			return nil, domain.NewError(domain.ErrForbidden, "FORBIDDEN", "You do not have permission to modify this notification", nil)
 		}

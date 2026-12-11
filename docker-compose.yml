@@ -50,7 +50,7 @@ services:
 
   migrate:
     image: migrate/migrate:v4.18.2
-    profiles: ["fullstack"]
+    profiles: ["app", "fullstack", "seed"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -66,7 +66,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    profiles: ["fullstack"]
+    profiles: ["app", "fullstack"]
     restart: unless-stopped
     depends_on:
       postgres:
@@ -74,6 +74,9 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
+      # Fail-closed TLS defaults for production; for plain HTTP localhost E2E without TLS
+      # termination, override APP_ENV=development and COOKIE_SECURE=false so refresh cookies
+      # are accepted over http://127.0.0.1.
       APP_ENV: ${APP_ENV:-production}
       APP_PORT: 8080
       DATABASE_URL: postgres://daftech_app:${DAFTECH_APP_PASSWORD:-daftech_app_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
@@ -93,11 +96,29 @@ services:
     volumes:
       - daftech_uploads:/app/uploads
 
+  seed-admin:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    profiles: ["seed"]
+    entrypoint: ["/app/seed-admin"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-daftech}:${POSTGRES_PASSWORD:-daftech_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
+      SEED_ADMIN_FULL_NAME: ${SEED_ADMIN_FULL_NAME:-DAFTECH System Admin}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    profiles: ["fullstack"]
+    profiles: ["app", "fullstack"]
     restart: unless-stopped
     depends_on:
       api:

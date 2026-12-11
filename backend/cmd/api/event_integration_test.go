@@ -60,6 +60,8 @@ func setupEventIntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTMa
 
 	cleanupSQL := []string{
 		"DELETE FROM tickets",
+		"DELETE FROM commission_records",
+		"DELETE FROM commission_rules",
 		"DELETE FROM payments",
 		"DELETE FROM order_items",
 		"DELETE FROM orders",
@@ -73,7 +75,7 @@ func setupEventIntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTMa
 		"DELETE FROM organizer_profiles",
 		"DELETE FROM notifications",
 		"DELETE FROM refresh_tokens",
-		"DELETE FROM users",
+		"DELETE FROM users WHERE id NOT IN (SELECT user_id FROM audit_logs WHERE user_id IS NOT NULL)",
 	}
 	for _, stmt := range cleanupSQL {
 		require.NoError(t, db.Exec(stmt).Error)
@@ -306,8 +308,9 @@ func TestPhase5EndToEndLifecycleAndConcurrency(t *testing.T) {
 	require.Equal(t, http.StatusForbidden, w.Code)
 
 	// 8. Seed active hold & suspend/unsuspend cascade over HTTP
-	var catID uuid.UUID
-	require.NoError(t, db.Raw(`SELECT id FROM ticket_categories WHERE event_id = ? LIMIT 1`, eventID).Scan(&catID).Error)
+	var catIDStr string
+	require.NoError(t, db.Raw(`SELECT id::text FROM ticket_categories WHERE event_id = ? LIMIT 1`, eventID).Scan(&catIDStr).Error)
+	catID := uuid.MustParse(catIDStr)
 	require.NoError(t, db.Exec(`UPDATE ticket_categories SET reserved_quantity = 2 WHERE id = ?`, catID).Error)
 
 	resID := uuid.New()

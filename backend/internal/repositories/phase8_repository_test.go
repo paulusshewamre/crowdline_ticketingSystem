@@ -3,12 +3,16 @@ package repositories
 import (
 	"context"
 	"encoding/json"
+	"strconv"
+	"strings"
+	"sync"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
+	"daftech/backend/internal/database"
 	"daftech/backend/internal/models"
 )
 
@@ -54,9 +58,9 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 		email string
 		role  models.UserRole
 	}{
-		{userA, "p8-orga@daftech.et", models.RoleOrganizer},
-		{userB, "p8-orgb@daftech.et", models.RoleOrganizer},
-		{custID, "p8-cust@daftech.et", models.RoleCustomer},
+		{userA, "p8-orga-" + userA.String()[:8] + "@daftech.et", models.RoleOrganizer},
+		{userB, "p8-orgb-" + userB.String()[:8] + "@daftech.et", models.RoleOrganizer},
+		{custID, "p8-cust-" + custID.String()[:8] + "@daftech.et", models.RoleCustomer},
 	} {
 		require.NoError(t, db.Exec(
 			`INSERT INTO users (id, full_name, email, password_hash, role, is_active, token_version)
@@ -139,7 +143,7 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 	).Error)
 	require.NoError(t, db.Exec(
 		`INSERT INTO orders (id, order_number, customer_id, event_id, reservation_id, total_amount, currency, status)
-		 VALUES (?, 'ORD-2026-00001', ?, ?, ?, 3000.00, 'CONFIRMED', 'CONFIRMED')`,
+		 VALUES (?, 'ORD-2026-00001', ?, ?, ?, 3000.00, 'ETB', 'CONFIRMED')`,
 		ordA, custID, evA, resA,
 	).Error)
 	require.NoError(t, db.Exec(
@@ -211,6 +215,7 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 		require.NoError(t, runErr, "report %s failed", slug)
 		require.NotEmpty(t, ds.Columns, "report %s columns empty", slug)
 		require.GreaterOrEqual(t, ds.Total, int64(1), "report %s expected >= 1 row", slug)
+		assertReportFinancialIntegrity(t, slug, ds)
 	}
 
 	// PaymentRepository.ListAdminPayments
@@ -233,4 +238,165 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, int64(1), auditTotal)
 	require.Equal(t, "127.0.0.1", *auditItems[0].Entry.IPAddress)
+}
+
+func parseReportCents(t *testing.T, raw any) int64 {
+	t.Helper()
+	s, ok := raw.(string)
+	require.True(t, ok, "expected decimal string, got %T (%v)", raw, raw)
+	s = strings.TrimSpace(s)
+	neg := false
+	if strings.HasPrefix(s, "-") {
+		neg = true
+		s = strings.TrimPrefix(s, "-")
+	}
+	parts := strings.Split(s, ".")
+	require.Len(t, parts, 2, "expected canonical 2-decimal string, got %q", raw)
+	require.Len(t, parts[1], 2, "expected 2 fraction digits, got %q", raw)
+	whole, err := strconv.ParseInt(parts[0], 10, 64)
+	require.NoError(t, err)
+	frac, err := strconv.ParseInt(parts[1], 10, 64)
+	require.NoError(t, err)
+	total := whole*100 + frac
+	if neg {
+		return -total
+	}
+	return total
+}
+
+func assertReportFinancialIntegrity(t *testing.T, slug string, ds *ReportDataset) {
+	t.Helper()
+	switch slug {
+	case "transactions":
+		gross := parseReportCents(t, ds.Summary["gross_sales_amount"])
+		comm := parseReportCents(t, ds.Summary["platform_commission_amount"])
+		net := parseReportCents(t, ds.Summary["net_organizer_revenue"])
+		require.Equal(t, gross, comm+net, "summary transactions gross != commission + net")
+		require.Equal(t, int64(300000), gross)
+		for _, row := range ds.Rows {
+			rGross := parseReportCents(t, row["gross_amount"])
+			rComm := parseReportCents(t, row["commission_amount"])
+			rNet := parseReportCents(t, row["organizer_net_amount"])
+			require.Equal(t, rGross, rComm+rNet, "row transactions gross != commission + net")
+		}
+	case "revenue":
+		gross := parseReportCents(t, ds.Summary["gross_sales_amount"])
+		comm := parseReportCents(t, ds.Summary["platform_commission_amount"])
+		net := parseReportCents(t, ds.Summary["net_organizer_revenue"])
+		require.Equal(t, gross, comm+net, "summary revenue gross != commission + net")
+		require.Equal(t, int64(300000), gross)
+		for _, row := range ds.Rows {
+			rGross := parseReportCents(t, row["gross_sales"])
+			rComm := parseReportCents(t, row["platform_commission"])
+			rNet := parseReportCents(t, row["organizer_net_revenue"])
+			require.Equal(t, rGross, rComm+rNet, "row revenue gross != commission + net")
+		}
+	case "commissions":
+		gross := parseReportCents(t, ds.Summary["gross_amount"])
+		comm := parseReportCents(t, ds.Summary["commission_amount"])
+		net := parseReportCents(t, ds.Summary["organizer_net_amount"])
+		require.Equal(t, gross, comm+net, "summary commissions gross != commission + net")
+		require.Equal(t, int64(300000), gross)
+		for _, row := range ds.Rows {
+			rGross := parseReportCents(t, row["gross_amount"])
+			rComm := parseReportCents(t, row["commission_amount"])
+			rNet := parseReportCents(t, row["organizer_net_amount"])
+			require.Equal(t, rGross, rComm+rNet, "row commissions gross != commission + net")
+		}
+	case "organizers":
+		gross := parseReportCents(t, ds.Summary["gross_sales_amount"])
+		comm := parseReportCents(t, ds.Summary["platform_commission_amount"])
+		require.Equal(t, int64(300000), gross)
+		require.Equal(t, int64(30000), comm)
+		require.Equal(t, int64(270000), gross-comm)
+	case "events", "ticket-sales":
+		gross := parseReportCents(t, ds.Summary["gross_revenue_amount"])
+		require.Equal(t, int64(300000), gross)
+	case "event-performance":
+		gross := parseReportCents(t, ds.Summary["gross_revenue_amount"])
+		net := parseReportCents(t, ds.Summary["net_organizer_revenue"])
+		require.Equal(t, int64(300000), gross)
+		require.Equal(t, int64(270000), net)
+		require.Equal(t, int64(30000), gross-net)
+	case "ticket-availability":
+		require.Equal(t, int64(2), ds.Summary["total_sold"])
+	default:
+		t.Fatalf("unexpected report slug %q", slug)
+	}
+}
+
+func TestCommissionLockRuleTargetConcurrency_PostgreSQL(t *testing.T) {
+	db := setupRepoTestDB(t)
+	ctx := context.Background()
+	txMgr := database.NewTransactionManager(db)
+	commRepo := NewCommissionRepository(db)
+
+	userID := uuid.New()
+	orgID := uuid.New()
+	adminID := uuid.New()
+	require.NoError(t, db.Exec(
+		`INSERT INTO users (id, full_name, email, password_hash, role, is_active)
+		 VALUES (?, 'Lock Org', ?, 'hash', 'ORGANIZER', TRUE),
+		        (?, 'Lock Admin', ?, 'hash', 'ADMIN', TRUE)`,
+		userID, "lock-org-"+userID.String()[:8]+"@daftech.et",
+		adminID, "lock-admin-"+adminID.String()[:8]+"@daftech.et",
+	).Error)
+	require.NoError(t, db.Exec(
+		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
+		 VALUES (?, ?, 'Lock Org PLC', 'lock@daftech.et', '+251911000010', 'APPROVED')`,
+		orgID, userID,
+	).Error)
+
+	_, err := commRepo.EnsureDefaultGlobalRule(ctx, "5.00")
+	require.NoError(t, err)
+	globalCount, err := commRepo.CountActiveGlobalRules(ctx)
+	require.NoError(t, err)
+	require.GreaterOrEqual(t, globalCount, int64(1))
+
+	const workers = 6
+	errCh := make(chan error, workers)
+	var wg sync.WaitGroup
+	for i := 0; i < workers; i++ {
+		rate := strconv.Itoa(6+i) + ".00"
+		wg.Add(1)
+		go func(rateStr string) {
+			defer wg.Done()
+			txErr := txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
+				if lErr := commRepo.LockRuleTarget(txCtx, models.CommissionScopeOrganizer, &orgID, nil); lErr != nil {
+					return lErr
+				}
+				prev, lErr := commRepo.LockActiveRuleForTarget(txCtx, models.CommissionScopeOrganizer, &orgID, nil)
+				if lErr != nil {
+					return lErr
+				}
+				if prev != nil {
+					if dErr := commRepo.DeactivateRule(txCtx, prev.ID); dErr != nil {
+						return dErr
+					}
+				}
+				_, cErr := commRepo.CreateRule(txCtx, &models.CommissionRule{
+					ScopeType:   models.CommissionScopeOrganizer,
+					OrganizerID: &orgID,
+					Rate:        rateStr,
+					IsActive:    true,
+					CreatedBy:   &adminID,
+				})
+				return cErr
+			})
+			errCh <- txErr
+		}(rate)
+	}
+	wg.Wait()
+	close(errCh)
+
+	for txErr := range errCh {
+		require.NoError(t, txErr)
+	}
+
+	var activeOrgRules int64
+	require.NoError(t, db.Raw(
+		`SELECT COUNT(*) FROM commission_rules WHERE scope_type = 'ORGANIZER' AND organizer_id = ? AND is_active = TRUE`,
+		orgID,
+	).Scan(&activeOrgRules).Error)
+	require.Equal(t, int64(1), activeOrgRules)
 }
