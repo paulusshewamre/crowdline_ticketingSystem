@@ -56,6 +56,62 @@ func translateEventPGError(err error) error {
 					"Only one primary promotional image is permitted per event",
 					nil,
 				)
+			case "orders_reservation_id_key":
+				return domain.NewError(
+					domain.ErrConflict,
+					"RESERVATION_ALREADY_CHECKED_OUT",
+					"An order has already been created for this reservation",
+					nil,
+				)
+			case "orders_order_number_key":
+				return domain.NewError(
+					domain.ErrConflict,
+					"DUPLICATE_ORDER_NUMBER",
+					"Order number conflict; please retry",
+					nil,
+				)
+			case "uq_payments_order_idempotency":
+				return domain.NewError(
+					domain.ErrConflict,
+					"IDEMPOTENCY_KEY_CONFLICT",
+					"Payment idempotency key already used for this order",
+					nil,
+				)
+			case "uq_payments_one_pending_per_order":
+				return domain.NewError(
+					domain.ErrConflict,
+					"PAYMENT_ALREADY_IN_PROGRESS",
+					"A payment attempt is already pending for this order",
+					nil,
+				)
+			case "uq_payments_one_success_per_order":
+				return domain.NewError(
+					domain.ErrConflict,
+					"ORDER_ALREADY_PAID",
+					"This order already has a confirmed successful payment",
+					nil,
+				)
+			case "uq_payments_provider_ref":
+				return domain.NewError(
+					domain.ErrConflict,
+					"DUPLICATE_PROVIDER_REFERENCE",
+					"Provider payment reference already exists",
+					nil,
+				)
+			case "tickets_ticket_number_key", "tickets_qr_payload_key", "tickets_qr_token_hash_key", "uq_tickets_order_item_sequence":
+				return domain.NewError(
+					domain.ErrConflict,
+					"DUPLICATE_TICKET",
+					"Ticket identifier or sequence conflict; please retry",
+					nil,
+				)
+			case "commission_records_order_id_key":
+				return domain.NewError(
+					domain.ErrConflict,
+					"COMMISSION_ALREADY_RECORDED",
+					"A commission record already exists for this order",
+					nil,
+				)
 			default:
 				return domain.NewError(
 					domain.ErrConflict,
@@ -87,6 +143,13 @@ func translateEventPGError(err error) error {
 					domain.ErrValidation,
 					"INVALID_DATE_RANGE",
 					"End date must be on or after start date",
+					nil,
+				)
+			case pgErr.ConstraintName == "chk_commission_amounts":
+				return domain.NewError(
+					domain.ErrValidation,
+					"COMMISSION_AMOUNT_MISMATCH",
+					"Commission and organizer net amounts must sum to gross amount",
 					nil,
 				)
 			default:

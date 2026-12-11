@@ -254,9 +254,23 @@ export class NotificationsPage implements OnInit {
         }
         return '/organizer/events';
       }
+      if (item.type === 'NEW_TICKET_SALE') {
+        return '/organizer/sales';
+      }
     }
-    if (this.authService.isCustomer() && item.type === 'EVENT_SUSPENDED') {
-      return '/customer/tickets';
+    if (this.authService.isCustomer()) {
+      if (
+        item.type === 'EVENT_SUSPENDED' ||
+        item.type === 'TICKET_PURCHASE_CONFIRMED'
+      ) {
+        return '/customer/tickets';
+      }
+      if (
+        item.type === 'ORDER_REFUND_REQUIRED' ||
+        item.type === 'ORDER_REFUNDED'
+      ) {
+        return '/customer/orders';
+      }
     }
     return null;
   }
@@ -275,6 +289,18 @@ export class NotificationsPage implements OnInit {
       return this.authService.isCustomer()
         ? 'View Affected Tickets'
         : 'Review Suspension Notice';
+    }
+    if (item.type === 'TICKET_PURCHASE_CONFIRMED') {
+      return 'View My Tickets';
+    }
+    if (
+      item.type === 'ORDER_REFUND_REQUIRED' ||
+      item.type === 'ORDER_REFUNDED'
+    ) {
+      return 'View Order Details';
+    }
+    if (item.type === 'NEW_TICKET_SALE') {
+      return 'View Sales';
     }
     if (
       item.type === 'EVENT_APPROVED' ||

@@ -71,6 +71,25 @@ definitions:
         maxLength: 1000
         type: string
     type: object
+  dto.CommissionSummaryResponse:
+    properties:
+      commission_amount:
+        type: string
+      commission_rate:
+        type: string
+      commission_rule_id:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      gross_amount:
+        type: string
+      id:
+        type: string
+      organizer_net_amount:
+        type: string
+    type: object
   dto.CreateEventRequest:
     properties:
       capacity:
@@ -245,6 +264,27 @@ definitions:
       user_id:
         type: string
     type: object
+  dto.InitiatePaymentRequest:
+    properties:
+      idempotency_key:
+        maxLength: 150
+        minLength: 8
+        type: string
+      order_id:
+        type: string
+    required:
+    - idempotency_key
+    - order_id
+    type: object
+  dto.InitiatePaymentResponse:
+    properties:
+      checkout_url:
+        type: string
+      order_status:
+        $ref: '#/definitions/models.OrderStatus'
+      payment:
+        $ref: '#/definitions/dto.PaymentResponse'
+    type: object
   dto.LoginRequest:
     properties:
       email:
@@ -285,6 +325,54 @@ definitions:
       title:
         type: string
       type:
+        type: string
+    type: object
+  dto.OrderItemResponse:
+    properties:
+      id:
+        type: string
+      line_total:
+        type: string
+      quantity:
+        type: integer
+      ticket_category_id:
+        type: string
+      ticket_category_name:
+        type: string
+      unit_price:
+        type: string
+    type: object
+  dto.OrderResponse:
+    properties:
+      commission_record:
+        $ref: '#/definitions/dto.CommissionSummaryResponse'
+      created_at:
+        type: string
+      currency:
+        type: string
+      customer_id:
+        type: string
+      event_id:
+        type: string
+      id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/dto.OrderItemResponse'
+        type: array
+      order_number:
+        type: string
+      payments:
+        items:
+          $ref: '#/definitions/dto.PaymentSummaryResponse'
+        type: array
+      reservation_id:
+        type: string
+      status:
+        $ref: '#/definitions/models.OrderStatus'
+      total_amount:
+        type: string
+      updated_at:
         type: string
     type: object
   dto.OrganizerDocumentResponse:
@@ -414,6 +502,71 @@ definitions:
       total:
         type: integer
       total_pages:
+        type: integer
+    type: object
+  dto.PaymentResponse:
+    properties:
+      amount:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      failure_reason:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      order_id:
+        type: string
+      payment_reference:
+        type: string
+      provider:
+        type: string
+      provider_reference:
+        type: string
+      status:
+        $ref: '#/definitions/models.PaymentStatus'
+      verified_at:
+        type: string
+    type: object
+  dto.PaymentSummaryResponse:
+    properties:
+      amount:
+        type: string
+      created_at:
+        type: string
+      currency:
+        type: string
+      failure_reason:
+        type: string
+      id:
+        type: string
+      idempotency_key:
+        type: string
+      order_id:
+        type: string
+      payment_reference:
+        type: string
+      provider:
+        type: string
+      provider_reference:
+        type: string
+      status:
+        $ref: '#/definitions/models.PaymentStatus'
+      verified_at:
+        type: string
+    type: object
+  dto.PaymentVerifyResponse:
+    properties:
+      order_status:
+        $ref: '#/definitions/models.OrderStatus'
+      payment:
+        $ref: '#/definitions/dto.PaymentResponse'
+      refund_required:
+        type: boolean
+      tickets_issued:
         type: integer
     type: object
   dto.PublicEventDetailResponse:
@@ -605,6 +758,18 @@ definitions:
       total_amount:
         type: string
     type: object
+  dto.ResolveRefundRequest:
+    properties:
+      external_refund_ref:
+        maxLength: 200
+        type: string
+      resolution_notes:
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - resolution_notes
+    type: object
   dto.SuccessResponse:
     properties:
       data: {}
@@ -647,6 +812,47 @@ definitions:
       total_quantity:
         type: integer
       updated_at:
+        type: string
+    type: object
+  dto.TicketResponse:
+    properties:
+      checked_in_at:
+        type: string
+      currency:
+        type: string
+      event_end_date:
+        type: string
+      event_id:
+        type: string
+      event_location:
+        type: string
+      event_name:
+        type: string
+      event_start_date:
+        type: string
+      id:
+        type: string
+      issued_at:
+        type: string
+      order_id:
+        type: string
+      order_number:
+        type: string
+      order_status:
+        $ref: '#/definitions/models.OrderStatus'
+      qr_payload:
+        type: string
+      status:
+        $ref: '#/definitions/models.TicketStatus'
+      ticket_category:
+        type: string
+      ticket_category_id:
+        type: string
+      ticket_number:
+        type: string
+      ticket_sequence:
+        type: integer
+      unit_price:
         type: string
     type: object
   dto.UnsuspendEventRequest:
@@ -769,6 +975,20 @@ definitions:
       updated_at:
         type: string
     type: object
+  dto.VerifyTicketRequest:
+    properties:
+      qr_payload:
+        type: string
+      ticket_number:
+        type: string
+    type: object
+  dto.VerifyTicketResponse:
+    properties:
+      checked_in:
+        type: boolean
+      ticket:
+        $ref: '#/definitions/dto.TicketResponse'
+    type: object
   handlers.healthData:
     properties:
       status:
@@ -839,6 +1059,40 @@ definitions:
     - EventStatusApproved
     - EventStatusRejected
     - EventStatusSuspended
+  models.OrderStatus:
+    enum:
+    - PENDING
+    - CONFIRMED
+    - FAILED
+    - CANCELLED
+    - EXPIRED
+    - REFUND_REQUIRED
+    - REFUNDED
+    type: string
+    x-enum-varnames:
+    - OrderStatusPending
+    - OrderStatusConfirmed
+    - OrderStatusFailed
+    - OrderStatusCancelled
+    - OrderStatusExpired
+    - OrderStatusRefundRequired
+    - OrderStatusRefunded
+  models.PaymentStatus:
+    enum:
+    - INITIATING
+    - PENDING
+    - INITIATION_UNKNOWN
+    - SUCCESS
+    - FAILED
+    - CANCELLED
+    type: string
+    x-enum-varnames:
+    - PaymentStatusInitiating
+    - PaymentStatusPending
+    - PaymentStatusInitiationUnknown
+    - PaymentStatusSuccess
+    - PaymentStatusFailed
+    - PaymentStatusCancelled
   models.ReservationStatus:
     enum:
     - ACTIVE
@@ -851,6 +1105,18 @@ definitions:
     - ReservationStatusConfirmed
     - ReservationStatusExpired
     - ReservationStatusCancelled
+  models.TicketStatus:
+    enum:
+    - VALID
+    - USED
+    - CANCELLED
+    - SUSPENDED
+    type: string
+    x-enum-varnames:
+    - TicketStatusValid
+    - TicketStatusUsed
+    - TicketStatusCancelled
+    - TicketStatusSuspended
   models.UserRole:
     enum:
     - ADMIN
@@ -1240,6 +1506,111 @@ paths:
       summary: Reinstate a SUSPENDED event to APPROVED status (Admin only)
       tags:
       - Admin Events
+  /api/v1/admin/orders:
+    get:
+      parameters:
+      - description: Filter by order status (e.g. REFUND_REQUIRED)
+        in: query
+        name: status
+        type: string
+      - description: Filter by event UUID
+        in: query
+        name: event_id
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.OrderResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List all orders for administrative monitoring and manual refund queue
+      tags:
+      - Admin Orders
+  /api/v1/admin/orders/{id}/resolve-refund:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Order UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Manual refund resolution details
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ResolveRefundRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Record manual offline refund settlement for a REFUND_REQUIRED order
+      tags:
+      - Admin Orders
   /api/v1/admin/organizers:
     get:
       parameters:
@@ -2538,6 +2909,135 @@ paths:
         only)
       tags:
       - Organizer Events
+  /api/v1/my-tickets:
+    get:
+      parameters:
+      - description: Filter by event UUID
+        in: query
+        name: event_id
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.TicketResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List purchased electronic tickets for the authenticated customer
+      tags:
+      - Tickets
+  /api/v1/my-tickets/{id}:
+    get:
+      parameters:
+      - description: Ticket UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.TicketResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get details and signed QR payload for an owned electronic ticket
+      tags:
+      - Tickets
+  /api/v1/my-tickets/{id}/download:
+    get:
+      parameters:
+      - description: Ticket UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/pdf
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Download a printable PDF pass with embedded QR code for an owned ticket
+      tags:
+      - Tickets
   /api/v1/notifications:
     get:
       parameters:
@@ -2621,6 +3121,100 @@ paths:
       summary: Mark an owned notification as read
       tags:
       - Notifications
+  /api/v1/orders:
+    get:
+      parameters:
+      - description: Filter by order status
+        in: query
+        name: status
+        type: string
+      - description: Filter by event UUID
+        in: query
+        name: event_id
+        type: string
+      - description: Page number (default 1)
+        in: query
+        name: page
+        type: integer
+      - description: Items per page (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/dto.OrderResponse'
+                  type: array
+                pagination:
+                  $ref: '#/definitions/dto.Pagination'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List orders belonging to the authenticated customer
+      tags:
+      - Orders
+  /api/v1/orders/{id}:
+    get:
+      parameters:
+      - description: Order UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get an owned order with line items, payment attempts, and commission
+        summary
+      tags:
+      - Orders
   /api/v1/organizer/events:
     get:
       parameters:
@@ -2715,6 +3309,60 @@ paths:
         and legal permits
       tags:
       - Organizer Events
+  /api/v1/organizer/events/{id}/tickets/verify:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Event UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: QR payload or ticket number
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.VerifyTicketRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.VerifyTicketResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Verify a ticket QR payload or ticket number and atomically check in
+        at the event entrance
+      tags:
+      - Organizer Tickets
   /api/v1/organizers:
     post:
       consumes:
@@ -2970,6 +3618,207 @@ paths:
       summary: Download an owned organizer legal document (Organizer only)
       tags:
       - Organizers
+  /api/v1/payments:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Order ID and idempotency key
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.InitiatePaymentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.InitiatePaymentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Initiate a SkyPay payment session for a PENDING order
+      tags:
+      - Payments
+  /api/v1/payments/{id}:
+    get:
+      parameters:
+      - description: Payment UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PaymentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Read-only retrieval of a payment attempt's current status
+      tags:
+      - Payments
+  /api/v1/payments/{id}/verify:
+    post:
+      parameters:
+      - description: Payment UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.PaymentVerifyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "502":
+          description: Bad Gateway
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "504":
+          description: Gateway Timeout
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Trigger server-side SkyPay status verification and atomic order/ticket
+        reconciliation
+      tags:
+      - Payments
+  /api/v1/payments/skypay/callback:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: HMAC-SHA256 hex signature over raw request body
+        in: header
+        name: X-SkyPay-Signature
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Receive and verify asynchronous SkyPay payment webhook callbacks
+      tags:
+      - Payments
   /api/v1/reservations:
     post:
       consumes:
@@ -3100,6 +3949,51 @@ paths:
       summary: Get an owned ticket reservation hold
       tags:
       - Reservations
+  /api/v1/reservations/{id}/checkout:
+    post:
+      parameters:
+      - description: Reservation UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OrderResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Convert an active ticket reservation hold into a PENDING order
+      tags:
+      - Orders
   /health:
     get:
       description: Checks whether the API can communicate with its database.

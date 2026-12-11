@@ -85,8 +85,8 @@ export const ORGANIZER_ROUTES: Routes = [
       description: 'Scan QR passes or enter ticket numbers for gate check-in.',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/organizer-verify-tickets/organizer-verify-tickets-page').then(
+        (m) => m.OrganizerVerifyTicketsPage,
       ),
   },
   {

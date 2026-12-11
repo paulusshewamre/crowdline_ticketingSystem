@@ -24,12 +24,10 @@ export const CUSTOMER_ROUTES: Routes = [
       portal: 'Customer Portal',
       title: 'My Orders',
       description: 'Track ticket orders, payment verifications, and receipts.',
-      backLink: '/events',
-      backLabel: 'Browse Events',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/customer-orders/customer-orders-page').then(
+        (m) => m.CustomerOrdersPage,
       ),
   },
   {
@@ -38,12 +36,10 @@ export const CUSTOMER_ROUTES: Routes = [
       portal: 'Customer Portal',
       title: 'My Tickets',
       description: 'Access your electronic QR passes and PDF downloads.',
-      backLink: '/events',
-      backLabel: 'Browse Events',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/customer-tickets/customer-tickets-page').then(
+        (m) => m.CustomerTicketsPage,
       ),
   },
   {
@@ -52,12 +48,10 @@ export const CUSTOMER_ROUTES: Routes = [
       portal: 'Customer Portal',
       title: 'Electronic Ticket Pass',
       description: 'Present your QR code at the event entrance.',
-      backLink: '/customer/tickets',
-      backLabel: 'All Tickets',
     },
     loadComponent: () =>
-      import('../../shared/components/route-placeholder/route-placeholder').then(
-        (m) => m.RoutePlaceholderPage,
+      import('./pages/electronic-ticket-pass/electronic-ticket-pass-page').then(
+        (m) => m.ElectronicTicketPassPage,
       ),
   },
   {

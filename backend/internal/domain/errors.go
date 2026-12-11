@@ -18,6 +18,8 @@ var (
 	ErrTooManyRequests        = errors.New("too many requests")
 	ErrPayloadTooLarge        = errors.New("payload too large")
 	ErrUnsupportedMediaType   = errors.New("unsupported media type")
+	ErrBadGateway             = errors.New("bad gateway")
+	ErrGatewayTimeout         = errors.New("gateway timeout")
 )
 
 // Error wraps a sentinel domain error with a specific machine code,

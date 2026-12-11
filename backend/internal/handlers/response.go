@@ -121,6 +121,10 @@ func mapSentinelToHTTP(err error) (int, string, string) {
 		return http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "Request body exceeds the maximum allowed size"
 	case errors.Is(err, domain.ErrUnsupportedMediaType):
 		return http.StatusUnsupportedMediaType, "UNSUPPORTED_MEDIA_TYPE", "The uploaded file type is not supported"
+	case errors.Is(err, domain.ErrBadGateway):
+		return http.StatusBadGateway, "BAD_GATEWAY", "Upstream payment provider request failed"
+	case errors.Is(err, domain.ErrGatewayTimeout):
+		return http.StatusGatewayTimeout, "GATEWAY_TIMEOUT", "Upstream payment provider timed out"
 	default:
 		return http.StatusInternalServerError, "INTERNAL_ERROR", "An unexpected error occurred"
 	}

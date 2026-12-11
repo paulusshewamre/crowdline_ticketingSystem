@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"gorm.io/gorm"
@@ -28,5 +29,8 @@ func (r *pgAuditLogRepository) Create(ctx context.Context, entry *models.AuditLo
 	}
 
 	db := database.DBFromContext(ctx, r.db)
+	if db == nil {
+		return fmt.Errorf("audit log repository database is nil")
+	}
 	return db.Create(entry).Error
 }

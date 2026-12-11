@@ -269,3 +269,107 @@ type ReservationRepository interface {
 	LockAndCheckBlockingOrderForReservation(ctx context.Context, reservationID uuid.UUID) (bool, error)
 	ExpireOverdueBatch(ctx context.Context, now time.Time, batchSize int) (int64, error)
 }
+
+// OrderListFilter defines validated pagination and filter criteria for customer/admin order queries.
+type OrderListFilter struct {
+	Status  *models.OrderStatus
+	EventID *uuid.UUID
+	Page    int
+	Limit   int
+}
+
+// OrderDetailRecord bundles an Order with its line items, payment history, and optional commission record.
+type OrderDetailRecord struct {
+	Order            models.Order
+	Items            []models.OrderItem
+	Payments         []models.Payment
+	CommissionRecord *models.CommissionRecord
+}
+
+// OrderRepository defines persistence and stock-transition operations for `orders` and `order_items`.
+type OrderRepository interface {
+	CreateWithItems(ctx context.Context, order *models.Order, items []models.OrderItem) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Order, error)
+	GetByIDForUpdate(ctx context.Context, id uuid.UUID) (*models.Order, error)
+	GetByReservationIDForUpdate(ctx context.Context, reservationID uuid.UUID) (*models.Order, error)
+	GetDetailByID(ctx context.Context, id uuid.UUID) (*OrderDetailRecord, error)
+	ListByCustomerID(ctx context.Context, customerID uuid.UUID, filter OrderListFilter) ([]models.Order, int64, error)
+	ListAdmin(ctx context.Context, filter OrderListFilter) ([]models.Order, int64, error)
+	UpdateStatus(ctx context.Context, id uuid.UUID, status models.OrderStatus) error
+	ConvertReservedToSold(ctx context.Context, categoryID uuid.UUID, quantity int) error
+	IncrementSoldFromUnallocated(ctx context.Context, categoryID uuid.UUID, quantity int) error
+}
+
+// PaymentRepository defines persistence and row-locked operations for `payments`.
+type PaymentRepository interface {
+	Create(ctx context.Context, payment *models.Payment) error
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Payment, error)
+	GetByIDForUpdate(ctx context.Context, id uuid.UUID) (*models.Payment, error)
+	GetByPaymentReference(ctx context.Context, paymentRef string) (*models.Payment, error)
+	GetByPaymentReferenceForUpdate(ctx context.Context, paymentRef string) (*models.Payment, error)
+	LockByOrderIDForUpdate(ctx context.Context, orderID uuid.UUID) ([]models.Payment, error)
+	GetInFlightByOrderIDForUpdate(ctx context.Context, orderID uuid.UUID) (*models.Payment, error)
+	GetByOrderIDAndIdempotencyKey(ctx context.Context, orderID uuid.UUID, idempotencyKey string) (*models.Payment, error)
+	ListByOrderID(ctx context.Context, orderID uuid.UUID) ([]models.Payment, error)
+	UpdateInitiationResult(
+		ctx context.Context,
+		id uuid.UUID,
+		status models.PaymentStatus,
+		providerRef *string,
+		rawPayload any,
+	) (*models.Payment, error)
+	UpdateVerificationResult(
+		ctx context.Context,
+		id uuid.UUID,
+		status models.PaymentStatus,
+		providerRef *string,
+		failureReason *string,
+		rawPayload any,
+		verifiedAt time.Time,
+	) (*models.Payment, error)
+}
+
+// TicketListFilter defines validated pagination and filter criteria for customer ticket queries.
+type TicketListFilter struct {
+	EventID *uuid.UUID
+	Page    int
+	Limit   int
+}
+
+// TicketSummaryRecord pairs a Ticket with its parent order/event/category context.
+type TicketSummaryRecord struct {
+	Ticket           models.Ticket
+	OrderID          uuid.UUID
+	OrderNumber      string
+	OrderStatus      models.OrderStatus
+	EventID          uuid.UUID
+	EventName        string
+	EventStartDate   time.Time
+	EventEndDate     *time.Time
+	EventLocation    string
+	TicketCategoryID uuid.UUID
+	TicketCategory   string
+	UnitPrice        string
+	Currency         string
+}
+
+// TicketRepository defines persistence, ownership lookup, and check-in lock operations for `tickets`.
+type TicketRepository interface {
+	CreateBatch(ctx context.Context, tickets []models.Ticket) error
+	ListByCustomerID(ctx context.Context, customerID uuid.UUID, filter TicketListFilter) ([]TicketSummaryRecord, int64, error)
+	GetDetailByIDAndCustomerID(ctx context.Context, ticketID, customerID uuid.UUID) (*TicketSummaryRecord, error)
+	GetSummaryByID(ctx context.Context, ticketID uuid.UUID) (*TicketSummaryRecord, error)
+	GetByQRTokenHashForUpdate(ctx context.Context, tokenHash string) (*models.Ticket, uuid.UUID, error)
+	GetByTicketNumberForUpdate(ctx context.Context, ticketNumber string) (*models.Ticket, uuid.UUID, error)
+	MarkUsedIfValid(ctx context.Context, ticketID uuid.UUID, checkedInAt time.Time) (bool, error)
+	LockByOrderIDForUpdate(ctx context.Context, orderID uuid.UUID) ([]models.Ticket, error)
+	CancelByOrderID(ctx context.Context, orderID uuid.UUID) (int64, error)
+}
+
+// CommissionRepository defines commission rule seeding/resolution and immutable commission record creation.
+type CommissionRepository interface {
+	EnsureDefaultGlobalRule(ctx context.Context, defaultRate string) (*models.CommissionRule, error)
+	ResolveActiveRule(ctx context.Context, eventID, organizerID uuid.UUID) (*models.CommissionRule, error)
+	CreateRecord(ctx context.Context, record *models.CommissionRecord) error
+	GetByOrderID(ctx context.Context, orderID uuid.UUID) (*models.CommissionRecord, error)
+}

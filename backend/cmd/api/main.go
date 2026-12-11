@@ -31,6 +31,7 @@ import (
 	"daftech/backend/internal/config"
 	"daftech/backend/internal/database"
 	"daftech/backend/internal/handlers"
+	"daftech/backend/internal/integrations/skypay"
 	"daftech/backend/internal/integrations/storage"
 	"daftech/backend/internal/jobs"
 	"daftech/backend/internal/middleware"
@@ -49,23 +50,43 @@ const (
 	defaultAuthRateLimitPerMinute     = 20
 	defaultReservationTTLMinutes      = 10
 	defaultReservationRateLimitPerMin = 30
+	defaultPaymentRateLimitPerMin     = 20
+	defaultWebhookRateLimitPerMin     = 120
+)
+
+var (
+	_ handlers.OrderService   = (*services.OrderService)(nil)
+	_ handlers.PaymentService = (*services.PaymentService)(nil)
+	_ handlers.TicketService  = (*services.TicketService)(nil)
 )
 
 // RouterOptions configures HTTP middleware, security policies, and route dependencies.
 type RouterOptions struct {
-	DB                         *gorm.DB
-	Logger                     *slog.Logger
-	EnableSwagger              bool
-	CookieSecure               bool
-	JWTSecret                  string
-	AccessTokenTTLMinutes      int
-	RefreshTokenTTLDays        int
-	CORSAllowedOrigins         []string
-	UploadDir                  string
-	DefaultCurrency            string
-	AuthRateLimitPerMin        int
-	ReservationTTLMinutes      int
-	ReservationRateLimitPerMin int
+	DB                          *gorm.DB
+	Logger                      *slog.Logger
+	AppEnv                      string
+	EnableSwagger               bool
+	CookieSecure                bool
+	JWTSecret                   string
+	QRHMACSecrets               string
+	AccessTokenTTLMinutes       int
+	RefreshTokenTTLDays         int
+	CORSAllowedOrigins          []string
+	UploadDir                   string
+	DefaultCurrency             string
+	DefaultGlobalCommissionRate string
+	AuthRateLimitPerMin         int
+	ReservationTTLMinutes       int
+	ReservationRateLimitPerMin  int
+	PaymentRateLimitPerMin      int
+	WebhookRateLimitPerMin      int
+	SkyPayMode                  string
+	SkyPayTimeoutSeconds        int
+	SkyPayBaseURL               string
+	SkyPayMerchantID            string
+	SkyPayAPIKey                string
+	SkyPayCallbackSecret        string
+	SkyPayGateway               skypay.PaymentGateway
 }
 
 func main() {
@@ -126,19 +147,30 @@ func run() error {
 	logger.Info("database connected successfully")
 
 	router, err := newRouterWithOptions(RouterOptions{
-		DB:                         db,
-		Logger:                     logger,
-		EnableSwagger:              cfg.EnableSwagger,
-		CookieSecure:               cfg.CookieSecure,
-		JWTSecret:                  cfg.JWTSecret,
-		AccessTokenTTLMinutes:      cfg.AccessTokenTTLMinutes,
-		RefreshTokenTTLDays:        cfg.RefreshTokenTTLDays,
-		CORSAllowedOrigins:         cfg.CORSAllowedOrigins,
-		UploadDir:                  cfg.UploadDir,
-		DefaultCurrency:            cfg.DefaultCurrency,
-		AuthRateLimitPerMin:        defaultAuthRateLimitPerMinute,
-		ReservationTTLMinutes:      cfg.ReservationTTLMinutes,
-		ReservationRateLimitPerMin: cfg.ReservationRateLimitPerMin,
+		DB:                          db,
+		Logger:                      logger,
+		AppEnv:                      cfg.AppEnv,
+		EnableSwagger:               cfg.EnableSwagger,
+		CookieSecure:                cfg.CookieSecure,
+		JWTSecret:                   cfg.JWTSecret,
+		QRHMACSecrets:               cfg.QRHMACSecrets,
+		AccessTokenTTLMinutes:       cfg.AccessTokenTTLMinutes,
+		RefreshTokenTTLDays:         cfg.RefreshTokenTTLDays,
+		CORSAllowedOrigins:          cfg.CORSAllowedOrigins,
+		UploadDir:                   cfg.UploadDir,
+		DefaultCurrency:             cfg.DefaultCurrency,
+		DefaultGlobalCommissionRate: cfg.DefaultGlobalCommissionRate,
+		AuthRateLimitPerMin:         defaultAuthRateLimitPerMinute,
+		ReservationTTLMinutes:       cfg.ReservationTTLMinutes,
+		ReservationRateLimitPerMin:  cfg.ReservationRateLimitPerMin,
+		PaymentRateLimitPerMin:      cfg.PaymentRateLimitPerMin,
+		WebhookRateLimitPerMin:      cfg.WebhookRateLimitPerMin,
+		SkyPayMode:                  cfg.SkyPayMode,
+		SkyPayTimeoutSeconds:        cfg.SkyPayTimeoutSeconds,
+		SkyPayBaseURL:               cfg.SkyPayBaseURL,
+		SkyPayMerchantID:            cfg.SkyPayMerchantID,
+		SkyPayAPIKey:                cfg.SkyPayAPIKey,
+		SkyPayCallbackSecret:        cfg.SkyPayCallbackSecret,
 	})
 	if err != nil {
 		logger.Error("router initialization failed", "error", err)
@@ -250,19 +282,27 @@ func newRouter(
 	enableSwagger bool,
 ) (*gin.Engine, error) {
 	return newRouterWithOptions(RouterOptions{
-		DB:                         db,
-		Logger:                     logger,
-		EnableSwagger:              enableSwagger,
-		CookieSecure:               false,
-		JWTSecret:                  "test-only-fallback-secret-0123456789abcdef",
-		AccessTokenTTLMinutes:      15,
-		RefreshTokenTTLDays:        7,
-		CORSAllowedOrigins:         []string{"http://localhost:4200"},
-		AuthRateLimitPerMin:        defaultAuthRateLimitPerMinute,
-		UploadDir:                  filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
-		DefaultCurrency:            "ETB",
-		ReservationTTLMinutes:      defaultReservationTTLMinutes,
-		ReservationRateLimitPerMin: defaultReservationRateLimitPerMin,
+		DB:                          db,
+		Logger:                      logger,
+		AppEnv:                      "test",
+		EnableSwagger:               enableSwagger,
+		CookieSecure:                false,
+		JWTSecret:                   "test-only-fallback-secret-0123456789abcdef",
+		QRHMACSecrets:               "v1:test-only-qr-hmac-secret-0123456789abcdef",
+		AccessTokenTTLMinutes:       15,
+		RefreshTokenTTLDays:         7,
+		CORSAllowedOrigins:          []string{"http://localhost:4200"},
+		AuthRateLimitPerMin:         defaultAuthRateLimitPerMinute,
+		UploadDir:                   filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
+		DefaultCurrency:             "ETB",
+		DefaultGlobalCommissionRate: "0.00",
+		ReservationTTLMinutes:       defaultReservationTTLMinutes,
+		ReservationRateLimitPerMin:  defaultReservationRateLimitPerMin,
+		PaymentRateLimitPerMin:      defaultPaymentRateLimitPerMin,
+		WebhookRateLimitPerMin:      defaultWebhookRateLimitPerMin,
+		SkyPayMode:                  "mock",
+		SkyPayTimeoutSeconds:        10,
+		SkyPayCallbackSecret:        "test-only-skypay-callback-secret",
 	})
 }
 
@@ -285,8 +325,26 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	if opts.ReservationRateLimitPerMin <= 0 {
 		opts.ReservationRateLimitPerMin = defaultReservationRateLimitPerMin
 	}
+	if opts.PaymentRateLimitPerMin <= 0 {
+		opts.PaymentRateLimitPerMin = defaultPaymentRateLimitPerMin
+	}
+	if opts.WebhookRateLimitPerMin <= 0 {
+		opts.WebhookRateLimitPerMin = defaultWebhookRateLimitPerMin
+	}
 	if strings.TrimSpace(opts.DefaultCurrency) == "" {
 		opts.DefaultCurrency = "ETB"
+	}
+	if strings.TrimSpace(opts.DefaultGlobalCommissionRate) == "" {
+		opts.DefaultGlobalCommissionRate = "0.00"
+	}
+	if strings.TrimSpace(opts.QRHMACSecrets) == "" {
+		opts.QRHMACSecrets = "v1:test-only-qr-hmac-secret-0123456789abcdef"
+	}
+	if strings.TrimSpace(opts.SkyPayMode) == "" {
+		opts.SkyPayMode = "mock"
+	}
+	if opts.SkyPayTimeoutSeconds <= 0 {
+		opts.SkyPayTimeoutSeconds = 10
 	}
 
 	jwtManager, err := utils.NewJWTManager(
@@ -408,8 +466,128 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 	eventHandler := handlers.NewEventHandler(eventService, storageSvc)
 	reservationHandler := handlers.NewReservationHandler(reservationService)
 
+	qrSigner, err := utils.NewQRSigner(opts.QRHMACSecrets)
+	if err != nil {
+		return nil, fmt.Errorf("initialize QR signer: %w", err)
+	}
+
+	orderRepo := repositories.NewOrderRepository(opts.DB)
+	paymentRepo := repositories.NewPaymentRepository(opts.DB)
+	ticketRepo := repositories.NewTicketRepository(opts.DB)
+	commissionRepo := repositories.NewCommissionRepository(opts.DB)
+
+	if opts.DB != nil {
+		seedCtx, cancelSeed := context.WithTimeout(context.Background(), 5*time.Second)
+		_, seedErr := commissionRepo.EnsureDefaultGlobalRule(seedCtx, opts.DefaultGlobalCommissionRate)
+		cancelSeed()
+		if seedErr != nil {
+			return nil, fmt.Errorf("seed default global commission rule: %w", seedErr)
+		}
+	}
+
+	var gateway skypay.PaymentGateway
+	var mockGateway *skypay.MockSkyPayGateway
+	if opts.SkyPayGateway != nil {
+		gateway = opts.SkyPayGateway
+		if mg, ok := opts.SkyPayGateway.(*skypay.MockSkyPayGateway); ok {
+			mockGateway = mg
+		}
+	} else if strings.EqualFold(opts.SkyPayMode, "live") {
+		httpGW, gwErr := skypay.NewHTTPSkyPayGateway(skypay.HTTPConfig{
+			BaseURL:        opts.SkyPayBaseURL,
+			MerchantID:     opts.SkyPayMerchantID,
+			APIKey:         opts.SkyPayAPIKey,
+			CallbackSecret: opts.SkyPayCallbackSecret,
+			Timeout:        time.Duration(opts.SkyPayTimeoutSeconds) * time.Second,
+		})
+		if gwErr != nil {
+			return nil, fmt.Errorf("initialize live SkyPay gateway: %w", gwErr)
+		}
+		gateway = httpGW
+	} else {
+		cbSecret := strings.TrimSpace(opts.SkyPayCallbackSecret)
+		if cbSecret == "" {
+			cbSecret = "dev-skypay-callback-secret"
+		}
+		checkoutBase := "http://localhost:4200/customer/checkout"
+		if len(opts.CORSAllowedOrigins) > 0 {
+			checkoutBase = strings.TrimRight(opts.CORSAllowedOrigins[0], "/") + "/customer/checkout"
+		}
+		mg, gwErr := skypay.NewMockSkyPayGateway(cbSecret, checkoutBase)
+		if gwErr != nil {
+			return nil, fmt.Errorf("initialize mock SkyPay gateway: %w", gwErr)
+		}
+		mockGateway = mg
+		gateway = mg
+	}
+
+	orderService, err := services.NewOrderService(
+		txManager,
+		userRepo,
+		eventRepo,
+		reservationRepo,
+		orderRepo,
+		ticketRepo,
+		notificationRepo,
+		auditRepo,
+		opts.DefaultCurrency,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize order service: %w", err)
+	}
+	orderService.SetLogger(opts.Logger)
+
+	returnBase := "http://localhost:4200/customer/checkout"
+	if len(opts.CORSAllowedOrigins) > 0 {
+		returnBase = strings.TrimRight(opts.CORSAllowedOrigins[0], "/") + "/customer/checkout"
+	}
+	paymentService, err := services.NewPaymentService(
+		txManager,
+		userRepo,
+		organizerRepo,
+		eventRepo,
+		reservationRepo,
+		orderRepo,
+		paymentRepo,
+		ticketRepo,
+		commissionRepo,
+		notificationRepo,
+		auditRepo,
+		gateway,
+		qrSigner,
+		services.PaymentServiceConfig{
+			DefaultCommissionRate: opts.DefaultGlobalCommissionRate,
+			DefaultCurrency:       opts.DefaultCurrency,
+			ReturnBaseURL:         returnBase,
+		},
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize payment service: %w", err)
+	}
+	paymentService.SetLogger(opts.Logger)
+
+	ticketService, err := services.NewTicketService(
+		txManager,
+		userRepo,
+		eventRepo,
+		organizerRepo,
+		ticketRepo,
+		auditRepo,
+		qrSigner,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("initialize ticket service: %w", err)
+	}
+	ticketService.SetLogger(opts.Logger)
+
+	orderHandler := handlers.NewOrderHandler(orderService)
+	paymentHandler := handlers.NewPaymentHandler(paymentService, mockGateway)
+	ticketHandler := handlers.NewTicketHandler(ticketService)
+
 	authRateLimiter := middleware.NewRateLimiter(opts.AuthRateLimitPerMin, time.Minute)
 	reservationRateLimiter := middleware.NewRateLimiter(opts.ReservationRateLimitPerMin, time.Minute)
+	paymentRateLimiter := middleware.NewRateLimiter(opts.PaymentRateLimitPerMin, time.Minute)
+	webhookRateLimiter := middleware.NewRateLimiter(opts.WebhookRateLimitPerMin, time.Minute)
 	jwtAuth := middleware.JWTAuth(jwtManager, userRepo)
 	optionalJWTAuth := middleware.OptionalJWTAuth(jwtManager, userRepo)
 	requireApprovedOrg := middleware.RequireApprovedOrganizer(organizerRepo)
@@ -529,16 +707,58 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 			adminGroup.PATCH("/events/:id/reject", eventHandler.AdminRejectEvent)
 			adminGroup.PATCH("/events/:id/suspend", eventHandler.AdminSuspendEvent)
 			adminGroup.PATCH("/events/:id/unsuspend", eventHandler.AdminUnsuspendEvent)
+
+			adminGroup.GET("/orders", orderHandler.AdminListOrders)
+			adminGroup.GET("/orders/:id", orderHandler.GetOrder)
+			adminGroup.POST("/orders/:id/resolve-refund", orderHandler.AdminResolveRefund)
 		}
 
-		// Customer ticket reservations (FR-08, FR-09, BR-02, BR-08)
+		// Customer ticket reservations & checkout (FR-08, FR-09, FR-10, BR-02, BR-08)
 		reservationsGroup := v1.Group("/reservations")
 		reservationsGroup.Use(jwtAuth, middleware.RequireRole(models.RoleCustomer))
 		{
 			reservationsGroup.POST("", reservationRateLimiter.Middleware(), reservationHandler.CreateReservation)
 			reservationsGroup.GET("/:id", reservationHandler.GetReservation)
 			reservationsGroup.DELETE("/:id", reservationHandler.CancelReservation)
+			reservationsGroup.POST("/:id/checkout", orderHandler.CheckoutReservation)
 		}
+
+		// Customer orders (FR-10)
+		ordersGroup := v1.Group("/orders")
+		ordersGroup.Use(jwtAuth, middleware.RequireRole(models.RoleCustomer))
+		{
+			ordersGroup.GET("", orderHandler.ListMyOrders)
+			ordersGroup.GET("/:id", orderHandler.GetOrder)
+		}
+
+		// SkyPay payments & webhook callback (FR-11, DEC-12, DEC-30)
+		paymentsGroup := v1.Group("/payments")
+		{
+			paymentsGroup.POST("/skypay/callback", webhookRateLimiter.Middleware(), paymentHandler.SkyPayCallback)
+			paymentsGroup.POST("", jwtAuth, middleware.RequireRole(models.RoleCustomer), paymentRateLimiter.Middleware(), paymentHandler.InitiatePayment)
+			paymentsGroup.GET("/:id", jwtAuth, middleware.RequireRole(models.RoleCustomer, models.RoleAdmin), paymentHandler.GetPayment)
+			paymentsGroup.POST("/:id/verify", jwtAuth, middleware.RequireRole(models.RoleCustomer, models.RoleAdmin), paymentRateLimiter.Middleware(), paymentHandler.VerifyPayment)
+			if !strings.EqualFold(opts.AppEnv, "production") && mockGateway != nil {
+				paymentsGroup.POST("/:id/mock-complete", jwtAuth, middleware.RequireRole(models.RoleCustomer), paymentRateLimiter.Middleware(), paymentHandler.MockCompletePayment)
+			}
+		}
+
+		// Customer electronic tickets & PDF download (FR-12, DEC-07)
+		myTicketsGroup := v1.Group("/my-tickets")
+		myTicketsGroup.Use(jwtAuth, middleware.RequireRole(models.RoleCustomer))
+		{
+			myTicketsGroup.GET("", ticketHandler.ListMyTickets)
+			myTicketsGroup.GET("/:id", ticketHandler.GetMyTicket)
+			myTicketsGroup.GET("/:id/download", ticketHandler.DownloadTicketPDF)
+		}
+
+		// Organizer / Admin entrance QR verification (FR-12, DEC-15)
+		v1.POST(
+			"/organizer/events/:id/tickets/verify",
+			jwtAuth,
+			middleware.RequireRole(models.RoleOrganizer, models.RoleAdmin),
+			ticketHandler.VerifyAndCheckInTicket,
+		)
 
 		notificationsGroup := v1.Group("/notifications")
 		notificationsGroup.Use(jwtAuth)

@@ -1,30 +1,51 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import {
+  ActivatedRoute,
+  convertToParamMap,
+  provideRouter,
+} from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { HttpErrorResponse } from '@angular/common/http';
+import { Order } from '../../../../core/models/order.model';
 import { Reservation } from '../../../../core/models/reservation.model';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { OrderService } from '../../../../core/services/order.service';
+import { PaymentService } from '../../../../core/services/payment.service';
 import { ReservationService } from '../../../../core/services/reservation.service';
 import { CustomerCheckoutPage } from './customer-checkout-page';
 
 describe('CustomerCheckoutPage', () => {
   const resId = 'd21a0000-0000-0000-0000-000000000001';
   const eventId = '9a1f0000-0000-0000-0000-000000000003';
+  const orderId = 'o44a0000-0000-0000-0000-000000000004';
+  const payId = 'p81a0000-0000-0000-0000-000000000005';
 
   const mockReservationService = {
     getReservation: vi.fn(),
     cancelReservation: vi.fn(),
   };
 
+  const mockOrderService = {
+    checkoutReservation: vi.fn(),
+    getOrder: vi.fn(),
+  };
+
+  const mockPaymentService = {
+    initiatePayment: vi.fn(),
+    getPayment: vi.fn(),
+    verifyPayment: vi.fn(),
+    mockCompletePayment: vi.fn(),
+  };
+
   const mockToastService = {
     toasts: signal([]),
+    show: vi.fn(),
     success: vi.fn(),
     error: vi.fn(),
     warning: vi.fn(),
-    info: vi.fn(),
     dismiss: vi.fn(),
     clear: vi.fn(),
   };
@@ -57,6 +78,22 @@ describe('CustomerCheckoutPage', () => {
     };
   }
 
+  function makeOrder(overrides: Partial<Order> = {}): Order {
+    return {
+      id: orderId,
+      order_number: 'ORD-2026-00001234',
+      customer_id: 'cust-1',
+      event_id: eventId,
+      reservation_id: resId,
+      total_amount: '1500.00',
+      currency: 'ETB',
+      status: 'PENDING',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      ...overrides,
+    };
+  }
+
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-12-10T18:00:00.000Z'));
@@ -69,11 +106,16 @@ describe('CustomerCheckoutPage', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            snapshot: { paramMap: convertToParamMap({ reservationId: resId }) },
+            snapshot: {
+              paramMap: convertToParamMap({ reservationId: resId }),
+              queryParamMap: convertToParamMap({}),
+            },
             paramMap: of(convertToParamMap({ reservationId: resId })),
           },
         },
         { provide: ReservationService, useValue: mockReservationService },
+        { provide: OrderService, useValue: mockOrderService },
+        { provide: PaymentService, useValue: mockPaymentService },
         { provide: NotificationService, useValue: mockToastService },
       ],
     });
@@ -87,7 +129,7 @@ describe('CustomerCheckoutPage', () => {
     mockReservationService.getReservation.mockReturnValue(
       of(
         makeReservation({
-          expires_at: '2026-12-10T18:02:02.000Z', // 122s remaining -> transitions to 120s (02:00) after 2 ticks
+          expires_at: '2026-12-10T18:02:02.000Z',
         }),
       ),
     );
@@ -206,5 +248,74 @@ describe('CustomerCheckoutPage', () => {
     );
     expect(alertEl.textContent).toContain('Reservation has already expired');
     expect(mockReservationService.getReservation).toHaveBeenCalledTimes(2);
+  });
+
+  it('creates order, initiates SkyPay payment, and verifies confirmation', () => {
+    mockReservationService.getReservation.mockReturnValue(
+      of(makeReservation({ expires_at: '2026-12-10T18:10:00.000Z' })),
+    );
+    mockOrderService.checkoutReservation.mockReturnValue(of(makeOrder()));
+    mockPaymentService.initiatePayment.mockReturnValue(
+      of({
+        payment: {
+          id: payId,
+          order_id: orderId,
+          provider: 'SKYPAY',
+          payment_reference: 'PAY-2026-ABCDEF12',
+          idempotency_key: 'idem-1',
+          amount: '1500.00',
+          currency: 'ETB',
+          status: 'PENDING',
+          created_at: new Date().toISOString(),
+        },
+        checkout_url:
+          'http://localhost:4200/customer/checkout?mock_ref=PAY-2026-ABCDEF12',
+        order_status: 'PENDING',
+      }),
+    );
+    mockPaymentService.verifyPayment.mockReturnValue(
+      of({
+        payment: {
+          id: payId,
+          order_id: orderId,
+          provider: 'SKYPAY',
+          payment_reference: 'PAY-2026-ABCDEF12',
+          idempotency_key: 'idem-1',
+          amount: '1500.00',
+          currency: 'ETB',
+          status: 'SUCCESS',
+          created_at: new Date().toISOString(),
+        },
+        order_status: 'CONFIRMED',
+        tickets_issued: 2,
+        refund_required: false,
+      }),
+    );
+
+    const fixture = TestBed.createComponent(CustomerCheckoutPage);
+    fixture.detectChanges();
+
+    const payBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="pay-with-skypay-btn"]',
+    );
+    payBtn.click();
+    fixture.detectChanges();
+
+    expect(mockOrderService.checkoutReservation).toHaveBeenCalledWith(resId);
+    expect(mockPaymentService.initiatePayment).toHaveBeenCalled();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="skypay-pending-panel"]'),
+    ).not.toBeNull();
+
+    const verifyBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      '[data-testid="verify-payment-btn"]',
+    );
+    verifyBtn.click();
+    fixture.detectChanges();
+
+    expect(mockPaymentService.verifyPayment).toHaveBeenCalledWith(payId);
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="payment-confirmed-panel"]'),
+    ).not.toBeNull();
   });
 });

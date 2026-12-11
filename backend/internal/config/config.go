@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"daftech/backend/internal/dto"
 	"github.com/caarlos0/env/v11"
 )
 
@@ -25,6 +26,9 @@ type Config struct {
 	ReservationTTLMinutes             int    `env:"RESERVATION_TTL_MINUTES" envDefault:"10"`
 	ReservationSweeperIntervalSeconds int    `env:"RESERVATION_SWEEPER_INTERVAL_SECONDS" envDefault:"30"`
 	ReservationRateLimitPerMin        int    `env:"RESERVATION_RATE_LIMIT_PER_MIN" envDefault:"30"`
+	PaymentRateLimitPerMin            int    `env:"PAYMENT_RATE_LIMIT_PER_MIN" envDefault:"20"`
+	WebhookRateLimitPerMin            int    `env:"WEBHOOK_RATE_LIMIT_PER_MIN" envDefault:"120"`
+	DefaultGlobalCommissionRate       string `env:"DEFAULT_GLOBAL_COMMISSION_RATE" envDefault:"0.00"`
 	DefaultCurrency                   string `env:"DEFAULT_CURRENCY" envDefault:"ETB"`
 
 	CookieSecure  bool `env:"COOKIE_SECURE" envDefault:"false"`
@@ -32,6 +36,8 @@ type Config struct {
 
 	UploadDir string `env:"UPLOAD_DIR" envDefault:"./uploads"`
 
+	SkyPayMode           string `env:"SKYPAY_MODE" envDefault:"mock"`
+	SkyPayTimeoutSeconds int    `env:"SKYPAY_TIMEOUT_SECONDS" envDefault:"10"`
 	SkyPayBaseURL        string `env:"SKYPAY_BASE_URL"`
 	SkyPayMerchantID     string `env:"SKYPAY_MERCHANT_ID"`
 	SkyPayAPIKey         string `env:"SKYPAY_API_KEY"`
@@ -131,6 +137,64 @@ func (c *Config) Validate() error {
 
 	if c.ReservationRateLimitPerMin <= 0 {
 		return fmt.Errorf("RESERVATION_RATE_LIMIT_PER_MIN must be greater than zero")
+	}
+
+	if c.PaymentRateLimitPerMin == 0 {
+		c.PaymentRateLimitPerMin = 20
+	}
+	if c.PaymentRateLimitPerMin < 0 {
+		return fmt.Errorf("PAYMENT_RATE_LIMIT_PER_MIN must be greater than zero")
+	}
+
+	if c.WebhookRateLimitPerMin == 0 {
+		c.WebhookRateLimitPerMin = 120
+	}
+	if c.WebhookRateLimitPerMin < 0 {
+		return fmt.Errorf("WEBHOOK_RATE_LIMIT_PER_MIN must be greater than zero")
+	}
+
+	if strings.TrimSpace(c.DefaultGlobalCommissionRate) == "" {
+		c.DefaultGlobalCommissionRate = "0.00"
+	}
+	if _, err := dto.ParseRateBasisPoints(c.DefaultGlobalCommissionRate); err != nil {
+		return fmt.Errorf("DEFAULT_GLOBAL_COMMISSION_RATE is invalid: %w", err)
+	}
+
+	if strings.TrimSpace(c.SkyPayMode) == "" {
+		c.SkyPayMode = "mock"
+	}
+	mode := strings.ToLower(strings.TrimSpace(c.SkyPayMode))
+	if mode != "mock" && mode != "live" {
+		return fmt.Errorf("SKYPAY_MODE must be 'mock' or 'live'")
+	}
+	c.SkyPayMode = mode
+
+	if c.SkyPayTimeoutSeconds == 0 {
+		c.SkyPayTimeoutSeconds = 10
+	}
+	if c.SkyPayTimeoutSeconds < 0 {
+		return fmt.Errorf("SKYPAY_TIMEOUT_SECONDS must be greater than zero")
+	}
+
+	if strings.EqualFold(strings.TrimSpace(c.AppEnv), "production") || c.SkyPayMode == "live" {
+		if strings.TrimSpace(c.SkyPayBaseURL) == "" {
+			return fmt.Errorf("SKYPAY_BASE_URL is required when APP_ENV=production or SKYPAY_MODE=live")
+		}
+		parsedSkyPayURL, err := url.Parse(strings.TrimSpace(c.SkyPayBaseURL))
+		if err != nil || parsedSkyPayURL.Scheme != "https" || parsedSkyPayURL.Host == "" ||
+			parsedSkyPayURL.RawQuery != "" || parsedSkyPayURL.Fragment != "" {
+			return fmt.Errorf("SKYPAY_BASE_URL must be a valid https URL without query or fragment")
+		}
+		c.SkyPayBaseURL = strings.TrimRight(strings.TrimSpace(c.SkyPayBaseURL), "/")
+		if strings.TrimSpace(c.SkyPayMerchantID) == "" {
+			return fmt.Errorf("SKYPAY_MERCHANT_ID is required when APP_ENV=production or SKYPAY_MODE=live")
+		}
+		if strings.TrimSpace(c.SkyPayAPIKey) == "" {
+			return fmt.Errorf("SKYPAY_API_KEY is required when APP_ENV=production or SKYPAY_MODE=live")
+		}
+		if strings.TrimSpace(c.SkyPayCallbackSecret) == "" {
+			return fmt.Errorf("SKYPAY_CALLBACK_SECRET is required when APP_ENV=production or SKYPAY_MODE=live")
+		}
 	}
 
 	if len(c.DefaultCurrency) != 3 ||
