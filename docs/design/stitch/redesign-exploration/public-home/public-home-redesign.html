@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH — Upcoming Events in Ethiopia</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error": "#ffb4ab",
+            "on-secondary": "#003827",
+            "tertiary": "#8fdaff",
+            "on-primary-container": "#783021",
+            "on-primary-fixed": "#3e0500",
+            "surface-container-high": "#222c2e",
+            "background": "#0b1517",
+            "surface-container-lowest": "#061012",
+            "tertiary-fixed-dim": "#7bd1fa",
+            "surface-container-highest": "#2c3639",
+            "on-tertiary": "#003547",
+            "error-container": "#93000a",
+            "on-surface": "#d9e4e7",
+            "surface-variant": "#2c3639",
+            "secondary-container": "#18a479",
+            "tertiary-fixed": "#c0e8ff",
+            "surface-dim": "#0b1517",
+            "outline-variant": "#55433f",
+            "on-surface-variant": "#dac1bc",
+            "primary-fixed-dim": "#ffb4a5",
+            "on-primary": "#5b1a0e",
+            "surface-container-low": "#131d1f",
+            "on-error": "#690005",
+            "surface-container": "#172123",
+            "outline": "#a28c87",
+            "on-tertiary-fixed": "#001e2b",
+            "primary": "#ffc2b6",
+            "on-error-container": "#ffdad6",
+            "inverse-on-surface": "#283234",
+            "surface-bright": "#313b3d",
+            "on-tertiary-container": "#004c65",
+            "on-background": "#d9e4e7",
+            "secondary-fixed": "#80f9c8",
+            "on-secondary-container": "#003121",
+            "primary-fixed": "#ffdad3",
+            "inverse-surface": "#d9e4e7",
+            "on-primary-fixed-variant": "#783021",
+            "surface-tint": "#ffb4a5",
+            "tertiary-container": "#68bfe7",
+            "on-tertiary-fixed-variant": "#004d66",
+            "on-secondary-fixed": "#002115",
+            "surface": "#0b1517",
+            "on-secondary-fixed-variant": "#00513a",
+            "secondary-fixed-dim": "#62dcad",
+            "primary-container": "#ff9a85",
+            "inverse-primary": "#964736",
+            "secondary": "#62dcad"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Plus Jakarta Sans"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased min-h-screen flex flex-col">
+<!-- Top Navigation Bar (64px) -->
+<header class="sticky top-0 z-40 h-16 w-full bg-surface-container border-b border-outline-variant">
+<div class="max-w-7xl mx-auto h-full px-6 flex items-center justify-between">
+<!-- Left: Brand + Active Nav -->
+<div class="flex items-center gap-8">
+<a class="flex items-center gap-3 group" href="#">
+<div class="w-8 h-8 rounded bg-primary-container text-on-primary-fixed font-headline font-extrabold text-sm flex items-center justify-center tracking-tight">
+            DT
+          </div>
+<span class="text-lg font-bold font-headline tracking-tight text-on-surface">DAFTECH</span>
+</a>
+<nav class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-primary-container border-b-2 border-primary-container py-5" href="#">
+            Browse Events
+          </a>
+</nav>
+</div>
+<!-- Right: Auth Actions -->
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg text-sm font-medium text-on-surface border border-outline-variant hover:border-outline hover:bg-surface-container-high transition-colors duration-150" type="button">
+          Sign In
+        </button>
+<button class="px-4 py-2 rounded-lg text-sm font-semibold bg-primary-container text-on-primary-fixed hover:bg-primary transition-colors duration-150" type="button">
+          Create Account
+        </button>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-7xl mx-auto px-6 py-8 space-y-6">
+<!-- Discovery Header & Search/Filter Toolbar -->
+<section class="bg-surface-container border border-outline-variant rounded-lg p-6 space-y-6">
+<!-- Top Row -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="space-y-1.5">
+<p class="font-label text-xs font-semibold tracking-wider text-primary-container uppercase">
+            DAFTECH EVENT DISCOVERY
+          </p>
+<h1 class="font-headline text-3xl font-bold tracking-tight text-on-surface">
+            Upcoming Events in Ethiopia
+          </h1>
+<p class="text-sm text-on-surface-variant max-w-2xl">
+            Browse verified concerts, festivals, conferences, and exhibitions with instant electronic ticketing.
+          </p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant font-label text-xs text-on-surface tabular-nums">
+            18 events available
+          </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-on-secondary-container/40 border border-secondary/30 font-label text-xs text-secondary">
+<span class="material-symbols-outlined text-sm">verified</span>
+            Verified Electronic Ticketing
+          </span>
+</div>
+</div>
+<div class="border-t border-outline-variant"></div>
+<!-- 5-Field Search & Filter Toolbar -->
+<form class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end" id="filter-form">
+<!-- 1. Search Events -->
+<div class="md:col-span-3 space-y-1.5">
+<label class="block font-label text-[11px] uppercase tracking-wider text-on-surface-variant" for="search-input">
+            Search Events
+          </label>
+<div class="relative">
+<span class="material-symbols-outlined text-outline absolute left-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">search</span>
+<input class="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="search-input" placeholder="Event name, organizer, keyword..." type="text"/>
+</div>
+</div>
+<!-- 2. Category -->
+<div class="md:col-span-2 space-y-1.5">
+<label class="block font-label text-[11px] uppercase tracking-wider text-on-surface-variant" for="category-select">
+            Category
+          </label>
+<select class="w-full px-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant text-sm text-on-surface focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="category-select">
+<option value="all">All Categories</option>
+<option value="CONCERT">Concert</option>
+<option value="FESTIVAL">Festival</option>
+<option value="EXHIBITION">Exhibition</option>
+<option value="SPORTS">Sports</option>
+<option value="CONFERENCE">Conference</option>
+<option value="OTHER">Other</option>
+</select>
+</div>
+<!-- 3. Location -->
+<div class="md:col-span-2 space-y-1.5">
+<label class="block font-label text-[11px] uppercase tracking-wider text-on-surface-variant" for="location-input">
+            Location
+          </label>
+<div class="relative">
+<span class="material-symbols-outlined text-outline absolute left-3 top-1/2 -translate-y-1/2 text-lg pointer-events-none">location_on</span>
+<input class="w-full pl-9 pr-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant text-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="location-input" placeholder="Addis Ababa, Skylight..." type="text"/>
+</div>
+</div>
+<!-- 4. From Date -->
+<div class="md:col-span-1.5 lg:col-span-2 space-y-1.5">
+<label class="block font-label text-[11px] uppercase tracking-wider text-on-surface-variant" for="from-date">
+            From Date
+          </label>
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant text-sm font-label text-on-surface focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="from-date" type="date"/>
+</div>
+<!-- 5. To Date -->
+<div class="md:col-span-1.5 lg:col-span-2 space-y-1.5">
+<label class="block font-label text-[11px] uppercase tracking-wider text-on-surface-variant" for="to-date">
+            To Date
+          </label>
+<input class="w-full px-3 py-2 rounded-lg bg-surface-container-high border border-outline-variant text-sm font-label text-on-surface focus:outline-none focus:border-primary-container focus:ring-0 transition-colors" id="to-date" type="date"/>
+</div>
+<!-- 6. Action Buttons -->
+<div class="md:col-span-12 lg:col-span-1 flex lg:flex-col gap-2">
+<button class="flex-1 px-4 py-2 rounded-lg bg-primary-container text-on-primary-fixed font-semibold text-sm hover:bg-primary transition-colors duration-150" type="submit">
+            Search
+          </button>
+</div>
+</form>
+<!-- Category Filter Chips + Reset -->
+<div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+<div class="flex flex-wrap items-center gap-2" id="category-chips">
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-primary-container text-on-primary-fixed transition-colors" data-category="all" type="button">
+            All Categories
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="CONCERT" type="button">
+            Concert
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="FESTIVAL" type="button">
+            Festival
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="EXHIBITION" type="button">
+            Exhibition
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="SPORTS" type="button">
+            Sports
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="CONFERENCE" type="button">
+            Conference
+          </button>
+<button class="chip-btn px-3 py-1 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" data-category="OTHER" type="button">
+            Other
+          </button>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant border border-outline-variant hover:text-on-surface hover:border-outline transition-colors" id="reset-filters-btn" type="button">
+<span class="material-symbols-outlined text-sm">restart_alt</span>
+          Reset All Filters
+        </button>
+</div>
+</section>
+<!-- 3-Column Event Discovery Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="events-grid">
+<!-- Card 1: Addis Jazz & Soul Night 2026 -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="CONCERT">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="An atmospheric live jazz and soul concert inside a modern Ethiopian concert hall in Addis Ababa, featuring warm coral and amber stage spotlights illuminating a brass section and grand piano. Deep matte slate-teal shadows fill the venue, creating a sophisticated, high-contrast architectural mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBE1rOdpIPrUHc8CMZIrKLUXp4G2L9erisnyWXbufZC8foojRD2Ka3Ls6g936a1fIHZH7HavEkd66Lkx_3iTpErpysmhH5SR97gVJvT0zl3-V-XFrRv-Fp9aeCrHVz2-xaS6P_D4FHaDAFnFHTdPN8q5-Z6pXeaoVRYF42rd6MfVGbMjK3kZ433H1zIYQrAN_BOq0JzU8NYpDf0UkhY1wGmsv7Hv2sClz7hrvYDhqwm7_FB5DI1X043rzaIUgDL1Hc"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            CONCERT
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Aug 18, 2026 · 6:00 PM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              Addis Jazz &amp; Soul Night 2026
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Millennium Hall, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Sheger Live Entertainment
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 1,500.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-on-secondary-container/40 border border-secondary/30 font-label text-[11px] text-secondary tabular-nums">
+                245 available
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 2: EthioTech Innovation Summit -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="CONFERENCE">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A sleek technology and innovation conference keynote inside a contemporary auditorium at the Ethiopian Skylight Hotel. Crisp architectural lighting in cool slate-teal tones with subtle warm coral-peach accents on the stage screen, showing an engaged audience of software engineers and founders." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBo9LsSF7bvE9k2d4wmPGUncCwKRWDk-ltL6pO7ZKgrCw3a5Q9Mx9mqWHT6GATzrPpv1cQ_HQ84pVI7a8nunVSphhiXCilRn4fxpgJXuhM7XRPwGrD5X9Rrt5Fn87YND6hi5-gfJs5Dd3kNgOQMn6W2Mj6FxdEiR3B5y3DH92bI3MUj75GPchwInB4r-MW8tyaywWhgNP-qIEEOv39U_LWlMPNxPkQAneMWzBdjEZdoNErudY5BMzJPzBhaOUlyC9g"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            CONFERENCE
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Sep 04, 2026 · 9:00 AM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              EthioTech Innovation Summit
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Ethiopian Skylight Hotel, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Abyssinia Tech Forum
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 2,200.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-on-secondary-container/40 border border-secondary/30 font-label text-[11px] text-secondary tabular-nums">
+                140 available
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 3: Sheger Cultural Arts Expo -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="EXHIBITION">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A refined contemporary Ethiopian art and cultural exhibition inside a spacious gallery at Addis Ababa Exhibition Center. Sculptures, woven textiles, and modern paintings are lit by focused museum spotlights against deep matte slate-teal walls with warm coral-peach ambient accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDizBqgA2W5CsZh2RQs5xZrL0WyFszeaf7BX5ep9FZUqDOImnVh5CTVtR-wuT1k1Pg6bgeP4MQsvOuPDiVuTkeYK16MmW5TS-KrV4T4o5Rw5QLbemdnJ-egbTbsQGVJAH2Hx61agXbsPtC4lTglRbKdVlSkgmJzlS1GQ1frn4IHsLjCm4BQsuDVHyigMjEALKDLsMnZQlRSi39Vd8ixFqPAuSCahFu7B8S44kl7V8AQ6O_so-GOu57-ByoknrRS2kw"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            EXHIBITION
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Sep 12, 2026 · 10:00 AM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              Sheger Cultural Arts Expo
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Addis Ababa Exhibition Center, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Abebe Events PLC
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 500.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-on-secondary-container/40 border border-secondary/30 font-label text-[11px] text-secondary tabular-nums">
+                320 available
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 4: Meskel Square Music Festival -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="FESTIVAL">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="An energetic twilight outdoor music festival at Ghion Hotel Grounds in Addis Ababa, with a grand architectural stage glowing in warm coral-peach and amber light against a deep slate-teal evening sky. Thousands of attendees enjoy live Ethiopian contemporary music." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDmQq0asSaH9vffLX24Qgrd6nGMLz10C8HbObutY05uYd-3aTRB6_ZBzmKgw7M3krHyOxFFXAhB62PAGt740-y0LzpfEx91MwxCmmhziEmSLOg3kytBnqNatCzgCoiHDBbhrNzZ_vozK13LGX1j_wBhglQ0PhJNfWht08CZAiRhSrl2857QoeIzBlHgP7vERe74gcsn0B9L0sAJa8Y6MOUKgOQKZFVyVoVvfr5RjQBN_-MMSjvQESkgE8tDy66GurI"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            FESTIVAL
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Sep 27, 2026 · 4:00 PM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              Meskel Square Music Festival
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Ghion Hotel Grounds, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Sheger Live Entertainment
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 1,200.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container-highest border border-primary-fixed-dim/40 font-label text-[11px] text-primary-fixed-dim tabular-nums">
+                12 left
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 5: East Africa FinTech Forum -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="CONFERENCE">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A high-level East Africa FinTech executive panel discussion inside the futuristic Science Museum Hall in Addis Ababa. Clean architectural geometry, matte slate-teal interior surfaces, and crisp mint-sage and coral-peach data visualizations on a wide LED backdrop." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlxkzcVQca4VOXFprwDgV8friteRNW5YHobM7C5VqXI5jqqadq4cKJWzVk8dnG5tGTRbK7flK8_bPbxEqJoSVCpUTelepWjQlH7OUt92MoReQN32-M8sj8XHw-BR3KvD1TXTEz7ufGf3LsXLmFKHoA0wXvW450NAq2EBkhyWq94t6Yk_pISKtlrzh9pyyKRnHwXwp8uB7QBpp7wxIm-WnZgYIuSCY_oG1mOkvl-Zl73NdpCp2aMJBLAm_rKXk7bug"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            CONFERENCE
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Oct 08, 2026 · 8:30 AM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              East Africa FinTech Forum
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Science Museum Hall, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Abyssinia Tech Forum
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 3,000.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-on-secondary-container/40 border border-secondary/30 font-label text-[11px] text-secondary tabular-nums">
+                88 available
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+<!-- Card 6: Addis Run Charity Gala -->
+<article class="event-card bg-surface-container border border-outline-variant rounded-lg overflow-hidden flex flex-col hover:border-outline transition-colors duration-150" data-category="SPORTS">
+<div class="relative aspect-video bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Early morning charity marathon runners gathering at the starting arch near Millennium Hall in Addis Ababa. Soft dawn sunlight cuts through cool slate-teal morning mist, with warm coral-peach race banners and energetic community spirit." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7NUZy4zwkiIepn1zIpubQ2ak1R1mReKJotwd8ScnnAuYKWBSrJCTBVw0sc5X6UJa_znUAGe7raOQx7i9IrmZ-qkG1RfyPGhYRyXO9by_QVw768mZWrA5f6Yo7SQZ6a2V_93ky3DrbLght309gyaSwcsut828bMKcAQAeuHk5fvLt6x2Ly7u6m9yY1riCTxx3rNXA2xxntOelrM8CQQ066btEmVf1Yhl3TUgxQrzNSImegc2DMDEpse_N6kdB6AWk"/>
+<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-surface-container/90 border border-outline-variant font-label text-[11px] font-semibold tracking-wider text-on-surface">
+            SPORTS
+          </span>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-container/95 border border-primary-fixed-dim/50 font-label text-[11px] font-semibold text-primary-fixed-dim">
+            Sales Closed
+          </span>
+</div>
+<div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+<div class="space-y-2">
+<p class="font-label text-xs font-medium text-primary-container tabular-nums">
+              Oct 18, 2026 · 6:30 AM
+            </p>
+<h2 class="font-headline text-lg font-semibold text-on-surface leading-snug">
+              Addis Run Charity Gala
+            </h2>
+<p class="text-sm text-on-surface-variant flex items-center gap-2">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary inline-block shrink-0"></span>
+              Millennium Hall, Addis Ababa
+            </p>
+<p class="text-xs text-outline">
+              Hosted by Abebe Events PLC
+            </p>
+</div>
+<div class="pt-4 border-t border-outline-variant flex items-center justify-between gap-2">
+<div>
+<span class="block font-label text-[10px] uppercase tracking-wider text-outline">Tickets</span>
+<span class="font-label text-sm font-bold text-on-surface tabular-nums">From ETB 850.00</span>
+</div>
+<div class="flex flex-col items-end gap-1.5">
+<span class="px-2.5 py-0.5 rounded-full bg-error-container/40 border border-error/40 font-label text-[11px] text-error">
+                Sold Out
+              </span>
+<a class="inline-flex items-center gap-1 text-xs font-medium text-primary-container hover:text-primary transition-colors" href="#">
+                View Details <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</a>
+</div>
+</div>
+</div>
+</article>
+</section>
+<!-- Pagination Footer -->
+<footer class="bg-surface-container border border-outline-variant rounded-lg px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+<p class="font-label text-xs text-on-surface-variant tabular-nums">
+        Showing 1-6 of 18 events
+      </p>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded border border-outline-variant bg-surface-container-high text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors" type="button">
+          Previous
+        </button>
+<button class="page-btn w-8 h-8 rounded bg-primary-container text-on-primary-fixed font-label text-xs font-bold tabular-nums transition-colors" type="button">
+          1
+        </button>
+<button class="page-btn w-8 h-8 rounded border border-outline-variant bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:border-outline font-label text-xs tabular-nums transition-colors" type="button">
+          2
+        </button>
+<button class="page-btn w-8 h-8 rounded border border-outline-variant bg-surface-container-high text-on-surface-variant hover:text-on-surface hover:border-outline font-label text-xs tabular-nums transition-colors" type="button">
+          3
+        </button>
+<button class="px-3 py-1.5 rounded border border-outline-variant bg-surface-container-high text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors" type="button">
+          Next
+        </button>
+</div>
+</footer>
+</main>
+<script>
+    const chipButtons = document.querySelectorAll('.chip-btn');
+    const eventCards = document.querySelectorAll('.event-card');
+    const categorySelect = document.getElementById('category-select');
+    const searchInput = document.getElementById('search-input');
+    const locationInput = document.getElementById('location-input');
+    const resetBtn = document.getElementById('reset-filters-btn');
+    const filterForm = document.getElementById('filter-form');
+
+    function applyFilters(selectedCategory = categorySelect.value) {
+      const query = searchInput.value.trim().toLowerCase();
+      const loc = locationInput.value.trim().toLowerCase();
+
+      eventCards.forEach(card => {
+        const cardCat = card.getAttribute('data-category');
+        const text = card.textContent.toLowerCase();
+        const matchesCat = selectedCategory === 'all' || cardCat === selectedCategory;
+        const matchesQuery = !query || text.includes(query);
+        const matchesLoc = !loc || text.includes(loc);
+
+        card.style.display = (matchesCat && matchesQuery && matchesLoc) ? 'flex' : 'none';
+      });
+    }
+
+    chipButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        chipButtons.forEach(b => {
+          b.classList.remove('bg-primary-container', 'text-on-primary-fixed');
+          b.classList.add('bg-surface-container-high', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        });
+        btn.classList.remove('bg-surface-container-high', 'text-on-surface-variant', 'border', 'border-outline-variant');
+        btn.classList.add('bg-primary-container', 'text-on-primary-fixed');
+
+        const cat = btn.getAttribute('data-category');
+        categorySelect.value = cat;
+        applyFilters(cat);
+      });
+    });
+
+    filterForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      applyFilters(categorySelect.value);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      filterForm.reset();
+      chipButtons[0].click();
+    });
+  </script>
+</body></html>

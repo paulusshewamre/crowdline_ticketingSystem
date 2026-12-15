@@ -4,12 +4,15 @@ import {
   Component,
   effect,
   ElementRef,
+  inject,
   input,
   OnDestroy,
   signal,
   viewChild,
 } from '@angular/core';
 import { Chart, ChartConfiguration, registerables } from 'chart.js';
+
+import { ThemeService } from '../../../core/services/theme.service';
 
 let chartRegistered = false;
 function ensureChartRegistered(): void {
@@ -34,7 +37,7 @@ export interface AnalyticsChartDataset {
   template: `
     <div class="space-y-3">
       @if (labels().length === 0) {
-        <p class="py-8 text-center text-sm text-slate-500">
+        <p class="py-8 text-center font-mono text-xs text-text-muted">
           {{ emptyMessage() }}
         </p>
       } @else {
@@ -48,28 +51,28 @@ export interface AnalyticsChartDataset {
         </div>
 
         @if (showFallbackTable() || !canvasRendered()) {
-          <div class="overflow-x-auto rounded-lg border border-slate-200">
-            <table class="min-w-full divide-y divide-slate-200 text-xs">
-              <thead class="bg-slate-50 text-slate-600">
+          <div class="dt-table-wrap overflow-x-auto">
+            <table class="min-w-full text-xs">
+              <thead class="dt-table-head">
                 <tr>
-                  <th scope="col" class="px-3 py-2 text-left font-semibold">
+                  <th scope="col" class="px-3 py-2 text-left font-medium">
                     {{ categoryColumnLabel() }}
                   </th>
                   @for (ds of datasets(); track ds.label) {
-                    <th scope="col" class="px-3 py-2 text-right font-semibold">
+                    <th scope="col" class="px-3 py-2 text-right font-medium">
                       {{ ds.label }}
                     </th>
                   }
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 bg-white">
+              <tbody class="divide-y divide-divider bg-surface-card">
                 @for (label of labels(); track label; let idx = $index) {
-                  <tr>
-                    <td class="px-3 py-2 font-medium text-slate-800">
+                  <tr class="hover:bg-surface-elevated/50">
+                    <td class="px-3 py-2 font-medium text-text-primary">
                       {{ label }}
                     </td>
                     @for (ds of datasets(); track ds.label) {
-                      <td class="px-3 py-2 text-right text-slate-700 tabular-nums">
+                      <td class="px-3 py-2 text-right font-mono text-text-secondary tabular-nums">
                         {{ ds.data[idx] ?? 0 }}
                       </td>
                     }
@@ -116,6 +119,7 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
   readonly currencyPrefix = input<string>('');
   readonly showFallbackTable = input<boolean>(false);
 
+  private readonly themeService = inject(ThemeService);
   private readonly canvasRef = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
   private readonly viewReady = signal(false);
   protected readonly canvasRendered = signal(false);
@@ -129,13 +133,14 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
       const labels = this.labels();
       const datasets = this.datasets();
       const prefix = this.currencyPrefix();
+      const isDark = this.themeService.isDark();
 
       if (!ready || !canvas || labels.length === 0) {
         this.destroyChart();
         return;
       }
 
-      this.renderChart(canvas, type, labels, datasets, prefix);
+      this.renderChart(canvas, type, labels, datasets, prefix, isDark);
     });
   }
 
@@ -153,6 +158,7 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
     labels: string[],
     datasets: AnalyticsChartDataset[],
     currencyPrefix: string,
+    isDark: boolean,
   ): void {
     this.destroyChart();
     const ctx = canvas.getContext?.('2d');
@@ -163,13 +169,21 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
 
     ensureChartRegistered();
 
+    const legendColor = isDark ? '#9FB3B6' : '#43575B';
+    const tickColor = isDark ? '#7B9296' : '#5E7377';
+    const gridColor = isDark ? '#233337' : '#E6EDF0';
+    const tooltipBg = isDark ? '#162124' : '#FFFFFF';
+    const tooltipTitle = isDark ? '#E8F0F1' : '#111B1D';
+    const tooltipBody = isDark ? '#9FB3B6' : '#43575B';
+    const tooltipBorder = isDark ? '#3B545A' : '#BAC7CC';
+
     const config: ChartConfiguration = {
       type,
       data: {
         labels,
         datasets: datasets.map((d) => ({
           ...d,
-          tension: type === 'line' ? 0.3 : undefined,
+          tension: type === 'line' ? 0.25 : undefined,
         })),
       },
       options: {
@@ -180,11 +194,16 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
             position: 'bottom',
             labels: {
               boxWidth: 12,
-              color: '#475569',
+              color: legendColor,
               font: { size: 12 },
             },
           },
           tooltip: {
+            backgroundColor: tooltipBg,
+            titleColor: tooltipTitle,
+            bodyColor: tooltipBody,
+            borderColor: tooltipBorder,
+            borderWidth: 1,
             callbacks: currencyPrefix
               ? {
                   label: (context) => {
@@ -201,12 +220,12 @@ export class AnalyticsChartComponent implements AfterViewInit, OnDestroy {
             : {
                 x: {
                   grid: { display: false },
-                  ticks: { color: '#64748B', font: { size: 11 } },
+                  ticks: { color: tickColor, font: { size: 11 } },
                 },
                 y: {
                   beginAtZero: true,
-                  grid: { color: '#E2E8F0' },
-                  ticks: { color: '#64748B', font: { size: 11 } },
+                  grid: { color: gridColor },
+                  ticks: { color: tickColor, font: { size: 11 } },
                 },
               },
       },

@@ -1,33 +1,33 @@
 <div
-  class="flex flex-col items-center justify-center gap-4 rounded-xl border border-red-200 bg-red-50 p-8 text-center"
+  class="flex flex-col items-center justify-center gap-4 rounded-lg border border-status-danger-border bg-status-danger-bg p-8 text-center"
   role="alert"
 >
   <div
-    class="flex h-12 w-12 items-center justify-center rounded-full bg-red-100"
+    class="flex h-12 w-12 items-center justify-center rounded-lg border border-status-danger-border bg-surface-card"
     aria-hidden="true"
   >
-    <span class="text-2xl font-bold text-red-600">!</span>
+    <span class="font-mono text-xl font-bold text-status-danger-text">!</span>
   </div>
 
   <div class="space-y-2">
-    <h2 class="text-lg font-semibold text-slate-900">
+    <h2 class="font-headline text-lg font-semibold text-text-primary">
       {{ title() }}
     </h2>
 
-    <p class="max-w-md text-sm text-slate-600">
+    <p class="max-w-md text-sm text-text-secondary">
       {{ message() }}
     </p>
   </div>
 
   @if (requestId(); as id) {
-    <p class="text-xs text-slate-500">
-      Request ID: <span class="font-mono">{{ id }}</span>
+    <p class="rounded border border-border-subtle bg-surface-card px-2.5 py-1 font-mono text-xs text-text-muted">
+      Request ID: <span class="text-text-secondary">{{ id }}</span>
     </p>
   }
 
   <button
     type="button"
-    class="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+    class="dt-btn-danger px-5 py-2.5 text-sm"
     (click)="retry.emit()"
   >
     Try Again

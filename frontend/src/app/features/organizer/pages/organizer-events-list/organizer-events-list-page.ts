@@ -55,12 +55,12 @@ interface StatusFilterTab {
   template: `
     <div class="space-y-6">
       <!-- Page Header -->
-      <div class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div class="dt-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p class="text-xs font-semibold tracking-wider text-brand-action uppercase">
+          <p class="dt-eyebrow">
             Organizer Studio
           </p>
-          <h1 class="mt-1 text-2xl font-bold tracking-tight text-text-primary sm:text-[28px]">
+          <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary sm:text-[28px]">
             My Events
           </h1>
           <p class="mt-1 text-sm text-text-secondary">
@@ -71,14 +71,14 @@ interface StatusFilterTab {
         <a
           routerLink="/organizer/events/new"
           data-testid="create-event-cta"
-          class="inline-flex min-h-10 items-center justify-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none"
+          class="dt-btn-primary min-h-10 px-4 py-2 text-sm"
         >
           + Create Event
         </a>
       </div>
 
       <!-- Status Tabs & Search Toolbar -->
-      <section class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+      <section class="dt-card p-5">
         <div
           role="tablist"
           aria-label="Filter events by lifecycle status"
@@ -91,12 +91,12 @@ interface StatusFilterTab {
               [attr.data-testid]="'org-events-tab-' + (tab.value || 'ALL')"
               [attr.aria-selected]="selectedStatus() === tab.value"
               (click)="selectStatus(tab.value)"
-              class="rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
               [class.bg-brand-action]="selectedStatus() === tab.value"
-              [class.text-white]="selectedStatus() === tab.value"
-              [class.bg-slate-100]="selectedStatus() !== tab.value"
+              [class.text-text-inverse]="selectedStatus() === tab.value"
+              [class.bg-surface-elevated]="selectedStatus() !== tab.value"
               [class.text-text-secondary]="selectedStatus() !== tab.value"
-              [class.hover:bg-slate-200]="selectedStatus() !== tab.value"
+              [class.hover:text-text-primary]="selectedStatus() !== tab.value"
             >
               {{ tab.label }}
             </button>
@@ -108,7 +108,7 @@ interface StatusFilterTab {
           class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
         >
           <div class="flex-1">
-            <label for="org-events-search" class="block text-xs font-semibold text-text-secondary">
+            <label for="org-events-search" class="dt-label">
               Search Your Events
             </label>
             <input
@@ -118,7 +118,7 @@ interface StatusFilterTab {
               [value]="searchQuery()"
               (input)="searchQuery.set($any($event.target).value)"
               placeholder="Search by event name, venue, or category..."
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1.5"
             />
           </div>
 
@@ -126,7 +126,7 @@ interface StatusFilterTab {
             <button
               type="submit"
               data-testid="org-events-search-btn"
-              class="h-10 rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+              class="dt-btn-primary h-10 px-4 text-sm"
             >
               Search
             </button>
@@ -135,7 +135,7 @@ interface StatusFilterTab {
                 type="button"
                 data-testid="org-events-reset-btn"
                 (click)="resetFilters()"
-                class="h-10 rounded-lg border border-border-strong bg-white px-3.5 text-sm font-medium text-text-secondary transition hover:bg-slate-50"
+                class="dt-btn-outline h-10 px-3.5 text-sm"
               >
                 Reset
               </button>
@@ -161,58 +161,58 @@ interface StatusFilterTab {
         >
           <a
             routerLink="/organizer/events/new"
-            class="inline-flex rounded-lg bg-brand-action px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-action-hover"
+            class="dt-btn-primary px-4 py-2 text-sm"
           >
             + Create Event
           </a>
         </app-empty-state>
       } @else {
-        <div class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
+        <div class="dt-table-wrap">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-border-subtle text-left text-[13px]">
-              <thead class="bg-surface-subtle text-xs font-semibold tracking-wide text-text-secondary uppercase">
+            <table class="min-w-full border-collapse text-left text-[13px]">
+              <thead class="dt-table-head">
                 <tr>
                   <th scope="col" class="px-5 py-3.5">Event</th>
-                  <th scope="col" class="px-4 py-3.5">Schedule & Venue</th>
+                  <th scope="col" class="px-4 py-3.5">Schedule &amp; Venue</th>
                   <th scope="col" class="px-4 py-3.5 text-right">Allocation</th>
                   <th scope="col" class="px-4 py-3.5">Sales Activity</th>
                   <th scope="col" class="px-4 py-3.5">Status</th>
                   <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-divider">
+              <tbody class="divide-y divide-divider bg-surface-card">
                 @for (ev of events(); track ev.id) {
-                  <tr class="transition hover:bg-slate-50/70">
+                  <tr class="dt-table-row">
                     <td class="px-5 py-4 align-top">
                       <a
                         [routerLink]="['/organizer/events', ev.id, 'edit']"
-                        class="font-semibold text-text-primary hover:text-brand-action hover:underline"
+                        class="font-semibold text-text-primary transition hover:text-brand-text hover:underline"
                       >
                         {{ ev.name }}
                       </a>
-                      <p class="mt-0.5 text-xs text-text-muted">
+                      <p class="mt-0.5 font-mono text-[11px] text-text-muted uppercase">
                         {{ categoryLabel(ev.category) }}
                       </p>
 
                       @if (ev.status === 'CHANGES_REQUESTED' && ev.review_comments) {
-                        <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+                        <p class="dt-alert-warning mt-2 px-2.5 py-1.5 text-xs">
                           <span class="font-semibold">Admin feedback:</span> {{ ev.review_comments }}
                         </p>
                       }
                       @if (ev.status === 'REJECTED' && ev.review_comments) {
-                        <p class="mt-2 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs text-red-900">
+                        <p class="dt-alert-danger mt-2 px-2.5 py-1.5 text-xs">
                           <span class="font-semibold">Rejection reason:</span> {{ ev.review_comments }}
                         </p>
                       }
                       @if (ev.status === 'SUSPENDED' && ev.suspension_reason) {
-                        <p class="mt-2 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs text-rose-900">
+                        <p class="dt-alert-danger mt-2 px-2.5 py-1.5 text-xs">
                           <span class="font-semibold">Suspension reason:</span> {{ ev.suspension_reason }}
                         </p>
                       }
                     </td>
 
                     <td class="px-4 py-4 align-top">
-                      <p class="font-medium text-text-primary tabular-nums">
+                      <p class="font-mono text-xs font-medium text-brand-text tabular-nums">
                         {{ ev.start_date | date: 'MMM d, y · h:mm a' }}
                       </p>
                       <p class="mt-0.5 text-xs text-text-secondary">
@@ -220,11 +220,11 @@ interface StatusFilterTab {
                       </p>
                     </td>
 
-                    <td class="px-4 py-4 text-right align-top tabular-nums">
+                    <td class="px-4 py-4 text-right align-top font-mono tabular-nums">
                       <p class="font-semibold text-text-primary">
                         {{ ev.allocated_quantity }} / {{ ev.capacity }}
                       </p>
-                      <p class="mt-0.5 text-xs text-text-muted">
+                      <p class="mt-0.5 text-[11px] text-text-muted">
                         tickets allocated
                       </p>
                     </td>
@@ -233,7 +233,7 @@ interface StatusFilterTab {
                       <p class="font-medium text-text-primary">
                         {{ ev.has_sales_or_holds ? 'Sales / holds active' : 'No sales or holds' }}
                       </p>
-                      <p class="mt-0.5 text-text-muted tabular-nums">
+                      <p class="mt-0.5 font-mono text-[11px] text-text-muted tabular-nums">
                         Updated {{ ev.updated_at | date: 'MMM d, y' }}
                       </p>
                     </td>
@@ -247,14 +247,14 @@ interface StatusFilterTab {
                         <a
                           [routerLink]="['/organizer/events', ev.id, 'edit']"
                           [attr.data-testid]="'manage-event-' + ev.id"
-                          class="rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-text-primary transition hover:bg-slate-50"
+                          class="dt-btn-secondary px-3 py-1.5 text-xs"
                         >
                           {{ ev.status === 'DRAFT' || ev.status === 'CHANGES_REQUESTED' ? 'Edit & Submit' : 'Manage' }}
                         </a>
                         @if (ev.status === 'APPROVED') {
                           <a
                             [routerLink]="['/events', ev.id]"
-                            class="rounded-lg bg-brand-tint px-3 py-1.5 text-xs font-semibold text-brand-action transition hover:bg-blue-100"
+                            class="inline-flex items-center rounded-md border border-brand-action/40 bg-brand-tint px-3 py-1.5 text-xs font-semibold text-brand-text transition hover:bg-brand-action hover:text-text-inverse"
                           >
                             Public Page
                           </a>
@@ -268,8 +268,8 @@ interface StatusFilterTab {
           </div>
 
           <!-- Pagination Footer -->
-          <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-5 py-3.5 sm:flex-row">
-            <p class="text-xs text-text-secondary tabular-nums">
+          <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-elevated px-5 py-3.5 sm:flex-row">
+            <p class="font-mono text-xs text-text-secondary tabular-nums">
               Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ pagination().total }} events
             </p>
             <div class="flex items-center gap-2">
@@ -278,11 +278,11 @@ interface StatusFilterTab {
                 data-testid="org-events-prev-page-btn"
                 (click)="goToPage(page() - 1)"
                 [disabled]="page() <= 1"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Previous
               </button>
-              <span class="px-2 text-xs font-medium text-text-secondary tabular-nums">
+              <span class="px-2 font-mono text-xs font-medium text-text-primary tabular-nums">
                 Page {{ page() }} of {{ totalPages() }}
               </span>
               <button
@@ -290,7 +290,7 @@ interface StatusFilterTab {
                 data-testid="org-events-next-page-btn"
                 (click)="goToPage(page() + 1)"
                 [disabled]="page() >= totalPages()"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Next
               </button>

@@ -14,6 +14,7 @@ import { OrganizerDashboardResponse } from '../../../../core/models/dashboard.mo
 import { DashboardService } from '../../../../core/services/dashboard.service';
 import { NotificationCenterService } from '../../../../core/services/notification-center.service';
 import { OrganizerContextService } from '../../../../core/services/organizer-context.service';
+import { ThemeService } from '../../../../core/services/theme.service';
 import {
   AnalyticsChartComponent,
   AnalyticsChartDataset,
@@ -33,7 +34,8 @@ import {
   tryParseDecimalToMinorUnits,
 } from '../../../../shared/utils/event-format.util';
 
-const CHART_PALETTE = ['#1D4ED8', '#0D9488', '#6366F1', '#D97706', '#64748B'];
+const DARK_CHART_PALETTE = ['#FF9A85', '#6EE7B7', '#7DD3FC', '#FCD34D', '#9FB3B6'];
+const LIGHT_CHART_PALETTE = ['#C2412A', '#047857', '#0369A1', '#B45309', '#43575B'];
 
 @Component({
   standalone: true,
@@ -57,6 +59,7 @@ export class OrganizerDashboard implements OnInit {
   protected readonly organizerContext = inject(OrganizerContextService);
   protected readonly notificationCenter = inject(NotificationCenterService);
   private readonly dashboardService = inject(DashboardService);
+  private readonly themeService = inject(ThemeService);
 
   protected readonly fromDate = signal('');
   protected readonly toDate = signal('');
@@ -128,6 +131,9 @@ export class OrganizerDashboard implements OnInit {
     if (categories.length === 0) {
       return [];
     }
+    const palette = this.themeService.isDark()
+      ? DARK_CHART_PALETTE
+      : LIGHT_CHART_PALETTE;
     return [
       {
         label: `Gross Sales (${this.currencyCode()})`,
@@ -135,7 +141,7 @@ export class OrganizerDashboard implements OnInit {
           (c) => (tryParseDecimalToMinorUnits(c.gross_amount) ?? 0) / 100,
         ),
         backgroundColor: categories.map(
-          (_, i) => CHART_PALETTE[i % CHART_PALETTE.length],
+          (_, i) => palette[i % palette.length],
         ),
         borderWidth: 1,
       },

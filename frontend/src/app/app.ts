@@ -29,10 +29,25 @@ import { LoadingService } from './core/services/loading.service';
 import { NotificationCenterService } from './core/services/notification-center.service';
 import { NotificationService } from './core/services/notification.service';
 import { OrganizerContextService } from './core/services/organizer-context.service';
+import { ThemeService } from './core/services/theme.service';
+import { ThemeToggleComponent } from './shared/components/theme-toggle/theme-toggle';
 
 export interface NavItem {
   label: string;
   route: string;
+  icon:
+    | 'dashboard'
+    | 'users'
+    | 'organizers'
+    | 'events'
+    | 'transactions'
+    | 'commissions'
+    | 'reports'
+    | 'audit'
+    | 'notifications'
+    | 'profile'
+    | 'sales'
+    | 'verify';
   exact?: boolean;
   requiresApproval?: boolean;
 }
@@ -49,7 +64,7 @@ const FOCUSABLE_SELECTOR = [
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -59,6 +74,7 @@ export class App implements OnDestroy {
   protected readonly notificationService = inject(NotificationService);
   protected readonly notificationCenter = inject(NotificationCenterService);
   protected readonly organizerContext = inject(OrganizerContextService);
+  protected readonly themeService = inject(ThemeService);
   private readonly router = inject(Router);
   private readonly doc = inject(DOCUMENT);
 
@@ -142,34 +158,51 @@ export class App implements OnDestroy {
     return '/customer/notifications';
   });
 
+  protected readonly workspaceSectionLabel = computed(() => {
+    const url = this.currentUrl();
+    const items = this.isAdminShell() ? this.adminNavItems : this.organizerNavItems;
+    const matched = items.find((item) =>
+      item.exact ? url === item.route : url.startsWith(item.route),
+    );
+    if (matched) {
+      return matched.label;
+    }
+    if (url.includes('/profile') || url.includes('/account')) {
+      return 'Account Profile & Password';
+    }
+    return this.isAdminShell() ? 'Dashboard' : 'Dashboard';
+  });
+
   protected readonly organizerNavItems: readonly NavItem[] = [
-    { label: 'Dashboard', route: '/organizer/dashboard', exact: true },
-    { label: 'My Events', route: '/organizer/events', requiresApproval: true },
+    { label: 'Dashboard', route: '/organizer/dashboard', icon: 'dashboard', exact: true },
+    { label: 'My Events', route: '/organizer/events', icon: 'events', requiresApproval: true },
     {
       label: 'Sales & Transactions',
       route: '/organizer/sales',
+      icon: 'sales',
       requiresApproval: true,
     },
     {
       label: 'Entrance Check-In',
       route: '/organizer/verify-tickets',
+      icon: 'verify',
       requiresApproval: true,
     },
-    { label: 'Reports', route: '/organizer/reports', requiresApproval: true },
-    { label: 'Organization Profile', route: '/organizer/profile' },
-    { label: 'Notifications', route: '/organizer/notifications' },
+    { label: 'Reports', route: '/organizer/reports', icon: 'reports', requiresApproval: true },
+    { label: 'Organization Profile', route: '/organizer/profile', icon: 'profile' },
+    { label: 'Notifications', route: '/organizer/notifications', icon: 'notifications' },
   ];
 
   protected readonly adminNavItems: readonly NavItem[] = [
-    { label: 'Dashboard', route: '/admin/dashboard', exact: true },
-    { label: 'Users', route: '/admin/users' },
-    { label: 'Organizers', route: '/admin/organizers' },
-    { label: 'Events', route: '/admin/events' },
-    { label: 'Transactions & Refunds', route: '/admin/transactions' },
-    { label: 'Commission Rules', route: '/admin/commissions' },
-    { label: 'Reports', route: '/admin/reports' },
-    { label: 'Audit Logs', route: '/admin/audit-logs' },
-    { label: 'Notifications', route: '/admin/notifications' },
+    { label: 'Dashboard', route: '/admin/dashboard', icon: 'dashboard', exact: true },
+    { label: 'Users', route: '/admin/users', icon: 'users' },
+    { label: 'Organizers', route: '/admin/organizers', icon: 'organizers' },
+    { label: 'Events', route: '/admin/events', icon: 'events' },
+    { label: 'Transactions & Refunds', route: '/admin/transactions', icon: 'transactions' },
+    { label: 'Commission Rules', route: '/admin/commissions', icon: 'commissions' },
+    { label: 'Reports', route: '/admin/reports', icon: 'reports' },
+    { label: 'Audit Logs', route: '/admin/audit-logs', icon: 'audit' },
+    { label: 'Notifications', route: '/admin/notifications', icon: 'notifications' },
   ];
 
   constructor() {

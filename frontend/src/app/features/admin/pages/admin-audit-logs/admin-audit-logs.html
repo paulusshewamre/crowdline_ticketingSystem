@@ -1,15 +1,18 @@
 <div class="space-y-6">
-  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div class="dt-card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+      <p class="dt-eyebrow text-brand-info">
+        Admin Console · Immutable Security Trail
+      </p>
+      <div class="mt-1 flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl font-bold tracking-tight text-text-primary sm:text-[28px]">
           Audit Logs
         </h1>
-        <span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+        <span class="dt-badge-success">
           Append-Only Trail · UPDATE/DELETE Blocked at DB
         </span>
       </div>
-      <p class="mt-1 text-sm text-slate-600">
+      <p class="mt-1 text-sm text-text-secondary">
         Chronological security, moderation, commission, and financial audit trail.
       </p>
     </div>
@@ -18,18 +21,18 @@
   <!-- Filter Toolbar -->
   <section
     aria-label="Audit log filters"
-    class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+    class="dt-card p-5"
   >
     <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <div>
-        <label for="audit-entity-type" class="block text-xs font-medium text-slate-600">
+        <label for="audit-entity-type" class="dt-label">
           Entity Type
         </label>
         <select
           id="audit-entity-type"
           [ngModel]="entityTypeFilter()"
           (ngModelChange)="entityTypeFilter.set($event)"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5"
         >
           <option value="">All Entities</option>
           @for (et of entityTypes; track et) {
@@ -39,7 +42,7 @@
       </div>
 
       <div>
-        <label for="audit-action" class="block text-xs font-medium text-slate-600">
+        <label for="audit-action" class="dt-label">
           Action Code
         </label>
         <input
@@ -49,12 +52,12 @@
           (ngModelChange)="actionFilter.set($event)"
           (keydown.enter)="applyFilters()"
           placeholder="e.g. COMMISSION_RULE_CREATED"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5 font-mono text-xs"
         />
       </div>
 
       <div>
-        <label for="audit-user-id" class="block text-xs font-medium text-slate-600">
+        <label for="audit-user-id" class="dt-label">
           Actor User UUID
         </label>
         <input
@@ -64,12 +67,12 @@
           (ngModelChange)="userIdFilter.set($event)"
           (keydown.enter)="applyFilters()"
           placeholder="Optional user UUID"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5 font-mono text-xs"
         />
       </div>
 
       <div>
-        <label for="audit-from" class="block text-xs font-medium text-slate-600">
+        <label for="audit-from" class="dt-label">
           From
         </label>
         <input
@@ -77,12 +80,12 @@
           type="date"
           [ngModel]="fromDate()"
           (ngModelChange)="fromDate.set($event)"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5"
         />
       </div>
 
       <div>
-        <label for="audit-to" class="block text-xs font-medium text-slate-600">
+        <label for="audit-to" class="dt-label">
           To
         </label>
         <input
@@ -90,23 +93,23 @@
           type="date"
           [ngModel]="toDate()"
           (ngModelChange)="toDate.set($event)"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5"
         />
       </div>
     </div>
 
-    <div class="mt-3 flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
+    <div class="mt-3 flex items-center justify-end gap-2 border-t border-divider pt-3">
       <button
         type="button"
         (click)="resetFilters()"
-        class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
+        class="dt-btn-secondary h-9 px-3"
       >
         Reset
       </button>
       <button
         type="button"
         (click)="applyFilters()"
-        class="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white hover:bg-[#1E40AF]"
+        class="dt-btn-primary h-9 px-4"
       >
         Apply Filters
       </button>
@@ -129,10 +132,10 @@
       description="Clear or widen your entity, action, actor, or date filters."
     />
   } @else {
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+    <div class="dt-table-wrap">
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-sm">
-          <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+        <table class="min-w-full divide-y divide-border-subtle text-sm">
+          <thead class="dt-table-head">
             <tr>
               <th scope="col" class="px-4 py-3 text-left">Timestamp</th>
               <th scope="col" class="px-4 py-3 text-left">Actor</th>
@@ -142,52 +145,52 @@
               <th scope="col" class="px-4 py-3 text-right">Details</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 bg-white">
+          <tbody class="divide-y divide-divider">
             @for (entry of logs(); track entry.id) {
-              <tr class="hover:bg-slate-50/70">
-                <td class="px-4 py-3 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+              <tr class="dt-table-row transition">
+                <td class="px-4 py-3 font-mono text-xs text-text-secondary tabular-nums whitespace-nowrap">
                   {{ formatDate(entry.created_at) }}
                 </td>
                 <td class="px-4 py-3">
                   @if (entry.actor_name || entry.actor_email) {
-                    <div class="font-medium text-slate-900">
+                    <div class="font-medium text-text-primary">
                       {{ entry.actor_name || 'User' }}
                     </div>
-                    <div class="text-xs text-slate-500">
+                    <div class="text-xs text-text-muted">
                       {{ entry.actor_email || entry.user_id }}
                       @if (entry.actor_role) {
                         · {{ entry.actor_role }}
                       }
                     </div>
                   } @else {
-                    <span class="text-xs font-medium text-slate-500">
+                    <span class="text-xs font-medium text-text-muted">
                       System / Background Job
                     </span>
                   }
                 </td>
                 <td class="px-4 py-3">
-                  <span class="inline-flex rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800">
+                  <span class="inline-flex rounded-md border border-border-strong bg-surface-elevated px-2 py-0.5 font-mono text-xs font-semibold text-brand-info">
                     {{ entry.action }}
                   </span>
                 </td>
                 <td class="px-4 py-3">
-                  <div class="text-xs font-semibold text-slate-800">
+                  <div class="text-xs font-semibold text-text-primary">
                     {{ entry.entity_type }}
                   </div>
                   @if (entry.entity_id) {
-                    <div class="font-mono text-[11px] text-slate-500">
+                    <div class="font-mono text-[11px] text-text-muted">
                       {{ entry.entity_id }}
                     </div>
                   }
                 </td>
-                <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                <td class="px-4 py-3 font-mono text-xs text-text-secondary">
                   {{ entry.ip_address || '—' }}
                 </td>
                 <td class="px-4 py-3 text-right">
                   <button
                     type="button"
                     (click)="inspectDetails(entry, $event)"
-                    class="inline-flex h-8 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+                    class="dt-btn-secondary h-8 px-3 text-xs"
                   >
                     Inspect Details
                   </button>
@@ -199,7 +202,7 @@
       </div>
 
       @if (pagination().total_pages > 1) {
-        <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+        <div class="flex items-center justify-between border-t border-divider bg-surface-subtle px-4 py-3 text-xs text-text-secondary">
           <span class="tabular-nums">
             Page {{ pagination().page }} of {{ pagination().total_pages }} ({{ pagination().total }} entries)
           </span>
@@ -208,7 +211,7 @@
               type="button"
               (click)="goToPage(pagination().page - 1)"
               [disabled]="pagination().page <= 1"
-              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+              class="dt-btn-secondary h-8 px-3 text-xs"
             >
               Previous
             </button>
@@ -216,7 +219,7 @@
               type="button"
               (click)="goToPage(pagination().page + 1)"
               [disabled]="pagination().page >= pagination().total_pages"
-              class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+              class="dt-btn-secondary h-8 px-3 text-xs"
             >
               Next
             </button>
@@ -229,18 +232,18 @@
   <!-- Details Drawer / Modal -->
   @if (selectedEntry(); as detail) {
     <div
-      class="fixed inset-0 z-50 flex justify-end bg-slate-900/50 backdrop-blur-[1px]"
+      class="fixed inset-0 z-50 flex justify-end bg-backdrop backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="audit-details-title"
     >
-      <div class="flex h-full w-full max-w-lg flex-col bg-white p-6 shadow-xl">
-        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+      <div class="flex h-full w-full max-w-lg flex-col border-l border-border-subtle bg-surface-card p-6 text-text-primary shadow-2xl">
+        <div class="flex items-start justify-between gap-4 border-b border-divider pb-4">
           <div>
-            <h2 id="audit-details-title" class="text-lg font-semibold text-slate-900">
+            <h2 id="audit-details-title" class="text-lg font-semibold text-text-primary">
               Audit Record Details
             </h2>
-            <p class="mt-0.5 font-mono text-xs text-slate-600">
+            <p class="mt-0.5 font-mono text-xs text-brand-info">
               {{ detail.action }} · {{ detail.entity_type }}
             </p>
           </div>
@@ -248,47 +251,47 @@
             type="button"
             (click)="closeDetails()"
             aria-label="Close audit record details"
-            class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+            class="rounded-lg p-1.5 text-text-secondary transition hover:bg-surface-elevated hover:text-text-primary focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
           >
             ✕
           </button>
         </div>
 
         <div class="mt-4 flex-1 space-y-4 overflow-y-auto text-sm">
-          <dl class="grid grid-cols-2 gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs">
+          <dl class="grid grid-cols-2 gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-3.5 text-xs">
             <div>
-              <dt class="font-semibold text-slate-500 uppercase">Audit ID</dt>
-              <dd class="mt-0.5 font-mono text-slate-900 break-all">{{ detail.id }}</dd>
+              <dt class="font-semibold text-text-muted uppercase">Audit ID</dt>
+              <dd class="mt-0.5 font-mono text-text-primary break-all">{{ detail.id }}</dd>
             </div>
             <div>
-              <dt class="font-semibold text-slate-500 uppercase">Timestamp</dt>
-              <dd class="mt-0.5 text-slate-900 tabular-nums">{{ formatDate(detail.created_at) }}</dd>
+              <dt class="font-semibold text-text-muted uppercase">Timestamp</dt>
+              <dd class="mt-0.5 text-text-primary tabular-nums">{{ formatDate(detail.created_at) }}</dd>
             </div>
             <div>
-              <dt class="font-semibold text-slate-500 uppercase">Actor</dt>
-              <dd class="mt-0.5 text-slate-900">{{ detail.actor_name || detail.actor_email || 'System' }}</dd>
+              <dt class="font-semibold text-text-muted uppercase">Actor</dt>
+              <dd class="mt-0.5 text-text-primary">{{ detail.actor_name || detail.actor_email || 'System' }}</dd>
             </div>
             <div>
-              <dt class="font-semibold text-slate-500 uppercase">IP Address</dt>
-              <dd class="mt-0.5 font-mono text-slate-900">{{ detail.ip_address || '—' }}</dd>
+              <dt class="font-semibold text-text-muted uppercase">IP Address</dt>
+              <dd class="mt-0.5 font-mono text-text-primary">{{ detail.ip_address || '—' }}</dd>
             </div>
           </dl>
 
           <div>
-            <h3 class="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <h3 class="text-xs font-semibold tracking-wide text-text-secondary uppercase">
               Sanitized Metadata (JSONB)
             </h3>
             <pre
-              class="mt-2 max-h-96 overflow-auto rounded-lg border border-slate-200 bg-slate-900 p-4 font-mono text-xs text-slate-100"
+              class="mt-2 max-h-96 overflow-auto rounded-lg border border-border-strong bg-code-bg p-4 font-mono text-xs text-code-text"
             >{{ formatDetailsJson(detail.details) }}</pre>
           </div>
         </div>
 
-        <div class="mt-4 flex justify-end border-t border-slate-200 pt-4">
+        <div class="mt-4 flex justify-end border-t border-divider pt-4">
           <button
             type="button"
             (click)="closeDetails()"
-            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 hover:bg-slate-50"
+            class="dt-btn-secondary h-10 px-4"
           >
             Close
           </button>

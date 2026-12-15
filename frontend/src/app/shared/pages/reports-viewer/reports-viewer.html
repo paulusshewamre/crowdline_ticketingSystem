@@ -1,10 +1,11 @@
 <div class="space-y-6">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+      <p class="dt-eyebrow">{{ portal() === 'admin' ? 'Platform Analytics' : 'Organization Analytics' }}</p>
+      <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary">
         Reports &amp; Exports
       </h1>
-      <p class="mt-1 text-sm text-slate-600">
+      <p class="mt-1 text-sm text-text-secondary">
         @if (portal() === 'admin') {
           Run all 8 platform-wide SRS operational and financial reports in ETB and export to PDF or Excel.
         } @else {
@@ -18,7 +19,7 @@
         type="button"
         (click)="exportReport('pdf')"
         [disabled]="exportingFormat() !== null || loading()"
-        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+        class="dt-btn-secondary h-10 px-4 text-sm"
       >
         {{ exportingFormat() === 'pdf' ? 'Exporting PDF...' : 'Export PDF' }}
       </button>
@@ -26,7 +27,7 @@
         type="button"
         (click)="exportReport('xlsx')"
         [disabled]="exportingFormat() !== null || loading()"
-        class="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-50"
+        class="dt-btn-primary h-10 px-4 text-sm"
       >
         {{ exportingFormat() === 'xlsx' ? 'Exporting Excel...' : 'Export Excel (.xlsx)' }}
       </button>
@@ -35,7 +36,7 @@
 
   <!-- Report Tabs -->
   <div
-    class="overflow-x-auto border-b border-slate-200"
+    class="overflow-x-auto border-b border-border-subtle"
     role="tablist"
     aria-label="Available SRS reports"
   >
@@ -48,10 +49,10 @@
           (click)="selectReportTab(tab.slug)"
           [class]="
             activeReportType() === tab.slug
-              ? 'border-b-2 border-[#1D4ED8] px-3.5 py-2.5 text-sm font-semibold text-[#1D4ED8]'
-              : 'border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900'
+              ? 'border-b-2 border-brand-action px-3.5 py-2.5 text-sm font-semibold text-brand-text'
+              : 'border-b-2 border-transparent px-3.5 py-2.5 text-sm font-medium text-text-secondary hover:border-border-strong hover:text-text-primary'
           "
-          class="whitespace-nowrap transition"
+          class="whitespace-nowrap transition-colors"
         >
           {{ tab.label }}
         </button>
@@ -69,17 +70,17 @@
       />
     </div>
 
-    <div class="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-2 lg:col-span-5">
+    <div class="dt-card grid gap-3 p-4 sm:grid-cols-2 lg:col-span-5">
       @if (portal() === 'admin') {
         <div>
-          <label for="report-organizer-filter" class="block text-xs font-medium text-slate-600">
+          <label for="report-organizer-filter" class="dt-label">
             Organizer
           </label>
           <select
             id="report-organizer-filter"
             [ngModel]="selectedOrganizerId()"
             (ngModelChange)="onOrganizerFilterChange($event)"
-            class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+            class="dt-input mt-1 h-9 px-2.5 text-sm"
           >
             <option value="">All Organizers</option>
             @for (org of organizers(); track org.id) {
@@ -90,14 +91,14 @@
       }
 
       <div [class.sm:col-span-2]="portal() === 'organizer'">
-        <label for="report-event-filter" class="block text-xs font-medium text-slate-600">
+        <label for="report-event-filter" class="dt-label">
           Event Filter
         </label>
         <select
           id="report-event-filter"
           [ngModel]="selectedEventId()"
           (ngModelChange)="onEventFilterChange($event)"
-          class="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none"
+          class="dt-input mt-1 h-9 px-2.5 text-sm"
         >
           <option value="">All Events</option>
           @for (ev of eventOptions(); track ev.id) {
@@ -125,11 +126,11 @@
         class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5"
       >
         @for (entry of summaryEntries(); track entry.key) {
-          <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-            <p class="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+          <div class="dt-card p-4">
+            <p class="font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">
               {{ entry.label }}
             </p>
-            <p class="mt-1.5 text-lg font-bold text-slate-900 tabular-nums">
+            <p class="mt-1.5 font-mono text-lg font-bold text-text-primary tabular-nums">
               {{ entry.displayValue }}
             </p>
           </div>
@@ -143,10 +144,10 @@
         description="Adjust the date range, organizer, or event filter and try again."
       />
     } @else {
-      <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
+      <div class="dt-table-wrap">
         <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-200 text-sm">
-            <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+          <table class="min-w-full border-collapse text-sm">
+            <thead class="dt-table-head">
               <tr>
                 @for (col of data.columns; track col.key) {
                   <th
@@ -160,17 +161,19 @@
                 }
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 bg-white">
+            <tbody class="divide-y divide-divider bg-surface-card">
               @for (row of data.rows; track $index) {
-                <tr class="hover:bg-slate-50/70">
+                <tr class="dt-table-row">
                   @for (col of data.columns; track col.key) {
                     <td
                       class="px-4 py-3 whitespace-nowrap"
                       [class.text-right]="isRightAlignedColumn(col)"
+                      [class.font-mono]="isRightAlignedColumn(col) || col.type === 'datetime'"
                       [class.tabular-nums]="isRightAlignedColumn(col) || col.type === 'datetime'"
                       [class.font-semibold]="col.type === 'currency'"
-                      [class.text-slate-900]="col.type === 'currency' || col.key === 'event_name' || col.key === 'organization_name'"
-                      [class.text-slate-700]="col.type !== 'currency'"
+                      [class.text-brand-accent]="col.type === 'currency'"
+                      [class.text-text-primary]="col.key === 'event_name' || col.key === 'organization_name'"
+                      [class.text-text-secondary]="col.type !== 'currency' && col.key !== 'event_name' && col.key !== 'organization_name'"
                     >
                       {{ formatCell(col, row[col.key]) }}
                     </td>
@@ -182,8 +185,8 @@
         </div>
 
         @if (pagination().total_pages > 1) {
-          <div class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
-            <span class="tabular-nums">
+          <div class="flex items-center justify-between border-t border-border-subtle bg-surface-elevated px-4 py-3 text-xs text-text-secondary">
+            <span class="font-mono tabular-nums">
               Page {{ pagination().page }} of {{ pagination().total_pages }} ({{ pagination().total }} total rows)
             </span>
             <div class="flex items-center gap-2">
@@ -191,7 +194,7 @@
                 type="button"
                 (click)="goToPage(pagination().page - 1)"
                 [disabled]="pagination().page <= 1"
-                class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Previous
               </button>
@@ -199,7 +202,7 @@
                 type="button"
                 (click)="goToPage(pagination().page + 1)"
                 [disabled]="pagination().page >= pagination().total_pages"
-                class="h-8 rounded-lg border border-slate-300 bg-white px-3 font-medium text-slate-700 disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Next
               </button>

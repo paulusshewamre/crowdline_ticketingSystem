@@ -42,14 +42,15 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
     <div class="space-y-6 pb-12">
       <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
-          <h1 class="text-2xl font-bold text-text-primary">My Tickets</h1>
+          <p class="dt-eyebrow">Customer Wallet</p>
+          <h1 class="mt-1 font-headline text-2xl font-bold text-text-primary">My Tickets</h1>
           <p class="mt-1 text-sm text-text-secondary">
             Access your electronic QR passes and download printable PDF tickets.
           </p>
         </div>
         <a
           routerLink="/events"
-          class="inline-flex min-h-10 items-center rounded-lg border border-border-strong bg-white px-4 py-2 text-sm font-semibold text-text-primary transition hover:bg-slate-50"
+          class="dt-btn-secondary min-h-10 px-4 py-2 text-sm"
         >
           Browse Events
         </a>
@@ -71,7 +72,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
         >
           <a
             routerLink="/events"
-            class="inline-flex min-h-10 items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
+            class="dt-btn-primary min-h-10 px-4 py-2 text-sm"
           >
             Discover Events
           </a>
@@ -81,15 +82,15 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
           @for (tkt of tickets(); track tkt.id) {
             <article
               data-testid="ticket-card"
-              class="flex flex-col justify-between rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
+              class="dt-card flex flex-col justify-between p-5 transition-colors hover:border-border-strong"
             >
               <div class="space-y-3">
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <p class="font-mono text-xs font-semibold text-text-muted">
+                    <p class="font-mono text-xs font-semibold text-brand-text">
                       {{ tkt.ticket_number }}
                     </p>
-                    <h2 class="mt-0.5 text-lg font-bold text-text-primary">
+                    <h2 class="mt-0.5 font-headline text-lg font-bold text-text-primary">
                       {{ tkt.event_name }}
                     </h2>
                   </div>
@@ -97,15 +98,15 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 </div>
 
                 <div class="space-y-1 text-xs text-text-secondary">
-                  <p>{{ tkt.event_start_date | date: 'EEEE, MMM d, y · h:mm a' }}</p>
+                  <p class="font-mono">{{ tkt.event_start_date | date: 'EEEE, MMM d, y · h:mm a' }}</p>
                   <p>{{ tkt.event_location }}</p>
                 </div>
 
-                <div class="flex items-center justify-between rounded-lg border border-divider bg-surface-subtle px-3 py-2 text-xs">
+                <div class="flex items-center justify-between rounded-md border border-border-subtle bg-surface-elevated px-3 py-2 text-xs">
                   <span class="font-semibold text-text-primary">
                     {{ tkt.ticket_category }} (#{{ tkt.ticket_sequence }})
                   </span>
-                  <span class="font-bold text-text-primary tabular-nums">
+                  <span class="font-mono font-bold text-brand-accent tabular-nums">
                     {{ formatMoney(tkt.unit_price, tkt.currency) }}
                   </span>
                 </div>
@@ -115,7 +116,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 <a
                   [routerLink]="['/customer/tickets', tkt.id]"
                   data-testid="view-qr-pass-link"
-                  class="flex min-h-10 flex-1 items-center justify-center rounded-lg bg-brand-action px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-brand-action-hover"
+                  class="dt-btn-primary min-h-10 flex-1 px-3.5 py-2 text-xs"
                 >
                   View QR Pass
                 </a>
@@ -124,7 +125,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   data-testid="download-ticket-pdf-btn"
                   (click)="onDownloadPdf(tkt)"
                   [disabled]="downloadingId() === tkt.id || tkt.status === 'SUSPENDED' || tkt.status === 'CANCELLED'"
-                  class="min-h-10 rounded-lg border border-border-strong bg-white px-3.5 py-2 text-xs font-semibold text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  class="dt-btn-secondary min-h-10 px-3.5 py-2 text-xs"
                 >
                   {{ downloadingId() === tkt.id ? 'Downloading...' : 'Download PDF' }}
                 </button>
@@ -134,25 +135,25 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
         </div>
 
         @if (pagination(); as pg) {
-          <footer class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle bg-white px-4 py-3 text-xs text-text-secondary">
-            <span>{{ paginationSummary() }}</span>
+          <footer class="dt-card flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs text-text-secondary">
+            <span class="font-mono">{{ paginationSummary() }}</span>
             <div class="flex items-center gap-2">
               <button
                 type="button"
                 (click)="goToPage(pg.page - 1)"
                 [disabled]="pg.page <= 1"
-                class="min-h-8 rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Previous
               </button>
-              <span class="px-2 font-medium tabular-nums">
+              <span class="px-2 font-mono font-medium text-text-primary tabular-nums">
                 Page {{ pg.page }} of {{ pg.total_pages || 1 }}
               </span>
               <button
                 type="button"
                 (click)="goToPage(pg.page + 1)"
                 [disabled]="pg.page >= pg.total_pages"
-                class="min-h-8 rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Next
               </button>

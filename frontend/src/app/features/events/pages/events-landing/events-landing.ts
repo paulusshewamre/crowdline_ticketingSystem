@@ -45,49 +45,65 @@ import { PublicEventsService } from '../../services/public-events.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="space-y-6">
-      <!-- Page Header -->
-      <section class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs">
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p class="text-xs font-semibold tracking-wider text-brand-action uppercase">
+      <!-- Discovery Header & Search/Filter Toolbar (Stitch public-home-redesign) -->
+      <section class="dt-card p-6 space-y-5">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div class="space-y-1.5">
+            <p class="dt-eyebrow">
               DAFTECH Event Discovery
             </p>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight text-text-primary sm:text-[28px]">
+            <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
               Upcoming Events in Ethiopia
             </h1>
-            <p class="mt-1 text-sm text-text-secondary">
+            <p class="max-w-2xl text-sm text-text-secondary">
               Browse verified concerts, festivals, conferences, and exhibitions with instant electronic ticketing.
             </p>
           </div>
-          @if (!loading() && !loadError()) {
-            <p class="text-xs font-medium text-text-muted tabular-nums">
-              {{ pagination().total }} {{ pagination().total === 1 ? 'event' : 'events' }} available
-            </p>
-          }
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            @if (!loading() && !loadError()) {
+              <span class="inline-flex items-center rounded-full border border-border-subtle bg-surface-elevated px-3 py-1.5 font-mono text-xs text-text-primary tabular-nums">
+                {{ pagination().total }} {{ pagination().total === 1 ? 'event' : 'events' }} available
+              </span>
+            }
+            <span class="dt-badge-success py-1.5 font-mono">
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              Verified Electronic Ticketing
+            </span>
+          </div>
         </div>
 
-        <!-- Filter & Search Toolbar (FR-07: q, category, location, date_from, date_to) -->
+        <!-- 5-Field Search & Filter Toolbar (FR-07: q, category, location, date_from, date_to) -->
         <form
           (submit)="onFilterSubmit($event)"
-          class="mt-5 grid grid-cols-1 gap-3 border-t border-divider pt-5 sm:grid-cols-2 lg:grid-cols-12"
+          class="grid grid-cols-1 gap-3.5 border-t border-divider pt-5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end"
         >
           <div class="lg:col-span-3">
-            <label for="events-search-q" class="block text-xs font-semibold text-text-secondary">
+            <label for="events-search-q" class="dt-label">
               Search Events
             </label>
-            <input
-              id="events-search-q"
-              name="q"
-              type="search"
-              [value]="searchQuery()"
-              (input)="searchQuery.set($any($event.target).value)"
-              placeholder="Event name, organizer, keyword..."
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
-            />
+            <div class="relative mt-1.5">
+              <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="events-search-q"
+                name="q"
+                type="search"
+                [value]="searchQuery()"
+                (input)="searchQuery.set($any($event.target).value)"
+                placeholder="Event name, organizer, keyword..."
+                class="dt-input pl-9"
+              />
+            </div>
           </div>
 
           <div class="lg:col-span-2">
-            <label for="events-filter-category" class="block text-xs font-semibold text-text-secondary">
+            <label for="events-filter-category" class="dt-label">
               Category
             </label>
             <select
@@ -95,7 +111,7 @@ import { PublicEventsService } from '../../services/public-events.service';
               name="category"
               [value]="selectedCategory()"
               (change)="onCategoryChange($any($event.target).value)"
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1.5"
             >
               <option value="">All Categories</option>
               @for (cat of categories; track cat.value) {
@@ -105,22 +121,28 @@ import { PublicEventsService } from '../../services/public-events.service';
           </div>
 
           <div class="lg:col-span-2">
-            <label for="events-filter-location" class="block text-xs font-semibold text-text-secondary">
+            <label for="events-filter-location" class="dt-label">
               Location
             </label>
-            <input
-              id="events-filter-location"
-              name="location"
-              type="text"
-              [value]="locationFilter()"
-              (input)="locationFilter.set($any($event.target).value)"
-              placeholder="Addis Ababa, Skylight..."
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
-            />
+            <div class="relative mt-1.5">
+              <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <input
+                id="events-filter-location"
+                name="location"
+                type="text"
+                [value]="locationFilter()"
+                (input)="locationFilter.set($any($event.target).value)"
+                placeholder="Addis Ababa, Skylight..."
+                class="dt-input pl-9"
+              />
+            </div>
           </div>
 
           <div class="lg:col-span-2">
-            <label for="events-filter-from" class="block text-xs font-semibold text-text-secondary">
+            <label for="events-filter-from" class="dt-label">
               From Date
             </label>
             <input
@@ -129,12 +151,12 @@ import { PublicEventsService } from '../../services/public-events.service';
               type="date"
               [value]="dateFrom()"
               (input)="dateFrom.set($any($event.target).value)"
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1.5 font-mono text-xs"
             />
           </div>
 
           <div class="lg:col-span-2">
-            <label for="events-filter-to" class="block text-xs font-semibold text-text-secondary">
+            <label for="events-filter-to" class="dt-label">
               To Date
             </label>
             <input
@@ -143,39 +165,69 @@ import { PublicEventsService } from '../../services/public-events.service';
               type="date"
               [value]="dateTo()"
               (input)="dateTo.set($any($event.target).value)"
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1.5 font-mono text-xs"
             />
           </div>
 
-          <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-1">
+          <div class="flex items-end sm:col-span-2 lg:col-span-1">
             <button
               type="submit"
               data-testid="events-apply-filters-btn"
-              class="h-10 flex-1 rounded-lg bg-brand-action px-3 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none"
+              class="dt-btn-primary h-10 w-full px-3 text-sm"
             >
               Search
             </button>
           </div>
 
           @if (filterError(); as fErr) {
-            <p role="alert" class="text-xs font-medium text-red-700 sm:col-span-2 lg:col-span-12">
+            <p role="alert" class="text-xs font-medium text-status-danger-text sm:col-span-2 lg:col-span-12">
               {{ fErr }}
             </p>
           }
+        </form>
 
-          @if (hasActiveFilters()) {
-            <div class="flex justify-end sm:col-span-2 lg:col-span-12">
+        <!-- Category Quick-Filter Chips & Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Quick category filter">
+            <button
+              type="button"
+              (click)="selectCategoryChip('')"
+              [class]="
+                selectedCategory() === ''
+                  ? 'rounded-full bg-brand-action px-3 py-1 text-xs font-semibold text-text-inverse'
+                  : 'rounded-full border border-border-subtle bg-surface-elevated px-3 py-1 text-xs font-medium text-text-secondary hover:border-border-strong hover:text-text-primary'
+              "
+              class="transition-colors focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+            >
+              All Categories
+            </button>
+            @for (cat of categories; track cat.value) {
               <button
                 type="button"
-                data-testid="events-reset-filters-btn"
-                (click)="resetFilters()"
-                class="rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-medium text-text-secondary transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+                (click)="selectCategoryChip(cat.value)"
+                [class]="
+                  selectedCategory() === cat.value
+                    ? 'rounded-full bg-brand-action px-3 py-1 text-xs font-semibold text-text-inverse'
+                    : 'rounded-full border border-border-subtle bg-surface-elevated px-3 py-1 text-xs font-medium text-text-secondary hover:border-border-strong hover:text-text-primary'
+                "
+                class="transition-colors focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
               >
-                Reset All Filters
+                {{ cat.label }}
               </button>
-            </div>
+            }
+          </div>
+
+          @if (hasActiveFilters()) {
+            <button
+              type="button"
+              data-testid="events-reset-filters-btn"
+              (click)="resetFilters()"
+              class="dt-btn-outline h-8 px-3 text-xs"
+            >
+              Reset All Filters
+            </button>
           }
-        </form>
+        </div>
       </section>
 
       <!-- Tri-State Content -->
@@ -194,7 +246,7 @@ import { PublicEventsService } from '../../services/public-events.service';
           description="No approved events matched your current search or filter criteria."
         >
           @if (filterError(); as fErr) {
-            <p role="alert" class="text-xs font-medium text-red-700 sm:col-span-2 lg:col-span-12">
+            <p role="alert" class="text-xs font-medium text-status-danger-text">
               {{ fErr }}
             </p>
           }
@@ -203,7 +255,7 @@ import { PublicEventsService } from '../../services/public-events.service';
             <button
               type="button"
               (click)="resetFilters()"
-              class="rounded-lg bg-brand-action px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-action-hover"
+              class="dt-btn-primary px-4 py-2 text-sm"
             >
               Clear All Filters
             </button>
@@ -213,11 +265,11 @@ import { PublicEventsService } from '../../services/public-events.service';
         <section aria-label="Events list" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (event of events(); track event.id) {
             <article
-              class="group flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs transition hover:border-brand-action/40 hover:shadow-md"
+              class="group dt-card flex flex-col overflow-hidden transition-colors hover:border-border-strong"
             >
               <a
                 [routerLink]="['/events', event.id]"
-                class="relative block aspect-video w-full overflow-hidden bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+                class="relative block aspect-video w-full overflow-hidden bg-surface-elevated focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
               >
                 @if (getCardImageUrl(event); as imgSrc) {
                   <img
@@ -229,46 +281,46 @@ import { PublicEventsService } from '../../services/public-events.service';
                 } @else {
                   <div
                     [attr.data-testid]="'event-card-fallback-' + event.id"
-                    class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-brand-primary to-slate-800 p-4 text-center text-white"
+                    class="flex h-full w-full flex-col items-center justify-center bg-surface-elevated p-4 text-center"
                   >
-                    <span class="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
+                    <span class="rounded-full border border-border-strong bg-surface-card px-3 py-1 font-mono text-[11px] font-semibold tracking-wider text-brand-text uppercase">
                       {{ categoryLabel(event.category) }}
                     </span>
-                    <p class="mt-2 line-clamp-1 text-sm font-semibold text-white/90">
+                    <p class="mt-2 line-clamp-1 text-sm font-medium text-text-secondary">
                       {{ event.location }}
                     </p>
                   </div>
                 }
 
                 <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                  <span class="rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-brand-primary shadow-xs">
+                  <span class="rounded-full border border-border-subtle bg-surface-card/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-text-primary uppercase backdrop-blur-xs">
                     {{ categoryLabel(event.category) }}
                   </span>
                 </div>
 
                 @if (!event.is_purchasable) {
-                  <span class="absolute top-3 right-3 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <span class="dt-badge-warning absolute top-3 right-3 font-mono text-[11px]">
                     Sales Closed
                   </span>
                 }
               </a>
 
               <div class="flex flex-1 flex-col p-5">
-                <p class="text-xs font-semibold text-brand-action">
+                <p class="font-mono text-xs font-medium text-brand-text tabular-nums">
                   {{ event.start_date | date: 'MMM d, y · h:mm a' }}
                 </p>
 
-                <h2 class="mt-1.5 line-clamp-2 text-lg font-semibold text-text-primary">
+                <h2 class="mt-1.5 line-clamp-2 font-headline text-lg font-semibold leading-snug text-text-primary">
                   <a
                     [routerLink]="['/events', event.id]"
-                    class="hover:text-brand-action focus-visible:underline focus-visible:outline-none"
+                    class="transition hover:text-brand-text focus-visible:underline focus-visible:outline-none"
                   >
                     {{ event.name }}
                   </a>
                 </h2>
 
-                <p class="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
-                  <span aria-hidden="true" class="inline-block h-1.5 w-1.5 rounded-full bg-teal-600"></span>
+                <p class="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+                  <span aria-hidden="true" class="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-brand-accent"></span>
                   <span class="truncate">{{ event.location }}</span>
                 </p>
 
@@ -278,27 +330,36 @@ import { PublicEventsService } from '../../services/public-events.service';
                   </p>
                 }
 
-                <div class="mt-auto flex items-center justify-between border-t border-divider pt-4">
+                <div class="mt-auto flex items-end justify-between gap-2 border-t border-divider pt-4">
                   <div>
-                    <p class="text-xs text-text-muted">Tickets</p>
-                    <p class="text-sm font-bold text-text-primary tabular-nums">
+                    <p class="font-mono text-[10px] tracking-wider text-text-muted uppercase">Tickets</p>
+                    <p class="mt-0.5 font-mono text-sm font-bold text-text-primary tabular-nums">
                       {{ startingPriceLabel(event) }}
                     </p>
                   </div>
 
-                  @if (event.available_tickets <= 0) {
-                    <span class="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700">
-                      Sold Out
-                    </span>
-                  } @else if (event.available_tickets <= 15) {
-                    <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
-                      {{ event.available_tickets }} left
-                    </span>
-                  } @else {
-                    <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 tabular-nums">
-                      {{ event.available_tickets }} available
-                    </span>
-                  }
+                  <div class="flex flex-col items-end gap-1.5">
+                    @if (event.available_tickets <= 0) {
+                      <span class="dt-badge-danger font-mono text-[11px] font-medium">
+                        Sold Out
+                      </span>
+                    } @else if (event.available_tickets <= 15) {
+                      <span class="dt-badge-warning font-mono text-[11px] font-medium tabular-nums">
+                        {{ event.available_tickets }} left
+                      </span>
+                    } @else {
+                      <span class="dt-badge-success font-mono text-[11px] font-medium tabular-nums">
+                        {{ event.available_tickets }} available
+                      </span>
+                    }
+
+                    <a
+                      [routerLink]="['/events', event.id]"
+                      class="inline-flex items-center gap-1 text-xs font-semibold text-brand-text transition hover:underline"
+                    >
+                      View Details →
+                    </a>
+                  </div>
                 </div>
               </div>
             </article>
@@ -309,9 +370,9 @@ import { PublicEventsService } from '../../services/public-events.service';
         @if (pagination().total > 0) {
           <nav
             aria-label="Events pagination"
-            class="flex flex-col items-center justify-between gap-3 rounded-xl border border-border-subtle bg-white px-5 py-3.5 sm:flex-row"
+            class="dt-card flex flex-col items-center justify-between gap-3 px-5 py-3.5 sm:flex-row"
           >
-            <p class="text-xs text-text-secondary tabular-nums">
+            <p class="font-mono text-xs text-text-secondary tabular-nums">
               Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ pagination().total }} events
             </p>
             <div class="flex items-center gap-2">
@@ -320,11 +381,14 @@ import { PublicEventsService } from '../../services/public-events.service';
                 data-testid="events-prev-page-btn"
                 (click)="goToPage(page() - 1)"
                 [disabled]="page() <= 1"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Previous
               </button>
-              <span class="px-2 text-xs font-medium text-text-secondary tabular-nums">
+              <span class="inline-flex h-8 min-w-8 items-center justify-center rounded bg-brand-action px-2.5 font-mono text-xs font-bold text-text-inverse tabular-nums">
+                {{ page() }}
+              </span>
+              <span class="px-1 font-mono text-xs text-text-secondary tabular-nums">
                 Page {{ page() }} of {{ totalPages() }}
               </span>
               <button
@@ -332,7 +396,7 @@ import { PublicEventsService } from '../../services/public-events.service';
                 data-testid="events-next-page-btn"
                 (click)="goToPage(page() + 1)"
                 [disabled]="page() >= totalPages()"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-outline h-8 px-3 text-xs"
               >
                 Next
               </button>
@@ -438,6 +502,11 @@ export class EventsLanding implements OnInit {
 
   protected onCategoryChange(value: string): void {
     this.selectedCategory.set((value as EventCategory) || '');
+  }
+
+  protected selectCategoryChip(value: EventCategory | ''): void {
+    this.selectedCategory.set(value);
+    this.applyFilters();
   }
 
   protected onFilterSubmit(event: Event): void {

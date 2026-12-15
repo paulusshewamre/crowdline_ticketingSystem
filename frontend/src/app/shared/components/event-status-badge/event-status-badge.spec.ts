@@ -8,28 +8,28 @@ const EXPECTED_STATUS_CLASSES: Record<
   { badge: string[]; dot: string[] }
 > = {
   DRAFT: {
-    badge: ['bg-slate-100', 'text-slate-700', 'border-slate-300'],
-    dot: ['border-dashed', 'border-slate-500', 'bg-transparent'],
+    badge: ['bg-status-neutral-bg', 'text-status-neutral-text', 'border-status-neutral-border'],
+    dot: ['border-dashed', 'border-status-neutral-dot', 'bg-transparent'],
   },
   PENDING_REVIEW: {
-    badge: ['bg-blue-50', 'text-blue-700', 'border-blue-200'],
-    dot: ['bg-blue-600'],
+    badge: ['bg-status-info-bg', 'text-status-info-text', 'border-status-info-border'],
+    dot: ['bg-status-info-dot'],
   },
   CHANGES_REQUESTED: {
-    badge: ['bg-amber-50', 'text-amber-800', 'border-amber-200'],
-    dot: ['bg-amber-500'],
+    badge: ['bg-status-warning-bg', 'text-status-warning-text', 'border-status-warning-border'],
+    dot: ['bg-status-warning-dot'],
   },
   APPROVED: {
-    badge: ['bg-emerald-50', 'text-emerald-700', 'border-emerald-200'],
-    dot: ['bg-emerald-600'],
+    badge: ['bg-status-success-bg', 'text-status-success-text', 'border-status-success-border'],
+    dot: ['bg-status-success-dot'],
   },
   REJECTED: {
-    badge: ['bg-red-50', 'text-red-700', 'border-red-200'],
-    dot: ['bg-red-600'],
+    badge: ['bg-status-danger-bg', 'text-status-danger-text', 'border-status-danger-border'],
+    dot: ['bg-status-danger-dot'],
   },
   SUSPENDED: {
-    badge: ['bg-rose-50', 'text-rose-800', 'border-rose-300'],
-    dot: ['bg-rose-600'],
+    badge: ['bg-status-danger-bg', 'text-status-danger-text', 'border-status-danger-border'],
+    dot: ['bg-status-danger-dot'],
   },
 };
 
@@ -45,7 +45,7 @@ describe('EventStatusBadgeComponent', () => {
     fixture = TestBed.createComponent(EventStatusBadgeComponent);
   });
 
-  it('renders readable labels, attributes, and DESIGN.md status CSS classes for all 6 event statuses', () => {
+  it('renders readable labels, attributes, and theme-adaptive status CSS classes for all 6 event statuses', () => {
     for (const opt of EVENT_STATUSES) {
       fixture.componentRef.setInput('status', opt.value);
       fixture.detectChanges();

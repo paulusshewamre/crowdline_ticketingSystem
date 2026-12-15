@@ -22,15 +22,15 @@ export type DatePresetKey = '7d' | '30d' | 'month' | 'all';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
-      class="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+      class="dt-card flex flex-col gap-3 p-3.5 xl:flex-row xl:items-center xl:justify-between"
       role="region"
       aria-label="Date range filter"
     >
-      <div class="flex flex-wrap items-end gap-3">
-        <div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <label
             for="filter-date-from"
-            class="block text-xs font-medium text-slate-600"
+            class="font-mono text-[11px] font-medium tracking-wider text-text-secondary uppercase"
           >
             From
           </label>
@@ -39,14 +39,14 @@ export type DatePresetKey = '7d' | '30d' | 'month' | 'all';
             type="date"
             [ngModel]="fromDraft()"
             (ngModelChange)="fromDraft.set($event)"
-            class="mt-1 h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/20 focus:outline-none"
+            class="h-9 rounded-md border border-border-strong bg-surface-elevated px-2.5 font-mono text-xs text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
           />
         </div>
 
-        <div>
+        <div class="flex items-center gap-2">
           <label
             for="filter-date-to"
-            class="block text-xs font-medium text-slate-600"
+            class="font-mono text-[11px] font-medium tracking-wider text-text-secondary uppercase"
           >
             To
           </label>
@@ -55,14 +55,14 @@ export type DatePresetKey = '7d' | '30d' | 'month' | 'all';
             type="date"
             [ngModel]="toDraft()"
             (ngModelChange)="toDraft.set($event)"
-            class="mt-1 h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:ring-2 focus:ring-[#1D4ED8]/20 focus:outline-none"
+            class="h-9 rounded-md border border-border-strong bg-surface-elevated px-2.5 font-mono text-xs text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
           />
         </div>
 
         <button
           type="button"
           (click)="applyCustomRange()"
-          class="inline-flex h-9 items-center justify-center rounded-lg bg-[#1D4ED8] px-3.5 text-sm font-medium text-white transition hover:bg-[#1E40AF] focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 focus-visible:outline-none"
+          class="dt-btn-primary h-9 px-3.5 text-xs"
         >
           Apply
         </button>
@@ -71,24 +71,28 @@ export type DatePresetKey = '7d' | '30d' | 'month' | 'all';
           <button
             type="button"
             (click)="selectPreset('all')"
-            class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-offset-2 focus-visible:outline-none"
+            class="dt-btn-outline h-9 px-3 text-xs"
           >
             Reset
           </button>
         }
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Quick date presets">
+      <div
+        class="inline-flex flex-wrap items-center gap-1 self-start rounded-md border border-border-subtle bg-surface-elevated p-1 xl:self-auto"
+        role="group"
+        aria-label="Quick date presets"
+      >
         @for (preset of presets; track preset.key) {
           <button
             type="button"
             (click)="selectPreset(preset.key)"
             [class]="
               activePreset() === preset.key
-                ? 'h-8 rounded-lg border border-[#1D4ED8] bg-blue-50 px-2.5 text-xs font-semibold text-[#1D4ED8]'
-                : 'h-8 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100'
+                ? 'h-7 rounded px-3 text-xs font-semibold bg-brand-action text-text-inverse'
+                : 'h-7 rounded px-3 text-xs font-medium text-text-secondary hover:text-text-primary'
             "
-            class="transition focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+            class="transition-colors focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
           >
             {{ preset.label }}
           </button>

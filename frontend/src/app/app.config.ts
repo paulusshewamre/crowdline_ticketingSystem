@@ -12,6 +12,7 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
 import { AuthService } from './core/services/auth.service';
+import { ThemeService } from './core/services/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,6 +25,9 @@ export const appConfig: ApplicationConfig = {
         authInterceptor,
       ]),
     ),
-    provideAppInitializer(() => inject(AuthService).initializeSession()),
+    provideAppInitializer(() => {
+      inject(ThemeService).initialize();
+      return inject(AuthService).initializeSession();
+    }),
   ],
 };

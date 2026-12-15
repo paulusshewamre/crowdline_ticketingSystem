@@ -6,6 +6,7 @@ import { getDefaultRouteForRole } from '../../../../core/guards/auth.guard';
 import { extractApiError } from '../../../../core/models/api-error.model';
 import { UserRole } from '../../../../core/models/user.model';
 import { AuthService } from '../../../../core/services/auth.service';
+import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle';
 
 /**
  * Validates that `returnUrl` is a safe internal application path permitted
@@ -51,7 +52,7 @@ export function resolveSafeReturnUrl(
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './login-page.html',
 })
 export class LoginPage implements OnInit {

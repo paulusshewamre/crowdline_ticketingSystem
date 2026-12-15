@@ -37,14 +37,14 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mx-auto max-w-xl space-y-6 pb-12">
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-text-secondary">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-mono text-xs text-text-secondary">
         <a
           routerLink="/customer/tickets"
-          class="font-medium text-brand-action hover:underline"
+          class="font-medium text-brand-text hover:underline"
         >
           My Tickets
         </a>
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true" class="text-text-muted">/</span>
         <span class="font-medium text-text-primary">Electronic Ticket Pass</span>
       </nav>
 
@@ -60,20 +60,20 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
       } @else if (ticket(); as tkt) {
         <article
           data-testid="electronic-ticket-pass"
-          class="overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-sm"
+          class="dt-card overflow-hidden"
         >
-          <!-- Navy Pass Header -->
-          <div class="bg-brand-primary p-6 text-white">
+          <!-- Architectural Pass Header -->
+          <div class="border-b border-border-subtle bg-surface-elevated p-6">
             <div class="flex items-start justify-between gap-3">
               <div>
-                <p class="text-[11px] font-semibold tracking-widest uppercase opacity-80">
+                <p class="dt-eyebrow">
                   DAFTECH Electronic Pass
                 </p>
-                <h1 class="mt-1 text-xl font-bold">{{ tkt.event_name }}</h1>
+                <h1 class="mt-1 font-headline text-xl font-bold text-text-primary">{{ tkt.event_name }}</h1>
               </div>
               <app-order-status-badge [status]="tkt.status" />
             </div>
-            <p class="mt-2 text-xs opacity-90">
+            <p class="mt-2 font-mono text-xs text-text-secondary">
               {{ tkt.event_start_date | date: 'EEEE, MMM d, y · h:mm a' }} · {{ tkt.event_location }}
             </p>
           </div>
@@ -83,7 +83,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             <div
               role="alert"
               data-testid="ticket-invalid-banner"
-              class="border-b border-red-200 bg-red-50 px-6 py-3 text-xs font-medium text-red-900"
+              class="border-b border-status-danger-border bg-status-danger-bg px-6 py-3 text-xs font-medium text-status-danger-text"
             >
               @if (tkt.status === 'SUSPENDED') {
                 This ticket is temporarily suspended while the event is under review and cannot be scanned at the entrance.
@@ -95,16 +95,16 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             <div
               role="status"
               data-testid="ticket-used-banner"
-              class="border-b border-blue-200 bg-blue-50 px-6 py-3 text-xs font-medium text-blue-900"
+              class="border-b border-status-info-border bg-status-info-bg px-6 py-3 font-mono text-xs font-medium text-status-info-text"
             >
               Checked in at {{ tkt.checked_in_at | date: 'MMM d, y · h:mm:ss a' }}
             </div>
           }
 
-          <!-- High-Contrast White Quiet-Zone QR Container -->
+          <!-- High-Contrast Pure White Quiet-Zone QR Container (required for camera scan reliability) -->
           <div class="flex flex-col items-center space-y-4 p-6">
             <div
-              class="relative rounded-xl border border-border-strong bg-white p-5 shadow-xs"
+              class="relative rounded-lg border-2 border-border-strong bg-white p-5"
               [class.opacity-35]="tkt.status === 'SUSPENDED' || tkt.status === 'CANCELLED'"
             >
               @if (qrDataUrl(); as src) {
@@ -115,46 +115,46 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   class="h-56 w-56 object-contain"
                 />
               } @else {
-                <div class="flex h-56 w-56 items-center justify-center text-xs text-text-muted">
+                <div class="flex h-56 w-56 items-center justify-center font-mono text-xs text-slate-600">
                   Generating QR Pass...
                 </div>
               }
             </div>
 
             <div class="text-center">
-              <p class="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+              <p class="dt-label">
                 Ticket Number
               </p>
               <p
                 data-testid="ticket-number-display"
-                class="mt-0.5 font-mono text-base font-bold text-text-primary select-all"
+                class="mt-1 font-mono text-base font-bold text-brand-text select-all"
               >
                 {{ tkt.ticket_number }}
               </p>
             </div>
 
-            <dl class="grid w-full grid-cols-2 gap-3 rounded-xl border border-divider bg-surface-subtle p-4 text-xs">
+            <dl class="grid w-full grid-cols-2 gap-3 rounded-md border border-border-subtle bg-surface-elevated p-4 text-xs">
               <div>
-                <dt class="text-text-muted">Category</dt>
+                <dt class="font-mono text-[10px] uppercase tracking-wider text-text-muted">Category</dt>
                 <dd class="mt-0.5 font-semibold text-text-primary">
                   {{ tkt.ticket_category }} (#{{ tkt.ticket_sequence }})
                 </dd>
               </div>
               <div>
-                <dt class="text-text-muted">Price</dt>
-                <dd class="mt-0.5 font-semibold text-text-primary tabular-nums">
+                <dt class="font-mono text-[10px] uppercase tracking-wider text-text-muted">Price</dt>
+                <dd class="mt-0.5 font-mono font-semibold text-brand-accent tabular-nums">
                   {{ formatMoney(tkt.unit_price, tkt.currency) }}
                 </dd>
               </div>
               <div>
-                <dt class="text-text-muted">Order Ref</dt>
+                <dt class="font-mono text-[10px] uppercase tracking-wider text-text-muted">Order Ref</dt>
                 <dd class="mt-0.5 font-mono font-medium text-text-primary">
                   {{ tkt.order_number }}
                 </dd>
               </div>
               <div>
-                <dt class="text-text-muted">Issued</dt>
-                <dd class="mt-0.5 text-text-secondary">
+                <dt class="font-mono text-[10px] uppercase tracking-wider text-text-muted">Issued</dt>
+                <dd class="mt-0.5 font-mono text-text-secondary">
                   {{ tkt.issued_at | date: 'MMM d, y' }}
                 </dd>
               </div>
@@ -166,13 +166,13 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 data-testid="pass-download-pdf-btn"
                 (click)="onDownloadPdf(tkt)"
                 [disabled]="downloading() || tkt.status === 'SUSPENDED' || tkt.status === 'CANCELLED'"
-                class="min-h-11 flex-1 rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-primary min-h-11 flex-1 px-4 py-2.5 text-sm"
               >
                 {{ downloading() ? 'Generating PDF...' : 'Download PDF Ticket' }}
               </button>
               <a
                 routerLink="/customer/tickets"
-                class="flex min-h-11 items-center justify-center rounded-lg border border-border-strong bg-white px-4 py-2.5 text-sm font-semibold text-text-primary transition hover:bg-slate-50"
+                class="dt-btn-secondary min-h-11 px-4 py-2.5 text-sm"
               >
                 All Tickets
               </a>

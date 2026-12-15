@@ -2,7 +2,8 @@
   <!-- Page Header -->
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+      <p class="dt-eyebrow">Admin Moderation</p>
+      <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary">
         Organizer Applications
       </h1>
       <p class="mt-1 text-sm text-text-secondary">
@@ -10,13 +11,13 @@
       </p>
     </div>
 
-    <div class="text-xs font-medium text-text-secondary tabular-nums">
+    <div class="dt-card px-3.5 py-2 font-mono text-xs font-medium text-text-secondary tabular-nums">
       {{ pagination().total }} total {{ pagination().total === 1 ? 'application' : 'applications' }}
     </div>
   </div>
 
   <!-- Status Tabs + Search Toolbar -->
-  <div class="space-y-4 rounded-xl border border-border-subtle bg-white p-4 shadow-xs">
+  <div class="dt-card space-y-4 p-4">
     <div
       role="tablist"
       aria-label="Filter organizer applications by status"
@@ -29,11 +30,12 @@
           [attr.aria-selected]="selectedStatus() === opt.value"
           [attr.data-testid]="'status-tab-' + (opt.value || 'ALL')"
           (click)="onSelectStatus(opt.value)"
-          class="rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
-          [class.bg-brand-tint]="selectedStatus() === opt.value"
-          [class.text-brand-action]="selectedStatus() === opt.value"
+          class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          [class.bg-brand-action]="selectedStatus() === opt.value"
+          [class.text-text-inverse]="selectedStatus() === opt.value"
+          [class.bg-surface-elevated]="selectedStatus() !== opt.value"
           [class.text-text-secondary]="selectedStatus() !== opt.value"
-          [class.hover:bg-slate-100]="selectedStatus() !== opt.value"
+          [class.hover:text-text-primary]="selectedStatus() !== opt.value"
         >
           {{ opt.label }}
         </button>
@@ -47,7 +49,7 @@
       <div class="min-w-0 flex-1">
         <label
           for="organizer-search"
-          class="mb-1 block text-xs font-medium text-text-secondary"
+          class="dt-label mb-1.5"
         >
           Search Organization, Registration Number, or Applicant
         </label>
@@ -58,7 +60,7 @@
           [value]="searchQuery()"
           (input)="searchQuery.set($any($event.target).value)"
           placeholder="e.g., Abebe Events, ET-AA-CR, or dawit@..."
-          class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+          class="dt-input"
         />
       </div>
 
@@ -66,7 +68,7 @@
         <button
           type="submit"
           data-testid="search-submit-btn"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          class="dt-btn-primary h-10 px-4 text-sm"
         >
           Search
         </button>
@@ -75,7 +77,7 @@
             type="button"
             data-testid="reset-filters-btn"
             (click)="onResetFilters()"
-            class="inline-flex h-10 items-center justify-center rounded-lg border border-border-strong bg-white px-3.5 text-sm font-medium text-text-secondary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            class="dt-btn-outline h-10 px-3.5 text-sm"
           >
             Reset
           </button>
@@ -102,39 +104,39 @@
         <button
           type="button"
           (click)="onResetFilters()"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          class="dt-btn-primary h-10 px-4 text-sm"
         >
           Clear Filters
         </button>
       }
     </app-empty-state>
   } @else {
-    <div class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
+    <div class="dt-table-wrap">
       <div class="overflow-x-auto">
         <table
           data-testid="organizers-queue-table"
-          class="min-w-full divide-y divide-border-subtle text-left text-sm"
+          class="min-w-full border-collapse text-left text-sm"
         >
-          <thead class="border-b border-border-subtle bg-slate-50 text-xs font-semibold tracking-wide text-text-secondary uppercase">
+          <thead class="dt-table-head">
             <tr>
-              <th scope="col" class="px-4 py-3.5">Organization</th>
+              <th scope="col" class="px-5 py-3.5">Organization</th>
               <th scope="col" class="px-4 py-3.5">Applicant Owner</th>
               <th scope="col" class="px-4 py-3.5">Registration #</th>
               <th scope="col" class="px-4 py-3.5 text-right">Documents</th>
               <th scope="col" class="px-4 py-3.5">Status</th>
               <th scope="col" class="px-4 py-3.5">Submitted</th>
-              <th scope="col" class="px-4 py-3.5 text-right">Action</th>
+              <th scope="col" class="px-5 py-3.5 text-right">Action</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-divider">
+          <tbody class="divide-y divide-divider bg-surface-card">
             @for (org of organizers(); track org.id) {
-              <tr class="transition hover:bg-slate-50/70">
-                <td class="px-4 py-3.5">
+              <tr class="dt-table-row">
+                <td class="px-5 py-3.5">
                   <div class="font-semibold text-text-primary">
                     {{ org.organization_name }}
                   </div>
                   <div class="mt-0.5 text-xs text-text-secondary">
-                    {{ org.organization_type || 'Organization' }} · {{ org.contact_email }}
+                    {{ org.organization_type || 'Organization' }} · <span class="font-mono">{{ org.contact_email }}</span>
                   </div>
                 </td>
 
@@ -143,7 +145,7 @@
                     <div class="font-medium text-text-primary">
                       {{ owner.full_name }}
                     </div>
-                    <div class="mt-0.5 text-xs text-text-muted">
+                    <div class="mt-0.5 font-mono text-xs text-text-muted">
                       {{ owner.email }}
                     </div>
                   } @else {
@@ -157,37 +159,37 @@
                   {{ org.registration_number || '—' }}
                 </td>
 
-                <td class="px-4 py-3.5 text-right font-medium text-text-primary tabular-nums">
+                <td class="px-4 py-3.5 text-right font-mono font-medium text-text-primary tabular-nums">
                   {{ org.document_count }}
                 </td>
 
                 <td class="px-4 py-3.5">
                   @if (org.approval_status === 'PENDING') {
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                      <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
+                    <span class="dt-badge-warning font-mono text-[11px]">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-warning-dot"></span>
                       PENDING
                     </span>
                   } @else if (org.approval_status === 'APPROVED') {
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                    <span class="dt-badge-success font-mono text-[11px]">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-success-dot"></span>
                       APPROVED
                     </span>
                   } @else {
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-800">
-                      <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
+                    <span class="dt-badge-danger font-mono text-[11px]">
+                      <span class="h-1.5 w-1.5 rounded-full bg-status-danger-dot"></span>
                       REJECTED
                     </span>
                   }
                 </td>
 
-                <td class="px-4 py-3.5 text-xs text-text-secondary tabular-nums">
+                <td class="px-4 py-3.5 font-mono text-xs text-text-secondary tabular-nums">
                   {{ org.created_at | date: 'yyyy-MM-dd HH:mm' }}
                 </td>
 
-                <td class="px-4 py-3.5 text-right">
+                <td class="px-5 py-3.5 text-right">
                   <a
                     [routerLink]="['/admin/organizers', org.id]"
-                    class="inline-flex h-8 items-center justify-center rounded-lg border border-border-strong bg-white px-3 text-xs font-semibold text-brand-action transition hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    class="dt-btn-secondary h-8 px-3 text-xs text-brand-text"
                   >
                     {{ org.approval_status === 'PENDING' ? 'Review' : 'Inspect' }}
                   </a>
@@ -199,8 +201,8 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-slate-50/60 px-4 py-3 text-xs text-text-secondary sm:flex-row">
-        <p class="tabular-nums">
+      <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-elevated px-5 py-3 text-xs text-text-secondary sm:flex-row">
+        <p class="font-mono tabular-nums">
           Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ pagination().total }}
         </p>
 
@@ -210,11 +212,11 @@
             data-testid="prev-page-btn"
             [disabled]="pagination().page <= 1"
             (click)="goToPage(pagination().page - 1)"
-            class="inline-flex h-9 items-center justify-center rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-outline h-8 px-3 text-xs"
           >
             Previous
           </button>
-          <span class="px-2 font-medium text-text-primary tabular-nums">
+          <span class="px-2 font-mono font-medium text-text-primary tabular-nums">
             Page {{ pagination().page }} of {{ totalPages() }}
           </span>
           <button
@@ -222,7 +224,7 @@
             data-testid="next-page-btn"
             [disabled]="pagination().page >= totalPages()"
             (click)="goToPage(pagination().page + 1)"
-            class="inline-flex h-9 items-center justify-center rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-outline h-8 px-3 text-xs"
           >
             Next
           </button>

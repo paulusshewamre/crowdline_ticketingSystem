@@ -54,7 +54,8 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
     <div class="space-y-6 pb-12" (keydown.escape)="closeDetailDrawer()">
       <header class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 class="text-2xl font-bold text-text-primary">My Orders</h1>
+          <p class="dt-eyebrow">Customer Portal</p>
+          <h1 class="mt-1 font-headline text-2xl font-bold text-text-primary">My Orders</h1>
           <p class="mt-1 text-sm text-text-secondary">
             Track ticket checkout orders, SkyPay payment attempts, and manual refund statuses.
           </p>
@@ -67,7 +68,7 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
             data-testid="order-status-filter"
             [value]="statusFilter()"
             (change)="onStatusFilterChange($any($event.target).value)"
-            class="h-10 rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+            class="dt-input min-w-44"
           >
             @for (st of statusOptions; track st) {
               <option [value]="st">
@@ -94,49 +95,49 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
         >
           <a
             routerLink="/events"
-            class="inline-flex min-h-10 items-center rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
+            class="dt-btn-primary min-h-10 px-4 py-2 text-sm"
           >
             Browse Events
           </a>
         </app-empty-state>
       } @else {
-        <div class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
+        <div class="dt-table-wrap">
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-border-subtle text-left text-sm">
-              <thead class="bg-surface-subtle text-xs font-semibold tracking-wide text-text-secondary uppercase">
+            <table class="min-w-full border-collapse text-left text-sm">
+              <thead class="dt-table-head">
                 <tr>
-                  <th class="px-4 py-3">Order #</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3">Created</th>
-                  <th class="px-4 py-3 text-right">Total</th>
-                  <th class="px-4 py-3 text-right">Actions</th>
+                  <th class="px-5 py-3">Order #</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3">Created</th>
+                  <th class="px-5 py-3 text-right">Total</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-divider">
+              <tbody class="divide-y divide-divider bg-surface-card">
                 @for (ord of orders(); track ord.id) {
                   <tr
                     data-testid="order-row"
-                    class="transition hover:bg-slate-50/70"
+                    class="dt-table-row"
                   >
-                    <td class="px-4 py-3.5 font-mono text-xs font-semibold text-text-primary">
+                    <td class="px-5 py-3.5 font-mono text-xs font-semibold text-text-primary">
                       {{ ord.order_number }}
                     </td>
-                    <td class="px-4 py-3.5">
+                    <td class="px-5 py-3.5">
                       <app-order-status-badge [status]="ord.status" />
                     </td>
-                    <td class="px-4 py-3.5 text-xs text-text-secondary">
+                    <td class="px-5 py-3.5 font-mono text-xs text-text-secondary">
                       {{ ord.created_at | date: 'MMM d, y · h:mm a' }}
                     </td>
-                    <td class="px-4 py-3.5 text-right font-semibold text-text-primary tabular-nums">
+                    <td class="px-5 py-3.5 text-right font-mono font-semibold text-text-primary tabular-nums">
                       {{ formatMoney(ord.total_amount, ord.currency) }}
                     </td>
-                    <td class="px-4 py-3.5 text-right">
+                    <td class="px-5 py-3.5 text-right">
                       <div class="inline-flex items-center justify-end gap-2">
                         @if (ord.status === 'PENDING') {
                           <a
                             [routerLink]="['/customer/checkout', ord.reservation_id]"
                             [queryParams]="{ order_id: ord.id }"
-                            class="rounded-lg border border-brand-action px-3 py-1.5 text-xs font-semibold text-brand-action transition hover:bg-brand-tint"
+                            class="dt-btn-primary px-3 py-1.5 text-xs"
                           >
                             Resume Pay
                           </a>
@@ -145,7 +146,7 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
                           <a
                             routerLink="/customer/tickets"
                             [queryParams]="{ event_id: ord.event_id }"
-                            class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                            class="inline-flex items-center rounded-md border border-status-success-border bg-status-success-bg px-3 py-1.5 text-xs font-semibold text-status-success-text transition hover:opacity-90"
                           >
                             View Tickets
                           </a>
@@ -154,7 +155,7 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
                           type="button"
                           data-testid="view-order-detail-btn"
                           (click)="openDetailDrawer(ord.id)"
-                          class="rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-text-primary transition hover:bg-slate-50"
+                          class="dt-btn-secondary px-3 py-1.5 text-xs"
                         >
                           Details
                         </button>
@@ -167,25 +168,25 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
           </div>
 
           @if (pagination(); as pg) {
-            <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-4 py-3 text-xs text-text-secondary">
-              <span>{{ paginationSummary() }}</span>
+            <footer class="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle bg-surface-elevated px-5 py-3 text-xs text-text-secondary">
+              <span class="font-mono">{{ paginationSummary() }}</span>
               <div class="flex items-center gap-2">
                 <button
                   type="button"
                   (click)="goToPage(pg.page - 1)"
                   [disabled]="pg.page <= 1"
-                  class="min-h-8 rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary disabled:opacity-50"
+                  class="dt-btn-outline h-8 px-3 text-xs"
                 >
                   Previous
                 </button>
-                <span class="px-2 font-medium tabular-nums">
+                <span class="px-2 font-mono font-medium text-text-primary tabular-nums">
                   Page {{ pg.page }} of {{ pg.total_pages || 1 }}
                 </span>
                 <button
                   type="button"
                   (click)="goToPage(pg.page + 1)"
                   [disabled]="pg.page >= pg.total_pages"
-                  class="min-h-8 rounded-lg border border-border-strong bg-white px-3 font-medium text-text-primary disabled:opacity-50"
+                  class="dt-btn-outline h-8 px-3 text-xs"
                 >
                   Next
                 </button>
@@ -201,22 +202,22 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
           <div
             aria-hidden="true"
             (click)="closeDetailDrawer()"
-            class="fixed inset-0 bg-slate-900/50"
+            class="fixed inset-0 bg-backdrop backdrop-blur-[1px]"
           ></div>
           <section
             role="dialog"
             aria-modal="true"
             aria-label="Order details"
             data-testid="order-detail-drawer"
-            class="relative z-10 flex h-full w-full max-w-lg flex-col overflow-y-auto bg-white p-6 shadow-xl"
+            class="relative z-10 flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-border-subtle bg-surface-card p-6 shadow-2xl"
           >
             <div class="flex items-center justify-between border-b border-border-subtle pb-4">
-              <h2 class="text-lg font-bold text-text-primary">Order Details</h2>
+              <h2 class="font-headline text-lg font-bold text-text-primary">Order Details</h2>
               <button
                 type="button"
                 (click)="closeDetailDrawer()"
                 aria-label="Close order details"
-                class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100"
+                class="rounded-md p-1.5 text-text-secondary hover:bg-surface-elevated hover:text-text-primary"
               >
                 ✕
               </button>
@@ -239,8 +240,8 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
               <div class="mt-5 space-y-5">
                 <div class="flex items-center justify-between">
                   <div>
-                    <p class="text-xs text-text-muted">Order Number</p>
-                    <p class="font-mono text-sm font-bold text-text-primary">
+                    <p class="dt-label">Order Number</p>
+                    <p class="mt-0.5 font-mono text-sm font-bold text-text-primary">
                       {{ detail.order_number }}
                     </p>
                   </div>
@@ -250,55 +251,55 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
                 @if (detail.status === 'REFUND_REQUIRED') {
                   <div
                     role="alert"
-                    class="rounded-xl border border-orange-200 bg-orange-50 p-3.5 text-xs text-orange-950"
+                    class="dt-alert-warning p-3.5 text-xs"
                   >
                     Payment succeeded, but this order could not be fulfilled (due to event suspension or hold-expiry sellout). Administrators have queued a manual refund.
                   </div>
                 }
 
                 <div class="space-y-2">
-                  <h3 class="text-xs font-semibold tracking-wide text-text-muted uppercase">
+                  <h3 class="dt-label">
                     Line Items
                   </h3>
                   @for (item of detail.items ?? []; track item.id) {
-                    <div class="flex items-center justify-between rounded-lg border border-divider bg-surface-subtle p-3 text-xs">
+                    <div class="flex items-center justify-between rounded-md border border-border-subtle bg-surface-elevated p-3 text-xs">
                       <div>
                         <p class="font-semibold text-text-primary">
                           {{ item.ticket_category_name || 'Ticket Tier' }}
                         </p>
-                        <p class="text-text-secondary tabular-nums">
+                        <p class="font-mono text-text-secondary tabular-nums">
                           {{ item.quantity }} × {{ formatMoney(item.unit_price, detail.currency) }}
                         </p>
                       </div>
-                      <p class="font-bold text-text-primary tabular-nums">
+                      <p class="font-mono font-bold text-text-primary tabular-nums">
                         {{ formatMoney(item.line_total, detail.currency) }}
                       </p>
                     </div>
                   }
                   <div class="flex items-center justify-between border-t border-divider pt-2 text-sm font-bold text-text-primary">
                     <span>Order Total</span>
-                    <span class="tabular-nums">
+                    <span class="font-mono text-brand-accent tabular-nums">
                       {{ formatMoney(detail.total_amount, detail.currency) }}
                     </span>
                   </div>
                 </div>
 
                 <div class="space-y-2">
-                  <h3 class="text-xs font-semibold tracking-wide text-text-muted uppercase">
+                  <h3 class="dt-label">
                     Payment Attempts
                   </h3>
                   @if ((detail.payments ?? []).length === 0) {
                     <p class="text-xs text-text-muted">No SkyPay attempts recorded yet.</p>
                   } @else {
                     @for (pay of detail.payments ?? []; track pay.id) {
-                      <div class="space-y-2 rounded-lg border border-border-subtle p-3 text-xs">
+                      <div class="space-y-2 rounded-md border border-border-subtle bg-surface-elevated p-3 text-xs">
                         <div class="flex items-center justify-between gap-2">
                           <span class="font-mono font-semibold text-text-primary">
                             {{ pay.payment_reference }}
                           </span>
                           <app-order-status-badge [status]="pay.status" />
                         </div>
-                        <div class="flex items-center justify-between text-text-secondary tabular-nums">
+                        <div class="flex items-center justify-between font-mono text-text-secondary tabular-nums">
                           <span>{{ pay.provider }}</span>
                           <span>{{ formatMoney(pay.amount, pay.currency) }}</span>
                         </div>
@@ -308,7 +309,7 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
                           </p>
                         }
                         @if (pay.failure_reason) {
-                          <p class="text-red-700">{{ pay.failure_reason }}</p>
+                          <p class="text-status-danger-text">{{ pay.failure_reason }}</p>
                         }
                         @if (pay.status === 'PENDING' || pay.status === 'INITIATION_UNKNOWN') {
                           <button
@@ -316,7 +317,7 @@ const ORDER_STATUS_FILTERS: ReadonlyArray<OrderStatus | 'ALL'> = [
                             data-testid="drawer-verify-payment-btn"
                             (click)="verifyPaymentAttempt(pay.id)"
                             [disabled]="verifyingPaymentId() === pay.id"
-                            class="min-h-9 w-full rounded-lg border border-brand-action bg-white px-3 py-1.5 text-xs font-semibold text-brand-action transition hover:bg-brand-tint disabled:opacity-50"
+                            class="dt-btn-primary h-9 w-full text-xs"
                           >
                             {{ verifyingPaymentId() === pay.id ? 'Verifying...' : 'Verify Payment Status' }}
                           </button>

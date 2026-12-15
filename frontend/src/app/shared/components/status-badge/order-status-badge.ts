@@ -11,7 +11,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
-      class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+      class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap"
       [class]="badgeClasses()"
       [attr.data-status]="status()"
     >
@@ -36,25 +36,23 @@ export class OrderStatusBadgeComponent {
       case 'CONFIRMED':
       case 'SUCCESS':
       case 'VALID':
-        return 'border-emerald-200 bg-emerald-50 text-emerald-800';
+        return 'border-status-success-border bg-status-success-bg text-status-success-text';
       case 'PENDING':
-        return 'border-amber-200 bg-amber-50 text-amber-800';
-      case 'INITIATING':
-      case 'USED':
-        return 'border-blue-200 bg-blue-50 text-blue-800';
       case 'INITIATION_UNKNOWN':
       case 'REFUND_REQUIRED':
-        return 'border-orange-200 bg-orange-50 text-orange-800';
+        return 'border-status-warning-border bg-status-warning-bg text-status-warning-text';
+      case 'INITIATING':
+      case 'USED':
+        return 'border-status-info-border bg-status-info-bg text-status-info-text';
       case 'REFUNDED':
-        return 'border-violet-200 bg-violet-50 text-violet-800';
-      case 'SUSPENDED':
-        return 'border-rose-300 bg-rose-50 text-rose-800';
+        return 'border-status-violet-border bg-status-violet-bg text-status-violet-text';
       case 'EXPIRED':
       case 'CANCELLED':
-        return 'border-slate-300 bg-slate-100 text-slate-700';
+        return 'border-status-neutral-border bg-status-neutral-bg text-status-neutral-text';
+      case 'SUSPENDED':
       case 'FAILED':
       default:
-        return 'border-red-200 bg-red-50 text-red-800';
+        return 'border-status-danger-border bg-status-danger-bg text-status-danger-text';
     }
   });
 
@@ -63,25 +61,23 @@ export class OrderStatusBadgeComponent {
       case 'CONFIRMED':
       case 'SUCCESS':
       case 'VALID':
-        return 'bg-emerald-600';
+        return 'bg-status-success-dot';
       case 'PENDING':
-        return 'bg-amber-500';
-      case 'INITIATING':
-      case 'USED':
-        return 'bg-blue-600';
       case 'INITIATION_UNKNOWN':
       case 'REFUND_REQUIRED':
-        return 'bg-orange-500';
+        return 'bg-status-warning-dot';
+      case 'INITIATING':
+      case 'USED':
+        return 'bg-status-info-dot';
       case 'REFUNDED':
-        return 'bg-violet-600';
-      case 'SUSPENDED':
-        return 'bg-rose-600';
+        return 'bg-status-violet-dot';
       case 'EXPIRED':
       case 'CANCELLED':
-        return 'bg-slate-500';
+        return 'bg-status-neutral-dot';
+      case 'SUSPENDED':
       case 'FAILED':
       default:
-        return 'bg-red-600';
+        return 'bg-status-danger-dot';
     }
   });
 }

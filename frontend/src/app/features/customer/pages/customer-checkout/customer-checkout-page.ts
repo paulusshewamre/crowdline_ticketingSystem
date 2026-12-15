@@ -63,24 +63,24 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
       <!-- Breadcrumb -->
       <nav
         aria-label="Breadcrumb"
-        class="flex items-center gap-2 text-xs text-text-secondary"
+        class="flex items-center gap-2 font-mono text-xs text-text-secondary"
       >
         <a
           routerLink="/events"
-          class="font-medium text-brand-action hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+          class="font-medium text-brand-text hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
         >
           Events
         </a>
         @if (reservation(); as evRes) {
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" class="text-text-muted">/</span>
           <a
             [routerLink]="['/events', evRes.event_id]"
-            class="max-w-48 truncate font-medium text-brand-action hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+            class="max-w-48 truncate font-medium text-brand-text hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
           >
             {{ evRes.event_name }}
           </a>
         }
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true" class="text-text-muted">/</span>
         <span class="font-medium text-text-primary">Reservation Checkout</span>
       </nav>
 
@@ -108,28 +108,30 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
         <section
           data-testid="countdown-banner"
           aria-label="Reservation hold timer"
-          class="rounded-xl border p-5 shadow-xs transition-colors"
-          [class.border-teal-300]="bannerState() === 'normal'"
-          [class.bg-teal-50]="bannerState() === 'normal'"
-          [class.text-teal-950]="bannerState() === 'normal'"
-          [class.border-amber-300]="bannerState() === 'warning'"
-          [class.bg-amber-50]="bannerState() === 'warning'"
-          [class.text-amber-950]="bannerState() === 'warning'"
-          [class.border-red-300]="bannerState() === 'expired'"
-          [class.bg-red-50]="bannerState() === 'expired'"
-          [class.text-red-950]="bannerState() === 'expired'"
-          [class.border-slate-300]="bannerState() === 'cancelled'"
-          [class.bg-slate-50]="bannerState() === 'cancelled'"
-          [class.text-slate-900]="bannerState() === 'cancelled'"
-          [class.border-emerald-300]="bannerState() === 'confirmed'"
-          [class.bg-emerald-50]="bannerState() === 'confirmed'"
-          [class.text-emerald-950]="bannerState() === 'confirmed'"
+          class="rounded-lg border p-5 transition-colors"
+          [class.border-teal-600/35]="bannerState() === 'normal'"
+          [class.bg-teal-500/10]="bannerState() === 'normal'"
+          [class.text-teal-900]="bannerState() === 'normal'"
+          [class.dark:text-teal-200]="bannerState() === 'normal'"
+          [class.border-amber-600/35]="bannerState() === 'warning'"
+          [class.bg-amber-400/10]="bannerState() === 'warning'"
+          [class.text-amber-900]="bannerState() === 'warning'"
+          [class.dark:text-amber-200]="bannerState() === 'warning'"
+          [class.border-status-danger-border]="bannerState() === 'expired'"
+          [class.bg-status-danger-bg]="bannerState() === 'expired'"
+          [class.text-status-danger-text]="bannerState() === 'expired'"
+          [class.border-border-subtle]="bannerState() === 'cancelled'"
+          [class.bg-surface-elevated]="bannerState() === 'cancelled'"
+          [class.text-text-secondary]="bannerState() === 'cancelled'"
+          [class.border-status-success-border]="bannerState() === 'confirmed'"
+          [class.bg-status-success-bg]="bannerState() === 'confirmed'"
+          [class.text-status-success-text]="bannerState() === 'confirmed'"
         >
           <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p
                 data-testid="countdown-banner-heading"
-                class="text-xs font-semibold tracking-wider uppercase opacity-80"
+                class="font-mono text-xs font-semibold tracking-wider uppercase opacity-85"
               >
                 @switch (bannerState()) {
                   @case ('cancelled') {
@@ -165,7 +167,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             </div>
 
             <div class="text-left sm:text-right">
-              <span class="block text-xs font-medium opacity-80">Time Remaining</span>
+              <span class="block font-mono text-[11px] uppercase tracking-wider opacity-80">Time Remaining</span>
               <span
                 data-testid="countdown-display"
                 class="mt-0.5 inline-block font-mono text-3xl font-bold tracking-tight tabular-nums"
@@ -180,7 +182,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
           <div
             role="alert"
             data-testid="checkout-action-error"
-            class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+            class="dt-alert-danger p-4 text-sm"
           >
             {{ actErr }}
           </div>
@@ -188,61 +190,62 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
 
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <!-- Event & Line Items -->
-          <section class="space-y-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-7">
+          <section class="dt-card space-y-4 p-6 lg:col-span-7">
             <div class="border-b border-divider pb-4">
               <span
                 data-testid="reservation-status-badge"
-                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
-                [class.border-[#A5F3FC]]="effectiveStatus() === 'ACTIVE'"
-                [class.bg-[#ECFEFF]]="effectiveStatus() === 'ACTIVE'"
-                [class.text-[#0E7490]]="effectiveStatus() === 'ACTIVE'"
-                [class.border-[#BBF7D0]]="effectiveStatus() === 'CONFIRMED'"
-                [class.bg-[#F0FDF4]]="effectiveStatus() === 'CONFIRMED'"
-                [class.text-[#166534]]="effectiveStatus() === 'CONFIRMED'"
-                [class.border-[#CBD5E1]]="effectiveStatus() === 'EXPIRED'"
-                [class.bg-[#F1F5F9]]="effectiveStatus() === 'EXPIRED'"
-                [class.text-[#475569]]="effectiveStatus() === 'EXPIRED'"
-                [class.border-[#FECACA]]="effectiveStatus() === 'CANCELLED'"
-                [class.bg-[#FEF2F2]]="effectiveStatus() === 'CANCELLED'"
-                [class.text-[#991B1B]]="effectiveStatus() === 'CANCELLED'"
+                class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap"
+                [class.border-teal-600/35]="effectiveStatus() === 'ACTIVE'"
+                [class.bg-teal-500/10]="effectiveStatus() === 'ACTIVE'"
+                [class.text-teal-800]="effectiveStatus() === 'ACTIVE'"
+                [class.dark:text-teal-300]="effectiveStatus() === 'ACTIVE'"
+                [class.border-status-success-border]="effectiveStatus() === 'CONFIRMED'"
+                [class.bg-status-success-bg]="effectiveStatus() === 'CONFIRMED'"
+                [class.text-status-success-text]="effectiveStatus() === 'CONFIRMED'"
+                [class.border-status-neutral-border]="effectiveStatus() === 'EXPIRED'"
+                [class.bg-status-neutral-bg]="effectiveStatus() === 'EXPIRED'"
+                [class.text-status-neutral-text]="effectiveStatus() === 'EXPIRED'"
+                [class.border-status-danger-border]="effectiveStatus() === 'CANCELLED'"
+                [class.bg-status-danger-bg]="effectiveStatus() === 'CANCELLED'"
+                [class.text-status-danger-text]="effectiveStatus() === 'CANCELLED'"
               >
                 <span
                   aria-hidden="true"
                   class="h-1.5 w-1.5 rounded-full"
-                  [class.bg-[#0E7490]]="effectiveStatus() === 'ACTIVE'"
-                  [class.bg-[#16A34A]]="effectiveStatus() === 'CONFIRMED'"
-                  [class.bg-[#64748B]]="effectiveStatus() === 'EXPIRED'"
-                  [class.bg-[#DC2626]]="effectiveStatus() === 'CANCELLED'"
+                  [class.bg-teal-500]="effectiveStatus() === 'ACTIVE'"
+                  [class.bg-status-success-dot]="effectiveStatus() === 'CONFIRMED'"
+                  [class.bg-status-neutral-dot]="effectiveStatus() === 'EXPIRED'"
+                  [class.bg-status-danger-dot]="effectiveStatus() === 'CANCELLED'"
                 ></span>
                 {{ effectiveStatus() }}
               </span>
-              <h1 class="mt-2 text-2xl font-bold text-text-primary">
+              <h1 class="mt-2 font-headline text-2xl font-bold text-text-primary">
                 {{ res.event_name }}
               </h1>
               <p class="mt-1 text-sm text-text-secondary">
                 {{ res.event_location }} · {{ res.event_start_date | date: 'EEEE, MMM d, y · h:mm a' }}
               </p>
-              <p class="mt-1 text-xs text-text-muted">
+              <p class="mt-1 font-mono text-xs text-text-muted">
                 Expires at {{ res.expires_at | date: 'MMM d, y · h:mm:ss a' }}
               </p>
             </div>
 
             <div class="space-y-3">
-              <h2 class="text-sm font-semibold tracking-wide text-text-muted uppercase">
+              <h2 class="dt-label">
                 Reserved Tickets
               </h2>
 
               @for (item of res.items; track item.id) {
-                <div class="flex items-center justify-between rounded-lg border border-divider bg-surface-subtle p-3.5">
+                <div class="flex items-center justify-between rounded-md border border-border-subtle bg-surface-elevated p-3.5">
                   <div>
                     <p class="text-sm font-semibold text-text-primary">
                       {{ item.ticket_category_name || 'Ticket Package' }}
                     </p>
-                    <p class="text-xs text-text-secondary tabular-nums">
+                    <p class="font-mono text-xs text-text-secondary tabular-nums">
                       {{ item.quantity }} × {{ formatMoney(item.unit_price, res.currency) }}
                     </p>
                   </div>
-                  <p class="text-sm font-bold text-text-primary tabular-nums">
+                  <p class="font-mono text-sm font-bold text-text-primary tabular-nums">
                     {{ formatMoney(item.line_total, res.currency) }}
                   </p>
                 </div>
@@ -251,14 +254,14 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
           </section>
 
           <!-- Summary & SkyPay Payment Panel -->
-          <aside class="space-y-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-5">
-            <h2 class="text-lg font-bold text-text-primary">Order &amp; SkyPay Checkout</h2>
+          <aside class="dt-card space-y-4 p-6 lg:col-span-5">
+            <h2 class="font-headline text-lg font-bold text-text-primary">Order &amp; SkyPay Checkout</h2>
 
             <div class="flex items-center justify-between border-t border-divider pt-4">
               <span class="text-sm font-medium text-text-secondary">Total Amount</span>
               <span
                 data-testid="checkout-total-amount"
-                class="text-xl font-bold text-text-primary tabular-nums"
+                class="font-mono text-xl font-bold text-brand-accent tabular-nums"
               >
                 {{ formatMoney(res.total_amount, res.currency) }}
               </span>
@@ -267,7 +270,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             @if (order(); as ord) {
               <div
                 data-testid="checkout-order-card"
-                class="space-y-2 rounded-lg border border-border-subtle bg-surface-subtle p-3.5 text-xs"
+                class="space-y-2 rounded-md border border-border-subtle bg-surface-elevated p-3.5 text-xs"
               >
                 <div class="flex items-center justify-between gap-2">
                   <span class="font-medium text-text-secondary">Order Number</span>
@@ -285,7 +288,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 <div
                   role="status"
                   data-testid="payment-confirmed-panel"
-                  class="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
+                  class="dt-alert-success space-y-3 p-4 text-sm"
                 >
                   <p class="font-semibold">Payment Verified &amp; Order Confirmed</p>
                   <p class="text-xs leading-relaxed">
@@ -295,13 +298,13 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                     <a
                       routerLink="/customer/tickets"
                       data-testid="view-my-tickets-link"
-                      class="flex min-h-11 w-full items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800"
+                      class="flex min-h-11 w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
                     >
                       View My Tickets
                     </a>
                     <a
                       routerLink="/customer/orders"
-                      class="flex min-h-11 w-full items-center justify-center rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-100"
+                      class="dt-btn-secondary flex min-h-11 w-full text-sm"
                     >
                       View My Orders
                     </a>
@@ -311,7 +314,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 <div
                   role="alert"
                   data-testid="payment-refund-required-panel"
-                  class="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-4 text-xs text-orange-950"
+                  class="dt-alert-warning space-y-2 p-4 text-xs"
                 >
                   <p class="text-sm font-semibold">Manual Refund Queued</p>
                   <p class="leading-relaxed">
@@ -319,7 +322,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   </p>
                   <a
                     routerLink="/customer/orders"
-                    class="mt-2 inline-flex font-semibold text-orange-900 underline"
+                    class="mt-2 inline-flex font-semibold underline"
                   >
                     Track Status in My Orders
                   </a>
@@ -328,7 +331,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 <div
                   role="alert"
                   data-testid="payment-failed-panel"
-                  class="space-y-2 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900"
+                  class="dt-alert-danger space-y-2 p-4 text-xs"
                 >
                   <p class="text-sm font-semibold">Payment Not Completed ({{ vr.order_status }})</p>
                   <p class="leading-relaxed">
@@ -340,7 +343,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
               <div
                 role="alert"
                 data-testid="initiation-unknown-panel"
-                class="space-y-3 rounded-xl border border-orange-200 bg-orange-50 p-4 text-xs text-orange-950"
+                class="dt-alert-warning space-y-3 p-4 text-xs"
               >
                 <p class="text-sm font-semibold">Gateway Verification Required</p>
                 <p class="leading-relaxed">
@@ -354,7 +357,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   data-testid="reconcile-unknown-btn"
                   (click)="onVerifyPayment(unk.payment_id)"
                   [disabled]="verifying()"
-                  class="min-h-11 w-full rounded-lg bg-orange-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-800 disabled:opacity-50"
+                  class="min-h-11 w-full rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-500 disabled:opacity-50"
                 >
                   {{ verifying() ? 'Checking SkyPay Status...' : 'Check Payment Status' }}
                 </button>
@@ -362,16 +365,16 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             } @else if (activePayment(); as paySession) {
               <div
                 data-testid="skypay-pending-panel"
-                class="space-y-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-slate-800"
+                class="dt-alert-info space-y-3 p-4 text-xs"
               >
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-semibold text-brand-primary">SkyPay Session Active</span>
+                  <span class="font-semibold">SkyPay Session Active</span>
                   <app-order-status-badge [status]="paySession.payment.status" />
                 </div>
-                <p class="font-mono text-[11px] text-text-secondary">
+                <p class="font-mono text-[11px] opacity-85">
                   Ref: {{ paySession.payment.payment_reference }}
                 </p>
-                <p class="leading-relaxed text-text-secondary">
+                <p class="leading-relaxed opacity-90">
                   Ticket issuance occurs strictly after server-side SkyPay verification.
                 </p>
 
@@ -381,15 +384,15 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="skypay-launch-link"
-                    class="flex min-h-11 w-full items-center justify-center rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
+                    class="dt-btn-primary flex min-h-11 w-full text-sm"
                   >
                     Open SkyPay Checkout
                   </a>
                 }
 
                 @if (isMockCheckoutUrl(paySession.checkout_url)) {
-                  <div class="space-y-2 rounded-lg border border-slate-200 bg-white p-3">
-                    <p class="text-[11px] font-semibold tracking-wide text-text-muted uppercase">
+                  <div class="space-y-2 rounded-md border border-border-subtle bg-surface-card p-3">
+                    <p class="font-mono text-[11px] font-semibold tracking-wide text-text-muted uppercase">
                       SkyPay Sandbox Simulator
                     </p>
                     <div class="grid grid-cols-1 gap-2">
@@ -398,7 +401,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                         data-testid="mock-pay-success-btn"
                         (click)="onMockComplete(paySession.payment.id, 'SUCCESS')"
                         [disabled]="verifying()"
-                        class="min-h-10 w-full rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        class="min-h-10 w-full rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
                       >
                         Simulate Successful Payment
                       </button>
@@ -407,7 +410,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                         data-testid="mock-pay-failed-btn"
                         (click)="onMockComplete(paySession.payment.id, 'FAILED')"
                         [disabled]="verifying()"
-                        class="min-h-10 w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                        class="min-h-10 w-full rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-2 text-xs font-semibold text-status-danger-text transition hover:opacity-90 disabled:opacity-50"
                       >
                         Simulate Failed Payment
                       </button>
@@ -420,7 +423,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   data-testid="verify-payment-btn"
                   (click)="onVerifyPayment(paySession.payment.id)"
                   [disabled]="verifying()"
-                  class="min-h-11 w-full rounded-lg border border-brand-action bg-white px-4 py-2.5 text-sm font-semibold text-brand-action transition hover:bg-brand-tint disabled:opacity-50"
+                  class="dt-btn-secondary min-h-11 w-full text-sm"
                 >
                   {{ verifying() ? 'Verifying with SkyPay...' : 'Verify Payment Status' }}
                 </button>
@@ -435,7 +438,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                 data-testid="pay-with-skypay-btn"
                 (click)="onProceedToSkyPay(res)"
                 [disabled]="initiating() || cancelling()"
-                class="min-h-11 w-full rounded-lg bg-brand-action px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-primary min-h-11 w-full text-sm"
               >
                 @if (initiating()) {
                   Contacting SkyPay...
@@ -452,7 +455,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
                   data-testid="cancel-reservation-btn"
                   (click)="onCancelReservation(res)"
                   [disabled]="cancelling() || initiating()"
-                  class="min-h-11 w-full rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                  class="min-h-11 w-full rounded-md border border-status-danger-border bg-status-danger-bg px-4 py-2.5 text-sm font-semibold text-status-danger-text transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   @if (cancelling()) {
                     Cancelling Hold...
@@ -465,14 +468,14 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
               <a
                 [routerLink]="['/events', res.event_id]"
                 data-testid="back-to-event-link"
-                class="flex min-h-11 w-full items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none"
+                class="flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
                 [class.border]="canCancelHold()"
                 [class.border-border-strong]="canCancelHold()"
-                [class.bg-white]="canCancelHold()"
+                [class.bg-surface-elevated]="canCancelHold()"
                 [class.text-text-primary]="canCancelHold()"
-                [class.hover:bg-slate-50]="canCancelHold()"
+                [class.hover:bg-surface-subtle]="canCancelHold()"
                 [class.bg-brand-action]="!canCancelHold()"
-                [class.text-white]="!canCancelHold()"
+                [class.text-text-inverse]="!canCancelHold()"
                 [class.hover:bg-brand-action-hover]="!canCancelHold()"
               >
                 {{ canCancelHold() ? 'Back to Event' : 'Return to Event' }}

@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { extractApiError } from '../../../../core/models/api-error.model';
 import { SelfRegistrableRole } from '../../../../core/models/user.model';
 import { AuthService } from '../../../../core/services/auth.service';
+import { ThemeToggleComponent } from '../../../../shared/components/theme-toggle/theme-toggle';
 import {
   passwordByteLengthValidator,
   utf8ByteLength,
@@ -19,7 +20,7 @@ import {
 @Component({
   selector: 'app-register-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent],
   templateUrl: './register-page.html',
 })
 export class RegisterPage {

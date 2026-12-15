@@ -1,0 +1,37 @@
+{
+  "exploration": true,
+  "projectId": "17857866233586182439",
+  "projectName": "projects/17857866233586182439",
+  "title": "DAFTECH UI Redesign Exploration",
+  "designSystem": {
+    "assetName": "assets/1433346420537539625",
+    "displayName": "DAFTECH Architectural Slate & Coral Design System"
+  },
+  "inspirationSource": "docs/design/inspirations/Styleguides AI inspiration_ Make your kit feel “shippable”.png",
+  "screens": {
+    "admin-dashboard-redesign": {
+      "screenId": "86e18d0a18ef47eba9294062c5f95be0",
+      "screenName": "projects/17857866233586182439/screens/86e18d0a18ef47eba9294062c5f95be0",
+      "portal": "Admin",
+      "title": "DAFTECH Admin Dashboard",
+      "route": "/admin/dashboard",
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/redesign-exploration/admin-dashboard/admin-dashboard-redesign.html",
+        "png": "docs/design/stitch/redesign-exploration/admin-dashboard/admin-dashboard-redesign.png"
+      }
+    },
+    "public-home-redesign": {
+      "screenId": "86048ee5f87b48f68c9a6eaffae29ad3",
+      "screenName": "projects/17857866233586182439/screens/86048ee5f87b48f68c9a6eaffae29ad3",
+      "portal": "Public / Customer",
+      "title": "DAFTECH Events Discovery Home Page",
+      "route": "/events",
+      "deviceType": "DESKTOP",
+      "exports": {
+        "html": "docs/design/stitch/redesign-exploration/public-home/public-home-redesign.html",
+        "png": "docs/design/stitch/redesign-exploration/public-home/public-home-redesign.png"
+      }
+    }
+  }
+}

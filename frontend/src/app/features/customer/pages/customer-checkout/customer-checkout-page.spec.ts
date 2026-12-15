@@ -144,13 +144,13 @@ describe('CustomerCheckoutPage', () => {
       '[data-testid="countdown-display"]',
     );
     expect(display.textContent?.trim()).toBe('02:02');
-    expect(banner.className).toContain('bg-teal-50');
+    expect(banner.className).toContain('bg-teal-500/10');
 
     vi.advanceTimersByTime(2000);
     fixture.detectChanges();
 
     expect(display.textContent?.trim()).toBe('02:00');
-    expect(banner.className).toContain('bg-amber-50');
+    expect(banner.className).toContain('bg-amber-400/10');
 
     const liveRegion: HTMLElement = fixture.nativeElement.querySelector(
       '[data-testid="countdown-aria-live"]',

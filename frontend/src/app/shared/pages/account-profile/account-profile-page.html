@@ -1,7 +1,8 @@
 <div class="mx-auto w-full max-w-4xl space-y-6">
-  <!-- Page Header (Stitch shared-account-profile.html) -->
+  <!-- Page Header -->
   <div>
-    <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+    <p class="dt-eyebrow">Account Settings</p>
+    <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary">
       Account Profile &amp; Security
     </h1>
     <p class="mt-1 text-sm text-text-secondary">
@@ -11,36 +12,36 @@
 
   @if (authService.currentUser(); as user) {
     <!-- Account Overview Summary Strip -->
-    <section class="flex flex-col justify-between gap-4 rounded-xl border border-border-subtle bg-surface-card p-5 shadow-xs sm:flex-row sm:items-center">
+    <section class="dt-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
       <div class="flex items-center gap-4">
-        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-primary text-base font-bold text-white">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-action font-mono text-base font-bold text-text-inverse">
           {{ userInitials() }}
         </div>
         <div>
-          <h2 class="text-base font-semibold text-text-primary">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             {{ user.full_name }}
           </h2>
-          <p class="text-sm text-text-secondary">{{ user.email }}</p>
+          <p class="font-mono text-xs text-text-secondary">{{ user.email }}</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2.5 self-start sm:self-center">
-        <span class="inline-flex items-center rounded-full border border-blue-200 bg-brand-tint px-2.5 py-1 text-xs font-semibold text-brand-action">
+        <span class="inline-flex items-center rounded-full border border-border-strong bg-surface-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-brand-text">
           {{ user.role }}
         </span>
         <span
-          class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold"
-          [class.border-[#BBF7D0]]="user.is_active"
-          [class.bg-[#F0FDF4]]="user.is_active"
-          [class.text-[#166534]]="user.is_active"
-          [class.border-slate-300]="!user.is_active"
-          [class.bg-slate-100]="!user.is_active"
-          [class.text-slate-600]="!user.is_active"
+          class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] font-semibold"
+          [class.border-status-success-border]="user.is_active"
+          [class.bg-status-success-bg]="user.is_active"
+          [class.text-status-success-text]="user.is_active"
+          [class.border-status-neutral-border]="!user.is_active"
+          [class.bg-status-neutral-bg]="!user.is_active"
+          [class.text-status-neutral-text]="!user.is_active"
         >
           <span
             class="h-1.5 w-1.5 rounded-full"
-            [class.bg-[#166534]]="user.is_active"
-            [class.bg-slate-500]="!user.is_active"
+            [class.bg-status-success-dot]="user.is_active"
+            [class.bg-status-neutral-dot]="!user.is_active"
           ></span>
           {{ user.is_active ? 'Active' : 'Inactive' }}
         </span>
@@ -48,9 +49,9 @@
     </section>
 
     <!-- Card 1: Personal Information -->
-    <section class="rounded-xl border border-border-subtle bg-surface-card p-6 shadow-xs">
-      <div class="mb-5">
-        <h2 class="text-lg font-semibold text-text-primary">Profile Details</h2>
+    <section class="dt-card p-6">
+      <div class="mb-5 border-b border-divider pb-4">
+        <h2 class="font-headline text-lg font-semibold text-text-primary">Profile Details</h2>
         <p class="mt-0.5 text-sm text-text-secondary">
           Email address cannot be changed directly; full name and phone number are editable.
         </p>
@@ -59,7 +60,7 @@
       @if (profileError()) {
         <div
           role="alert"
-          class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+          class="dt-alert-danger mb-4 p-3 text-xs"
         >
           {{ profileError() }}
         </div>
@@ -68,8 +69,8 @@
       <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="space-y-4" novalidate>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label for="profile-full-name" class="mb-1.5 block text-sm font-medium text-text-primary">
-              Full Name <span class="text-red-600">*</span>
+            <label for="profile-full-name" class="dt-label mb-1.5">
+              Full Name <span class="text-status-danger-text">*</span>
             </label>
             <input
               id="profile-full-name"
@@ -77,21 +78,20 @@
               formControlName="full_name"
               aria-required="true"
               [attr.aria-invalid]="profileForm.controls.full_name.touched && profileForm.controls.full_name.invalid"
-              class="h-10 w-full rounded-lg border bg-white px-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-              [class.border-red-500]="profileForm.controls.full_name.touched && profileForm.controls.full_name.invalid"
-              [class.border-border-strong]="!(profileForm.controls.full_name.touched && profileForm.controls.full_name.invalid)"
+              class="dt-input"
+              [class.!border-rose-400]="profileForm.controls.full_name.touched && profileForm.controls.full_name.invalid"
             />
             @if (profileForm.controls.full_name.touched && profileForm.controls.full_name.errors?.['required']) {
-              <p class="mt-1 text-xs text-red-700">Full name is required.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Full name is required.</p>
             } @else if (profileForm.controls.full_name.touched && profileForm.controls.full_name.errors?.['minlength']) {
-              <p class="mt-1 text-xs text-red-700">Full name must be at least 2 characters.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Full name must be at least 2 characters.</p>
             } @else if (profileForm.controls.full_name.touched && profileForm.controls.full_name.errors?.['maxlength']) {
-              <p class="mt-1 text-xs text-red-700">Full name must not exceed 150 characters.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Full name must not exceed 150 characters.</p>
             }
           </div>
 
           <div>
-            <label for="profile-phone" class="mb-1.5 block text-sm font-medium text-text-primary">
+            <label for="profile-phone" class="dt-label mb-1.5">
               Phone Number
             </label>
             <input
@@ -100,18 +100,17 @@
               formControlName="phone"
               [attr.aria-invalid]="profileForm.controls.phone.touched && profileForm.controls.phone.invalid"
               placeholder="+251 911 234 567"
-              class="h-10 w-full rounded-lg border bg-white px-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-              [class.border-red-500]="profileForm.controls.phone.touched && profileForm.controls.phone.invalid"
-              [class.border-border-strong]="!(profileForm.controls.phone.touched && profileForm.controls.phone.invalid)"
+              class="dt-input"
+              [class.!border-rose-400]="profileForm.controls.phone.touched && profileForm.controls.phone.invalid"
             />
             @if (profileForm.controls.phone.touched && profileForm.controls.phone.errors?.['maxlength']) {
-              <p class="mt-1 text-xs text-red-700">Phone number must not exceed 30 characters.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Phone number must not exceed 30 characters.</p>
             }
           </div>
         </div>
 
         <div>
-          <label for="profile-email" class="mb-1.5 block text-sm font-medium text-text-primary">
+          <label for="profile-email" class="dt-label mb-1.5">
             Email Address
           </label>
           <input
@@ -120,20 +119,20 @@
             [value]="user.email"
             disabled
             readonly
-            class="h-10 w-full cursor-not-allowed rounded-lg border border-border-subtle bg-surface-subtle px-3 text-sm text-text-secondary"
+            class="h-10 w-full cursor-not-allowed rounded-md border border-border-subtle bg-surface-subtle px-3 font-mono text-sm text-text-muted"
           />
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
           @if (profileSuccess()) {
-            <p role="status" class="text-sm font-medium text-emerald-700">
+            <p role="status" class="text-sm font-medium text-status-success-text">
               {{ profileSuccess() }}
             </p>
           }
           <button
             type="submit"
             [disabled]="savingProfile()"
-            class="ml-auto inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-5 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-primary ml-auto h-10 px-5 text-sm"
           >
             {{ savingProfile() ? 'Saving...' : 'Save Profile Changes' }}
           </button>
@@ -142,14 +141,14 @@
     </section>
 
     <!-- Card 2: Change Password -->
-    <section class="rounded-xl border border-border-subtle bg-surface-card p-6 shadow-xs">
-      <div class="mb-4">
-        <h2 class="text-lg font-semibold text-text-primary">Update Password</h2>
+    <section class="dt-card p-6">
+      <div class="mb-4 border-b border-divider pb-4">
+        <h2 class="font-headline text-lg font-semibold text-text-primary">Update Password</h2>
       </div>
 
       <!-- Security Callout -->
-      <div class="mb-5 flex items-start gap-3 rounded-lg border border-border-subtle bg-surface-subtle p-3.5">
-        <svg class="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <div class="mb-5 flex items-start gap-3 rounded-md border border-border-subtle bg-surface-elevated p-3.5">
+        <svg class="mt-0.5 h-5 w-5 shrink-0 text-brand-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
           <path d="M12 8v4" />
           <path d="M12 16h.01" />
@@ -162,7 +161,7 @@
       @if (passwordError()) {
         <div
           role="alert"
-          class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+          class="dt-alert-danger mb-4 p-3 text-xs"
         >
           {{ passwordError() }}
         </div>
@@ -170,8 +169,8 @@
 
       <form [formGroup]="passwordForm" (ngSubmit)="updatePassword()" class="space-y-4" novalidate>
         <div>
-          <label for="current-password" class="mb-1.5 block text-sm font-medium text-text-primary">
-            Current Password <span class="text-red-600">*</span>
+          <label for="current-password" class="dt-label mb-1.5">
+            Current Password <span class="text-status-danger-text">*</span>
           </label>
           <div class="relative">
             <input
@@ -182,28 +181,27 @@
               aria-required="true"
               [attr.aria-invalid]="passwordForm.controls.current_password.touched && passwordForm.controls.current_password.invalid"
               placeholder="Enter current password"
-              class="h-10 w-full rounded-lg border bg-white pr-10 pl-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-              [class.border-red-500]="passwordForm.controls.current_password.touched && passwordForm.controls.current_password.invalid"
-              [class.border-border-strong]="!(passwordForm.controls.current_password.touched && passwordForm.controls.current_password.invalid)"
+              class="dt-input pr-14"
+              [class.!border-rose-400]="passwordForm.controls.current_password.touched && passwordForm.controls.current_password.invalid"
             />
             <button
               type="button"
               (click)="showCurrentPassword.set(!showCurrentPassword())"
               aria-label="Toggle current password visibility"
-              class="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-text-primary"
+              class="absolute inset-y-0 right-0 flex items-center pr-3 font-mono text-xs text-text-muted hover:text-text-primary"
             >
               {{ showCurrentPassword() ? 'Hide' : 'Show' }}
             </button>
           </div>
           @if (passwordForm.controls.current_password.touched && passwordForm.controls.current_password.errors?.['required']) {
-            <p class="mt-1 text-xs text-red-700">Current password is required.</p>
+            <p class="mt-1 text-xs text-status-danger-text">Current password is required.</p>
           }
         </div>
 
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label for="new-password" class="mb-1.5 block text-sm font-medium text-text-primary">
-              New Password <span class="text-red-600">*</span>
+            <label for="new-password" class="dt-label mb-1.5">
+              New Password <span class="text-status-danger-text">*</span>
             </label>
             <div class="relative">
               <input
@@ -215,32 +213,31 @@
                 aria-describedby="new-password-hint"
                 [attr.aria-invalid]="passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid"
                 placeholder="Enter new password"
-                class="h-10 w-full rounded-lg border bg-white pr-10 pl-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-                [class.border-red-500]="passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid"
-                [class.border-border-strong]="!(passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid)"
+                class="dt-input pr-14"
+                [class.!border-rose-400]="passwordForm.controls.new_password.touched && passwordForm.controls.new_password.invalid"
               />
               <button
                 type="button"
                 (click)="showNewPassword.set(!showNewPassword())"
                 aria-label="Toggle new password visibility"
-                class="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-text-primary"
+                class="absolute inset-y-0 right-0 flex items-center pr-3 font-mono text-xs text-text-muted hover:text-text-primary"
               >
                 {{ showNewPassword() ? 'Hide' : 'Show' }}
               </button>
             </div>
-            <p id="new-password-hint" class="mt-1 text-xs text-text-secondary">Must be 8–72 UTF-8 bytes</p>
+            <p id="new-password-hint" class="mt-1 font-mono text-[11px] text-text-muted">Must be 8–72 UTF-8 bytes</p>
             @if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.errors?.['required']) {
-              <p class="mt-1 text-xs text-red-700">New password is required.</p>
+              <p class="mt-1 text-xs text-status-danger-text">New password is required.</p>
             } @else if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.errors?.['passwordMinBytes']) {
-              <p class="mt-1 text-xs text-red-700">New password must be at least 8 bytes.</p>
+              <p class="mt-1 text-xs text-status-danger-text">New password must be at least 8 bytes.</p>
             } @else if (passwordForm.controls.new_password.touched && passwordForm.controls.new_password.errors?.['passwordMaxBytes']) {
-              <p class="mt-1 text-xs text-red-700">New password must not exceed 72 UTF-8 bytes.</p>
+              <p class="mt-1 text-xs text-status-danger-text">New password must not exceed 72 UTF-8 bytes.</p>
             }
           </div>
 
           <div>
-            <label for="confirm-new-password" class="mb-1.5 block text-sm font-medium text-text-primary">
-              Confirm New Password <span class="text-red-600">*</span>
+            <label for="confirm-new-password" class="dt-label mb-1.5">
+              Confirm New Password <span class="text-status-danger-text">*</span>
             </label>
             <div class="relative">
               <input
@@ -251,23 +248,22 @@
                 aria-required="true"
                 [attr.aria-invalid]="passwordForm.controls.confirm_new_password.touched && (passwordForm.controls.confirm_new_password.invalid || !!passwordForm.errors?.['passwordMismatch'])"
                 placeholder="Re-enter new password"
-                class="h-10 w-full rounded-lg border bg-white pr-10 pl-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-                [class.border-red-500]="passwordForm.controls.confirm_new_password.touched && (passwordForm.controls.confirm_new_password.invalid || !!passwordForm.errors?.['passwordMismatch'])"
-                [class.border-border-strong]="!(passwordForm.controls.confirm_new_password.touched && (passwordForm.controls.confirm_new_password.invalid || !!passwordForm.errors?.['passwordMismatch']))"
+                class="dt-input pr-14"
+                [class.!border-rose-400]="passwordForm.controls.confirm_new_password.touched && (passwordForm.controls.confirm_new_password.invalid || !!passwordForm.errors?.['passwordMismatch'])"
               />
               <button
                 type="button"
                 (click)="showConfirmPassword.set(!showConfirmPassword())"
                 aria-label="Toggle confirm password visibility"
-                class="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-text-primary"
+                class="absolute inset-y-0 right-0 flex items-center pr-3 font-mono text-xs text-text-muted hover:text-text-primary"
               >
                 {{ showConfirmPassword() ? 'Hide' : 'Show' }}
               </button>
             </div>
             @if (passwordForm.controls.confirm_new_password.touched && passwordForm.controls.confirm_new_password.errors?.['required']) {
-              <p class="mt-1 text-xs text-red-700">Please confirm your new password.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Please confirm your new password.</p>
             } @else if (passwordForm.controls.confirm_new_password.touched && passwordForm.errors?.['passwordMismatch']) {
-              <p class="mt-1 text-xs text-red-700">New passwords do not match.</p>
+              <p class="mt-1 text-xs text-status-danger-text">New passwords do not match.</p>
             }
           </div>
         </div>
@@ -276,7 +272,7 @@
           <button
             type="submit"
             [disabled]="savingPassword()"
-            class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-primary px-5 text-sm font-medium text-white transition hover:bg-brand-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-secondary h-10 px-5 text-sm"
           >
             {{ savingPassword() ? 'Updating...' : 'Update Password' }}
           </button>

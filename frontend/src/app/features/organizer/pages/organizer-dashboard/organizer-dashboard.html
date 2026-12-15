@@ -1,10 +1,11 @@
 <div class="space-y-6">
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+      <p class="dt-eyebrow">Organizer Operations</p>
+      <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary">
         Organizer Dashboard
       </h1>
-      <p class="mt-1 text-sm text-slate-600">
+      <p class="mt-1 text-sm text-text-secondary">
         @if (organizerContext.profile()?.organization_name; as orgName) {
           Isolated operational and financial overview for {{ orgName }}.
         } @else {
@@ -16,14 +17,14 @@
     <div class="flex flex-wrap items-center gap-3">
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+        class="dt-btn-secondary h-10 px-4 text-sm"
       >
         Organization Profile
       </a>
       @if (organizerContext.isApproved()) {
         <a
           routerLink="/organizer/events/new"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF] focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:outline-none"
+          class="dt-btn-primary h-10 px-4 text-sm"
         >
           + Create Event
         </a>
@@ -36,24 +37,24 @@
     <section
       aria-label="Organizer onboarding required"
       data-testid="approval-banner-missing"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-blue-200 bg-blue-50 p-5 text-blue-950 sm:flex-row sm:items-center"
+      class="dt-alert-info flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
     >
       <div class="space-y-1">
         <div class="flex items-center gap-2">
-          <span class="inline-flex rounded-full border border-blue-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-blue-800">
+          <span class="dt-badge-info font-mono text-[11px]">
             Action Required
           </span>
-          <h2 class="text-base font-semibold text-blue-950">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             Complete Your Organization Profile &amp; Verification
           </h2>
         </div>
-        <p class="text-sm leading-relaxed text-blue-900">
+        <p class="text-sm leading-relaxed text-text-secondary">
           Submit your organization details and legal registration documents to unlock event creation and ticket sales on DAFTECH.
         </p>
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF]"
+        class="dt-btn-primary h-10 shrink-0 px-4 text-sm"
       >
         Complete Organization Profile
       </a>
@@ -62,24 +63,24 @@
     <section
       aria-label="Application pending review"
       data-testid="approval-banner-pending"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-950 sm:flex-row sm:items-center"
+      class="dt-alert-warning flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
     >
       <div class="space-y-1">
         <div class="flex items-center gap-2">
-          <span class="inline-flex rounded-full border border-amber-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+          <span class="dt-badge-warning font-mono text-[11px]">
             PENDING
           </span>
-          <h2 class="text-base font-semibold text-amber-950">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             {{ organizerContext.profile()?.organization_name }} — Under Administrative Review
           </h2>
         </div>
-        <p class="text-sm leading-relaxed text-amber-900">
+        <p class="text-sm leading-relaxed text-text-secondary">
           Your organizer application and legal documents are currently being reviewed by a DAFTECH administrator. Event creation and sales tools remain locked until approved.
         </p>
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg border border-amber-300 bg-white px-4 text-sm font-medium text-amber-950 transition hover:bg-amber-100/60"
+        class="dt-btn-secondary h-10 shrink-0 px-4 text-sm"
       >
         View Profile &amp; Documents
       </a>
@@ -89,29 +90,29 @@
       role="alert"
       aria-label="Application rejected"
       data-testid="approval-banner-rejected"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-red-200 bg-red-50 p-5 text-red-950 sm:flex-row sm:items-center"
+      class="dt-alert-danger flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
     >
       <div class="space-y-1.5">
         <div class="flex items-center gap-2">
-          <span class="inline-flex rounded-full border border-red-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-red-800">
+          <span class="dt-badge-danger font-mono text-[11px]">
             REJECTED
           </span>
-          <h2 class="text-base font-semibold text-red-950">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             {{ organizerContext.profile()?.organization_name }} — Revisions Required
           </h2>
         </div>
         @if (organizerContext.profile()?.rejection_reason) {
-          <p class="text-sm font-medium text-red-900">
+          <p class="text-sm font-medium text-status-danger-text">
             Reviewer Feedback: {{ organizerContext.profile()?.rejection_reason }}
           </p>
         }
-        <p class="text-sm text-red-800">
+        <p class="text-sm text-text-secondary">
           Update your organization information or upload replacement legal documents, then resubmit your profile for approval.
         </p>
       </div>
       <a
         routerLink="/organizer/profile"
-        class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-medium text-white transition hover:bg-red-700"
+        class="dt-btn-danger h-10 shrink-0 px-4 text-sm"
       >
         Update &amp; Resubmit Application
       </a>
@@ -120,26 +121,26 @@
     <section
       aria-label="Verified organizer status"
       data-testid="approval-banner-approved"
-      class="flex flex-col justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 sm:flex-row sm:items-center"
+      class="dt-alert-success flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
     >
       <div class="flex flex-wrap items-center gap-2.5">
-        <span class="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+        <span class="dt-badge-success font-mono text-[11px]">
           APPROVED
         </span>
-        <p class="text-sm font-medium text-emerald-950">
+        <p class="text-sm font-medium text-text-primary">
           {{ organizerContext.profile()?.organization_name }} is verified. Payout disbursements are settled externally.
         </p>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-4">
         <a
           routerLink="/organizer/sales"
-          class="text-sm font-semibold text-emerald-900 hover:underline"
+          class="text-xs font-semibold text-brand-accent hover:underline"
         >
           View Sales Ledger →
         </a>
         <a
           routerLink="/organizer/reports"
-          class="text-sm font-semibold text-[#1D4ED8] hover:underline"
+          class="text-xs font-semibold text-brand-text hover:underline"
         >
           Run Reports →
         </a>
@@ -197,36 +198,36 @@
       <!-- Revenue Split Strip: Gross = Commission + Organizer Net -->
       <section
         aria-label="Revenue and commission breakdown"
-        class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+        class="dt-card p-5"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 class="text-base font-semibold text-slate-900">
+            <h2 class="font-headline text-base font-semibold text-text-primary">
               Revenue &amp; Commission Breakdown
             </h2>
-            <p class="text-xs text-slate-600">
+            <p class="text-xs text-text-secondary">
               Gross Sales = Platform Commission Deductions + Net Organizer Revenue ({{ currencyCode() }})
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-4 text-xs font-medium tabular-nums">
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="h-2.5 w-2.5 rounded-full bg-[#0D9488]"></span>
+          <div class="flex flex-wrap items-center gap-4 font-mono text-xs font-medium tabular-nums">
+            <span class="inline-flex items-center gap-1.5 text-brand-accent">
+              <span class="h-2.5 w-2.5 rounded-full bg-brand-accent"></span>
               Organizer Net: {{ netRevenueDisplay() }} ({{ splitPercentages().netPercent }}%)
             </span>
-            <span class="inline-flex items-center gap-1.5 text-slate-700">
-              <span class="h-2.5 w-2.5 rounded-full bg-[#64748B]"></span>
+            <span class="inline-flex items-center gap-1.5 text-text-secondary">
+              <span class="h-2.5 w-2.5 rounded-full bg-brand-action"></span>
               Commission: {{ commissionDisplay() }} ({{ splitPercentages().commissionPercent }}%)
             </span>
           </div>
         </div>
 
-        <div class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+        <div class="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-surface-elevated">
           <div
-            class="bg-[#0D9488] transition-all"
+            class="bg-brand-accent transition-all"
             [style.width.%]="splitPercentages().netPercent"
           ></div>
           <div
-            class="bg-[#64748B] transition-all"
+            class="bg-brand-action transition-all"
             [style.width.%]="splitPercentages().commissionPercent"
           ></div>
         </div>
@@ -234,13 +235,11 @@
 
       <!-- Category Sales Chart & Event Performance Summary -->
       <div class="grid gap-6 lg:grid-cols-12">
-        <section
-          class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5"
-        >
-          <h2 class="text-base font-semibold text-slate-900">
+        <section class="dt-card p-5 lg:col-span-5">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             Ticket Sales by Category
           </h2>
-          <p class="mt-0.5 text-xs text-slate-500">
+          <p class="mt-0.5 text-xs text-text-secondary">
             Gross revenue distribution across active and historical categories.
           </p>
           <div class="mt-4">
@@ -256,21 +255,19 @@
           </div>
         </section>
 
-        <section
-          class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs lg:col-span-7"
-        >
-          <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <section class="dt-table-wrap lg:col-span-7">
+          <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
             <div>
-              <h2 class="text-base font-semibold text-slate-900">
+              <h2 class="font-headline text-base font-semibold text-text-primary">
                 Event Performance Summary
               </h2>
-              <p class="text-xs text-slate-500">
+              <p class="text-xs text-text-secondary">
                 Live sales, gate check-in attendance, and net revenue per event.
               </p>
             </div>
             <a
               routerLink="/organizer/events"
-              class="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              class="text-xs font-semibold text-brand-text hover:underline"
             >
               All Events →
             </a>
@@ -285,32 +282,32 @@
             </div>
           } @else {
             <div class="overflow-x-auto">
-              <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <table class="min-w-full border-collapse text-sm">
+                <thead class="dt-table-head">
                   <tr>
-                    <th scope="col" class="px-4 py-3 text-left">Event Name</th>
-                    <th scope="col" class="px-4 py-3 text-left">Status</th>
-                    <th scope="col" class="px-4 py-3 text-right">Sold / Capacity</th>
-                    <th scope="col" class="px-4 py-3 text-right">Attendance (Used/Sold)</th>
-                    <th scope="col" class="px-4 py-3 text-right">Net Revenue ({{ currencyCode() }})</th>
+                    <th scope="col" class="px-5 py-3 text-left">Event Name</th>
+                    <th scope="col" class="px-5 py-3 text-left">Status</th>
+                    <th scope="col" class="px-5 py-3 text-right">Sold / Capacity</th>
+                    <th scope="col" class="px-5 py-3 text-right">Attendance (Used/Sold)</th>
+                    <th scope="col" class="px-5 py-3 text-right">Net Revenue ({{ currencyCode() }})</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
+                <tbody class="divide-y divide-divider bg-surface-card">
                   @for (ev of data.event_performance; track ev.event_id) {
-                    <tr class="hover:bg-slate-50/70">
-                      <td class="px-4 py-3 font-medium text-slate-900">
+                    <tr class="dt-table-row">
+                      <td class="px-5 py-3.5 font-medium text-text-primary">
                         {{ ev.event_name }}
                       </td>
-                      <td class="px-4 py-3">
+                      <td class="px-5 py-3.5">
                         <app-event-status-badge [status]="ev.status" />
                       </td>
-                      <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
                         {{ ev.sold_quantity }} / {{ ev.capacity }}
                       </td>
-                      <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                      <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
                         {{ ev.checked_in_quantity }} / {{ ev.sold_quantity }}
                       </td>
-                      <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                      <td class="px-5 py-3.5 text-right font-mono font-semibold text-brand-accent tabular-nums">
                         {{ formatMoney(ev.net_revenue) }}
                       </td>
                     </tr>
@@ -323,20 +320,20 @@
       </div>
 
       <!-- Recent Transaction History -->
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <section class="dt-table-wrap">
+        <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
           <div>
-            <h2 class="text-base font-semibold text-slate-900">
+            <h2 class="font-headline text-base font-semibold text-text-primary">
               Recent Transaction History
             </h2>
-            <p class="text-xs text-slate-500">
+            <p class="text-xs text-text-secondary">
               Latest orders for your events within the selected date filter.
             </p>
           </div>
           @if (organizerContext.isApproved()) {
             <a
               routerLink="/organizer/sales"
-              class="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              class="text-xs font-semibold text-brand-text hover:underline"
             >
               Open Full Sales Ledger →
             </a>
@@ -352,40 +349,40 @@
           </div>
         } @else {
           <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+            <table class="min-w-full border-collapse text-sm">
+              <thead class="dt-table-head">
                 <tr>
-                  <th scope="col" class="px-4 py-3 text-left">Order #</th>
-                  <th scope="col" class="px-4 py-3 text-left">Payment Ref</th>
-                  <th scope="col" class="px-4 py-3 text-left">Event</th>
-                  <th scope="col" class="px-4 py-3 text-left">Category</th>
-                  <th scope="col" class="px-4 py-3 text-left">Status</th>
-                  <th scope="col" class="px-4 py-3 text-right">Gross ({{ currencyCode() }})</th>
-                  <th scope="col" class="px-4 py-3 text-right">Net ({{ currencyCode() }})</th>
+                  <th scope="col" class="px-5 py-3 text-left">Order #</th>
+                  <th scope="col" class="px-5 py-3 text-left">Payment Ref</th>
+                  <th scope="col" class="px-5 py-3 text-left">Event</th>
+                  <th scope="col" class="px-5 py-3 text-left">Category</th>
+                  <th scope="col" class="px-5 py-3 text-left">Status</th>
+                  <th scope="col" class="px-5 py-3 text-right">Gross ({{ currencyCode() }})</th>
+                  <th scope="col" class="px-5 py-3 text-right">Net ({{ currencyCode() }})</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 bg-white">
+              <tbody class="divide-y divide-divider bg-surface-card">
                 @for (tx of data.recent_transactions; track tx.order_id) {
-                  <tr class="hover:bg-slate-50/70">
-                    <td class="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                  <tr class="dt-table-row">
+                    <td class="px-5 py-3.5 font-mono text-xs font-semibold text-text-primary">
                       {{ tx.order_number }}
                     </td>
-                    <td class="px-4 py-3 font-mono text-xs text-slate-600">
+                    <td class="px-5 py-3.5 font-mono text-xs text-text-secondary">
                       {{ tx.payment_reference || '—' }}
                     </td>
-                    <td class="px-4 py-3 font-medium text-slate-900">
+                    <td class="px-5 py-3.5 font-medium text-text-primary">
                       {{ tx.event_name }}
                     </td>
-                    <td class="px-4 py-3 text-slate-600">
+                    <td class="px-5 py-3.5 text-text-secondary">
                       {{ tx.category_summary || '—' }}
                     </td>
-                    <td class="px-4 py-3">
+                    <td class="px-5 py-3.5">
                       <app-order-status-badge [status]="tx.status" />
                     </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
+                    <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
                       {{ formatMoney(tx.gross_amount) }}
                     </td>
-                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
+                    <td class="px-5 py-3.5 text-right font-mono font-semibold text-brand-accent tabular-nums">
                       {{ formatMoney(tx.net_amount) }}
                     </td>
                   </tr>

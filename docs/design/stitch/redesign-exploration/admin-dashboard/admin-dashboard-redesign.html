@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>DAFTECH — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline-variant": "#55433f",
+            "on-secondary-container": "#003121",
+            "error": "#ffb4ab",
+            "tertiary-fixed-dim": "#7bd1fa",
+            "on-secondary-fixed": "#002115",
+            "tertiary-container": "#68bfe7",
+            "surface-container": "#172123",
+            "secondary-fixed-dim": "#62dcad",
+            "on-error-container": "#ffdad6",
+            "primary-container": "#ff9a85",
+            "on-surface-variant": "#dac1bc",
+            "secondary": "#62dcad",
+            "surface-bright": "#313b3d",
+            "on-primary-container": "#783021",
+            "surface-container-high": "#222c2e",
+            "surface": "#0b1517",
+            "inverse-on-surface": "#283234",
+            "primary-fixed": "#ffdad3",
+            "on-error": "#690005",
+            "background": "#0b1517",
+            "error-container": "#93000a",
+            "secondary-container": "#18a479",
+            "on-secondary": "#003827",
+            "on-secondary-fixed-variant": "#00513a",
+            "outline": "#a28c87",
+            "primary": "#ffc2b6",
+            "on-tertiary-container": "#004c65",
+            "surface-variant": "#2c3639",
+            "surface-container-lowest": "#061012",
+            "surface-dim": "#0b1517",
+            "on-primary-fixed-variant": "#783021",
+            "primary-fixed-dim": "#ffb4a5",
+            "on-tertiary-fixed-variant": "#004d66",
+            "on-primary-fixed": "#3e0500",
+            "surface-container-highest": "#2c3639",
+            "surface-tint": "#ffb4a5",
+            "tertiary-fixed": "#c0e8ff",
+            "surface-container-low": "#131d1f",
+            "on-primary": "#5b1a0e",
+            "inverse-primary": "#964736",
+            "tertiary": "#8fdaff",
+            "on-surface": "#d9e4e7",
+            "on-tertiary": "#003547",
+            "inverse-surface": "#d9e4e7",
+            "secondary-fixed": "#80f9c8",
+            "on-tertiary-fixed": "#001e2b",
+            "on-background": "#d9e4e7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Plus Jakarta Sans"
+            ],
+            "display": [
+              "Plus Jakarta Sans"
+            ],
+            "body": [
+              "Inter"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+      font-size: 18px;
+      line-height: 1;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.8);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary">
+<div class="flex min-h-screen w-full">
+<!-- Persistent Left Sidebar (260px) -->
+<aside class="hidden md:flex flex-col justify-between w-64 shrink-0 bg-surface-container border-r border-outline-variant h-screen sticky top-0 z-30" id="sidebar">
+<div>
+<!-- Brand Header (64px) -->
+<div class="h-16 px-5 flex items-center justify-between border-b border-outline-variant">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded bg-primary-container text-on-primary flex items-center justify-center font-headline font-bold text-xs tracking-tight">
+              DT
+            </div>
+<span class="text-lg font-bold font-headline tracking-tight text-on-surface">DAFTECH</span>
+</div>
+<span class="font-label text-[10px] font-medium px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant">ADMIN</span>
+</div>
+<!-- Navigation Links -->
+<nav class="px-3 py-4 space-y-1">
+<a class="flex items-center justify-between px-3 py-2 rounded-lg bg-surface-container-high text-primary font-semibold text-[13px] border-l-2 border-primary transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Dashboard</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">group</span>
+<span>Users</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">storefront</span>
+<span>Organizers</span>
+</span>
+<span class="font-label tabular-nums text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-container-highest text-primary border border-outline-variant">4</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">event</span>
+<span>Events</span>
+</span>
+<span class="font-label tabular-nums text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-container-highest text-tertiary border border-outline-variant">3</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">receipt_long</span>
+<span>Transactions &amp; Refunds</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">tune</span>
+<span>Commission Rules</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">bar_chart</span>
+<span>Reports</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">history</span>
+<span>Audit Logs</span>
+</span>
+</a>
+<a class="flex items-center justify-between px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface text-[13px] font-medium transition-colors duration-150" href="#">
+<span class="flex items-center gap-3">
+<span class="material-symbols-outlined">notifications</span>
+<span>Notifications</span>
+</span>
+<span class="font-label tabular-nums text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary-container text-on-primary">5</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="px-5 py-4 border-t border-outline-variant flex items-center justify-between">
+<span class="font-label text-[11px] tracking-wider text-on-surface-variant uppercase">CURRENCY: ETB</span>
+<span class="w-2 h-2 rounded-full bg-secondary" title="System Operational"></span>
+</div>
+</aside>
+<!-- Main Workspace -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Top Header Bar (64px) -->
+<header class="h-16 bg-surface-container border-b border-outline-variant px-6 flex items-center justify-between sticky top-0 z-20">
+<div class="flex items-center gap-3">
+<button class="md:hidden p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" id="mobile-menu-btn">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="flex items-center gap-2 text-[13px]">
+<span class="text-on-surface-variant font-medium">Admin Console</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Dashboard</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<!-- Notification Bell -->
+<button aria-label="Notifications" class="relative p-2 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface transition-colors duration-150">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute -top-1 -right-1 font-label tabular-nums text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-primary-container text-on-primary">5</span>
+</button>
+<!-- Admin User Pill -->
+<button class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-lg bg-surface-container-high border border-outline-variant hover:border-outline transition-colors duration-150">
+<div class="w-7 h-7 rounded bg-primary-container text-on-primary flex items-center justify-center font-label font-bold text-xs">
+              ZA
+            </div>
+<div class="hidden sm:flex items-center gap-1.5 text-[12px]">
+<span class="font-medium text-on-surface">Zerabruk Assefa</span>
+<span class="text-outline">·</span>
+<span class="font-label text-[10px] text-primary">ADMIN</span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant">expand_more</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+<!-- 1. Page Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+<div>
+<h1 class="text-2xl font-bold font-headline tracking-tight text-on-surface">Admin Dashboard</h1>
+<p class="text-[13px] text-on-surface-variant mt-1">Platform-wide operational, moderation, and ETB financial monitoring.</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container text-on-surface text-[13px] font-medium hover:bg-surface-container-high transition-colors duration-150">
+              System Reports
+            </button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-[13px] font-semibold hover:opacity-90 transition-opacity duration-150">
+              Commission Rules
+            </button>
+</div>
+</div>
+<!-- 2. Date Range Filter Bar -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+<div class="flex flex-wrap items-center gap-2.5">
+<div class="flex items-center gap-2">
+<label class="font-label text-[11px] uppercase text-on-surface-variant" for="date-from">From</label>
+<input class="bg-surface-container-high border border-outline-variant rounded-lg px-2.5 py-1.5 font-label text-xs text-on-surface focus:outline-none focus:border-primary-container" id="date-from" type="date" value="2026-11-15"/>
+</div>
+<div class="flex items-center gap-2">
+<label class="font-label text-[11px] uppercase text-on-surface-variant" for="date-to">To</label>
+<input class="bg-surface-container-high border border-outline-variant rounded-lg px-2.5 py-1.5 font-label text-xs text-on-surface focus:outline-none focus:border-primary-container" id="date-to" type="date" value="2026-12-15"/>
+</div>
+<button class="px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary text-xs font-semibold hover:opacity-90 transition-opacity duration-150" id="apply-date-btn">
+              Apply
+            </button>
+<button class="px-3.5 py-1.5 rounded-lg border border-outline-variant bg-surface-container-high text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors duration-150" id="reset-date-btn">
+              Reset
+            </button>
+</div>
+<!-- Segmented Pill Tab Strip -->
+<div class="inline-flex items-center p-1 rounded-lg bg-surface-container-high border border-outline-variant self-start xl:self-auto" id="date-presets">
+<button class="preset-tab px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-preset="7d">Last 7 Days</button>
+<button class="preset-tab px-3 py-1 rounded text-xs font-semibold bg-primary-container text-on-primary transition-colors duration-150" data-preset="30d">Last 30 Days</button>
+<button class="preset-tab px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-preset="month">This Month</button>
+<button class="preset-tab px-3 py-1 rounded text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-preset="all">All Time</button>
+</div>
+</div>
+<!-- 3. 4-Column KPI Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- Card 1 -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-[11px] tracking-wider uppercase text-on-surface-variant">ORGANIZERS</span>
+<span class="font-label text-[11px] px-2 py-0.5 rounded-full bg-surface-container-high text-primary border border-outline-variant">4 Pending</span>
+</div>
+<div class="mt-3">
+<div class="font-label tabular-nums text-2xl font-bold text-on-surface">42</div>
+<p class="text-xs text-on-surface-variant mt-1.5">34 Approved · 4 Pending · 4 Rejected</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-[11px] tracking-wider uppercase text-on-surface-variant">EVENTS STATUS</span>
+<span class="font-label text-[11px] px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary border border-outline-variant">3 Pending</span>
+</div>
+<div class="mt-3">
+<div class="font-label tabular-nums text-2xl font-bold text-on-surface">86</div>
+<p class="text-xs text-on-surface-variant mt-1.5">58 Approved · 3 Pending · 5 Suspended</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-[11px] tracking-wider uppercase text-on-surface-variant">CUSTOMERS &amp; TICKETS SOLD</span>
+</div>
+<div class="mt-3">
+<div class="font-label tabular-nums text-2xl font-bold text-on-surface">18,450</div>
+<p class="text-xs text-on-surface-variant mt-1.5">4,210 Customers · 14,820 Used</p>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-[11px] tracking-wider uppercase text-on-surface-variant">GROSS TRANSACTION VOLUME</span>
+<span class="font-label text-[10px] px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant border border-outline-variant">ETB</span>
+</div>
+<div class="mt-3">
+<div class="font-label tabular-nums text-2xl font-bold text-secondary">ETB 24,680,000</div>
+<p class="font-label tabular-nums text-[11px] text-on-surface-variant mt-1.5">Commission: ETB 2,468,000.00 · Net Liability: ETB 22,212,000.00</p>
+</div>
+</div>
+</div>
+<!-- 4. Operational Queues Strip -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<a class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg px-4 py-3.5 flex items-center justify-between transition-colors duration-150" href="#">
+<span class="text-[13px] font-medium text-on-surface">Pending Organizers</span>
+<span class="font-label tabular-nums text-xs font-semibold px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary border border-outline-variant">4</span>
+</a>
+<a class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg px-4 py-3.5 flex items-center justify-between transition-colors duration-150" href="#">
+<span class="text-[13px] font-medium text-on-surface">Pending Events</span>
+<span class="font-label tabular-nums text-xs font-semibold px-2.5 py-0.5 rounded-full bg-surface-container-high text-tertiary border border-outline-variant">3</span>
+</a>
+<a class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg px-4 py-3.5 flex items-center justify-between transition-colors duration-150" href="#">
+<span class="text-[13px] font-medium text-on-surface">Refund Required Orders</span>
+<span class="font-label tabular-nums text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary">2</span>
+</a>
+<a class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg px-4 py-3.5 flex items-center justify-between transition-colors duration-150" href="#">
+<span class="text-[13px] font-medium text-on-surface">SkyPay Attention Queue</span>
+<span class="font-label tabular-nums text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high text-error border border-outline-variant">7 pending · 14 failed</span>
+</a>
+</div>
+<!-- 5. Platform Volume & Commission Trend Card -->
+<section class="bg-surface-container border border-outline-variant rounded-lg p-5">
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-4 border-b border-outline-variant">
+<div>
+<h2 class="text-base font-bold font-headline text-on-surface">Platform Volume &amp; Commission Trend</h2>
+<p class="text-xs text-on-surface-variant mt-0.5">Confirmed payment volume vs. platform commission across the selected UTC date window.</p>
+</div>
+<div class="font-label tabular-nums text-xs text-on-surface-variant bg-surface-container-high border border-outline-variant px-3 py-1.5 rounded-lg self-start lg:self-auto">
+<span class="text-secondary font-medium">11,420 Successful</span> · <span class="text-error font-medium">318 Failed Payments</span>
+</div>
+</div>
+<!-- Dual-Series Line Chart (SVG) -->
+<div class="mt-5 w-full overflow-x-auto">
+<div class="min-w-[680px]">
+<svg aria-label="Platform Volume and Commission Trend Line Chart" class="w-full h-60 overflow-visible" role="img" viewbox="0 0 900 240">
+<!-- Horizontal Gridlines Only -->
+<line class="stroke-outline-variant" stroke-dasharray="2 2" stroke-width="1" x1="70" x2="880" y1="20" y2="20"></line>
+<line class="stroke-outline-variant" stroke-dasharray="2 2" stroke-width="1" x1="70" x2="880" y1="70" y2="70"></line>
+<line class="stroke-outline-variant" stroke-dasharray="2 2" stroke-width="1" x1="70" x2="880" y1="120" y2="120"></line>
+<line class="stroke-outline-variant" stroke-dasharray="2 2" stroke-width="1" x1="70" x2="880" y1="170" y2="170"></line>
+<line class="stroke-outline-variant" stroke-width="1" x1="70" x2="880" y1="210" y2="210"></line>
+<!-- Y-Axis Labels -->
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="end" x="60" y="24">ETB 2.0M</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="end" x="60" y="74">ETB 1.5M</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="end" x="60" y="124">ETB 1.0M</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="end" x="60" y="174">ETB 500K</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="end" x="60" y="214">ETB 0</text>
+<!-- Gross Volume (ETB) Line (Coral #FF9A85 / primary-container) -->
+<polyline class="stroke-primary-container" fill="none" points="80,155 160,142 240,128 320,136 400,104 480,92 560,108 640,76 720,64 800,48 870,38" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.25"></polyline>
+<!-- Platform Commission (ETB) Line (Mint-sage #62dcad / secondary) -->
+<polyline class="stroke-secondary" fill="none" points="80,198 160,194 240,190 320,192 400,184 480,180 560,185 640,176 720,173 800,168 870,164" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+<!-- X-Axis UTC Date Labels -->
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="80" y="230">Nov 15</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="240" y="230">Nov 21</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="400" y="230">Nov 27</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="560" y="230">Dec 03</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="720" y="230">Dec 09</text>
+<text class="fill-on-surface-variant font-label text-[10px]" text-anchor="middle" x="870" y="230">Dec 15</text>
+</svg>
+</div>
+</div>
+<!-- Bottom Legend -->
+<div class="mt-4 pt-3 border-t border-outline-variant flex items-center gap-6 text-xs">
+<div class="flex items-center gap-2">
+<span class="w-3 h-0.5 bg-primary-container inline-block"></span>
+<span class="text-on-surface-variant">Gross Volume (ETB)</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-3 h-0.5 bg-secondary inline-block"></span>
+<span class="text-on-surface-variant">Platform Commission (ETB)</span>
+</div>
+</div>
+</section>
+<!-- 6. Two Full-Width Summary Table Cards (Stacked Vertically) -->
+<!-- Card A: Top Organizer Performance Summary -->
+<section class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-5 py-4 flex items-center justify-between border-b border-outline-variant">
+<h2 class="text-base font-bold font-headline text-on-surface">Top Organizer Performance Summary</h2>
+<a class="text-xs font-semibold text-primary-container hover:underline flex items-center gap-1" href="#">
+<span>View All</span>
+<span class="font-label">-&gt;</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-high border-b border-outline-variant">
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">ORGANIZER</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">EVENTS</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">TICKETS SOLD</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">GROSS VOLUME (ETB)</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">COMMISSION (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5 font-medium text-on-surface">Abebe Events PLC</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface-variant">12</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">6,420</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">9,840,000.00</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-secondary">984,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5 font-medium text-on-surface">Sheger Live Entertainment</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface-variant">9</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">4,890</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">7,335,000.00</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-secondary">733,500.00</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5 font-medium text-on-surface">Abyssinia Tech Forum</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface-variant">6</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">3,110</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">4,665,000.00</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-secondary">466,500.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Card B: Top Event Performance Summary -->
+<section class="bg-surface-container border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-5 py-4 flex items-center justify-between border-b border-outline-variant">
+<h2 class="text-base font-bold font-headline text-on-surface">Top Event Performance Summary</h2>
+<a class="text-xs font-semibold text-primary-container hover:underline flex items-center gap-1" href="#">
+<span>View All</span>
+<span class="font-label">-&gt;</span>
+</a>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-high border-b border-outline-variant">
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">EVENT &amp; VENUE</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">ORGANIZER</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant">STATUS</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">SOLD / CAPACITY</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">ATTENDANCE</th>
+<th class="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-wider text-on-surface-variant text-right">VOLUME (ETB)</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-[13px]">
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5">
+<div class="font-medium text-on-surface">Addis Jazz &amp; Soul Festival</div>
+<div class="text-xs text-on-surface-variant">Millennium Hall</div>
+</td>
+<td class="px-5 py-3.5 text-on-surface-variant">Sheger Live Entertainment</td>
+<td class="px-5 py-3.5">
+<span class="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high text-secondary border border-outline-variant">APPROVED</span>
+</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">4,200 / 4,500</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-secondary">93.3%</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">6,300,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5">
+<div class="font-medium text-on-surface">East Africa FinTech Summit</div>
+<div class="text-xs text-on-surface-variant">Skylight Hotel</div>
+</td>
+<td class="px-5 py-3.5 text-on-surface-variant">Abyssinia Tech Forum</td>
+<td class="px-5 py-3.5">
+<span class="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high text-secondary border border-outline-variant">APPROVED</span>
+</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">1,850 / 2,000</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-secondary">92.5%</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">3,700,000.00</td>
+</tr>
+<tr class="hover:bg-surface-container-high transition-colors duration-150">
+<td class="px-5 py-3.5">
+<div class="font-medium text-on-surface">Meskel Square Expo &amp; Trade Fair</div>
+<div class="text-xs text-on-surface-variant">Addis Ababa Exhibition Center</div>
+</td>
+<td class="px-5 py-3.5 text-on-surface-variant">Abebe Events PLC</td>
+<td class="px-5 py-3.5">
+<span class="font-label text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-surface-container-high text-error border border-outline-variant">SUSPENDED</span>
+</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">1,120 / 3,000</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface-variant">37.3%</td>
+<td class="px-5 py-3.5 font-label tabular-nums text-right text-on-surface">1,680,000.00</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    // Segmented Date Preset Tabs
+    const presetTabs = document.querySelectorAll('.preset-tab');
+    const dateFrom = document.getElementById('date-from');
+    const dateTo = document.getElementById('date-to');
+
+    presetTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        presetTabs.forEach(t => {
+          t.classList.remove('bg-primary-container', 'text-on-primary', 'font-semibold');
+          t.classList.add('text-on-surface-variant', 'font-medium');
+        });
+        tab.classList.add('bg-primary-container', 'text-on-primary', 'font-semibold');
+        tab.classList.remove('text-on-surface-variant', 'font-medium');
+
+        const preset = tab.getAttribute('data-preset');
+        if (preset === '7d') {
+          dateFrom.value = '2026-12-08';
+          dateTo.value = '2026-12-15';
+        } else if (preset === '30d') {
+          dateFrom.value = '2026-11-15';
+          dateTo.value = '2026-12-15';
+        } else if (preset === 'month') {
+          dateFrom.value = '2026-12-01';
+          dateTo.value = '2026-12-15';
+        } else if (preset === 'all') {
+          dateFrom.value = '2026-01-01';
+          dateTo.value = '2026-12-15';
+        }
+      });
+    });
+
+    // Reset Date Button
+    document.getElementById('reset-date-btn').addEventListener('click', () => {
+      dateFrom.value = '2026-11-15';
+      dateTo.value = '2026-12-15';
+      presetTabs.forEach(t => {
+        t.classList.remove('bg-primary-container', 'text-on-primary', 'font-semibold');
+        t.classList.add('text-on-surface-variant', 'font-medium');
+        if (t.getAttribute('data-preset') === '30d') {
+          t.classList.add('bg-primary-container', 'text-on-primary', 'font-semibold');
+          t.classList.remove('text-on-surface-variant', 'font-medium');
+        }
+      });
+    });
+
+    // Mobile Sidebar Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const sidebar = document.getElementById('sidebar');
+    if (mobileMenuBtn && sidebar) {
+      mobileMenuBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('fixed');
+        sidebar.classList.toggle('inset-y-0');
+        sidebar.classList.toggle('left-0');
+      });
+    }
+  </script>
+</body></html>

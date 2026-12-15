@@ -73,11 +73,11 @@ export type EventModerationAction =
   template: `
     <div (keydown)="onKeydown($event)" class="space-y-6">
       <!-- Breadcrumb & Header -->
-      <div class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div class="dt-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <a
             routerLink="/admin/events"
-            class="text-xs font-semibold text-brand-action hover:underline"
+            class="text-xs font-semibold text-brand-info transition hover:text-brand-text hover:underline"
           >
             ← Back to Events Queue
           </a>
@@ -90,7 +90,7 @@ export type EventModerationAction =
             }
           </div>
           @if (event(); as ev) {
-            <p class="mt-1 text-xs text-text-muted font-mono">
+            <p class="mt-1 font-mono text-xs text-text-muted">
               Event ID: {{ ev.id }}
             </p>
           }
@@ -112,7 +112,7 @@ export type EventModerationAction =
           <!-- Left Column (7 cols): Event Metadata, Organizer, Ticket Tiers & Gallery -->
           <div class="space-y-6 lg:col-span-7">
             <!-- Core Event Metadata -->
-            <section class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs">
+            <section class="dt-card p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 border-b border-divider pb-4">
                 <div>
                   <h2 class="text-base font-bold text-text-primary">Event Specifications</h2>
@@ -120,7 +120,7 @@ export type EventModerationAction =
                     Submitted {{ ev.created_at | date: 'MMM d, y · h:mm a' }}
                   </p>
                 </div>
-                <span class="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-action">
+                <span class="rounded-full border border-brand-action/30 bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-text">
                   {{ categoryLabel(ev.category) }}
                 </span>
               </div>
@@ -179,7 +179,7 @@ export type EventModerationAction =
             </section>
 
             <!-- Ticket Categories Table -->
-            <section class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs">
+            <section class="dt-card p-6">
               <h2 class="text-base font-bold text-text-primary">
                 Ticket Categories ({{ categories().length }})
               </h2>
@@ -195,10 +195,10 @@ export type EventModerationAction =
                   />
                 </div>
               } @else {
-                <div class="mt-4 overflow-hidden rounded-xl border border-border-subtle">
+                <div class="dt-table-wrap mt-4">
                   <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-border-subtle text-left text-[13px]">
-                      <thead class="bg-surface-subtle text-xs font-semibold text-text-secondary uppercase">
+                      <thead class="dt-table-head">
                         <tr>
                           <th scope="col" class="px-4 py-3">Package</th>
                           <th scope="col" class="px-4 py-3 text-right">Price</th>
@@ -209,15 +209,15 @@ export type EventModerationAction =
                       </thead>
                       <tbody class="divide-y divide-divider">
                         @for (cat of categories(); track cat.id) {
-                          <tr>
+                          <tr class="dt-table-row transition">
                             <td class="px-4 py-3 align-top">
                               <p class="font-semibold text-text-primary">{{ cat.name }}</p>
                               <p class="mt-0.5 text-xs text-text-secondary">{{ cat.description }}</p>
                             </td>
-                            <td class="px-4 py-3 text-right align-top font-semibold text-text-primary tabular-nums">
+                            <td class="px-4 py-3 text-right align-top font-mono font-semibold text-text-primary tabular-nums">
                               {{ formatCategoryPrice(cat.price, cat.currency) }}
                             </td>
-                            <td class="px-4 py-3 text-right align-top tabular-nums">
+                            <td class="px-4 py-3 text-right align-top text-text-primary tabular-nums">
                               {{ cat.total_quantity }}
                             </td>
                             <td class="px-4 py-3 text-right align-top text-xs text-text-secondary tabular-nums">
@@ -226,12 +226,12 @@ export type EventModerationAction =
                             <td class="px-4 py-3 align-top">
                               <span
                                 class="rounded-full border px-2 py-0.5 text-xs font-semibold"
-                                [class.border-emerald-200]="cat.is_active"
-                                [class.bg-emerald-50]="cat.is_active"
-                                [class.text-emerald-700]="cat.is_active"
-                                [class.border-slate-300]="!cat.is_active"
-                                [class.bg-slate-100]="!cat.is_active"
-                                [class.text-slate-700]="!cat.is_active"
+                                [class.border-status-success-border]="cat.is_active"
+                                [class.bg-status-success-bg]="cat.is_active"
+                                [class.text-status-success-text]="cat.is_active"
+                                [class.border-border-subtle]="!cat.is_active"
+                                [class.bg-surface-subtle]="!cat.is_active"
+                                [class.text-text-muted]="!cat.is_active"
                               >
                                 {{ cat.is_active ? 'Active' : 'Inactive' }}
                               </span>
@@ -246,7 +246,7 @@ export type EventModerationAction =
             </section>
 
             <!-- Promotional Gallery -->
-            <section class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs">
+            <section class="dt-card p-6">
               <h2 class="text-base font-bold text-text-primary">
                 Promotional Images ({{ images().length }}/5)
               </h2>
@@ -256,8 +256,8 @@ export type EventModerationAction =
               } @else {
                 <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                   @for (img of images(); track img.id) {
-                    <div class="overflow-hidden rounded-lg border border-border-subtle bg-slate-50">
-                      <div class="relative aspect-video bg-slate-100">
+                    <div class="overflow-hidden rounded-lg border border-border-subtle bg-surface-subtle">
+                      <div class="relative aspect-video bg-bg-canvas">
                         @if (!failedImageIds().has(img.id) && resolveImage(img); as imgSrc) {
                           <img
                             [src]="imgSrc"
@@ -271,7 +271,7 @@ export type EventModerationAction =
                           </div>
                         }
                         @if (img.is_primary) {
-                          <span class="absolute top-2 left-2 rounded-full bg-brand-action px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <span class="absolute top-2 left-2 rounded-full bg-brand-action px-2 py-0.5 text-[10px] font-semibold text-text-inverse">
                             Primary
                           </span>
                         }
@@ -291,7 +291,7 @@ export type EventModerationAction =
             <!-- Private Legal Verification Permits -->
             <section
               aria-label="Private legal permits"
-              class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs"
+              class="dt-card p-6"
             >
               <div class="flex items-center justify-between">
                 <div>
@@ -318,7 +318,7 @@ export type EventModerationAction =
                       <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold text-text-primary">{{ doc.document_type }}</p>
                         <p class="mt-0.5 truncate text-xs text-text-secondary">{{ doc.file_name }}</p>
-                        <p class="mt-0.5 text-[11px] text-text-muted">
+                        <p class="mt-0.5 text-[11px] text-text-muted tabular-nums">
                           {{ formatBytes(doc.file_size) }} · {{ doc.uploaded_at | date: 'MMM d, y' }}
                         </p>
                       </div>
@@ -327,7 +327,7 @@ export type EventModerationAction =
                         [attr.data-testid]="'admin-download-doc-' + doc.id"
                         [disabled]="downloadingDocId() === doc.id"
                         (click)="downloadDocument(doc)"
-                        class="shrink-0 rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-text-primary transition hover:bg-slate-50 disabled:opacity-50"
+                        class="dt-btn-secondary shrink-0 px-3 py-1.5 text-xs"
                       >
                         {{ downloadingDocId() === doc.id ? 'Downloading...' : 'Download Permit' }}
                       </button>
@@ -341,19 +341,19 @@ export type EventModerationAction =
             <section
               aria-label="Moderation actions"
               data-testid="admin-event-moderation-panel"
-              class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs"
+              class="dt-card p-6"
             >
               <h2 class="text-base font-bold text-text-primary">Moderation Decision</h2>
 
               @if (ev.review_comments) {
-                <div class="mt-3 rounded-lg border border-slate-200 bg-surface-subtle p-3 text-xs">
+                <div class="mt-3 rounded-lg border border-border-subtle bg-surface-subtle p-3 text-xs">
                   <p class="font-semibold text-text-primary">Recorded Review Notes</p>
                   <p class="mt-1 text-text-secondary">{{ ev.review_comments }}</p>
                 </div>
               }
 
               @if (ev.suspension_reason) {
-                <div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+                <div class="dt-alert-danger mt-3 p-3 text-xs">
                   <p class="font-semibold">Recorded Suspension Reason</p>
                   <p class="mt-1">{{ ev.suspension_reason }}</p>
                 </div>
@@ -369,7 +369,7 @@ export type EventModerationAction =
                     type="button"
                     data-testid="open-approve-event-modal-btn"
                     (click)="openModal('APPROVE')"
-                    class="min-h-10 w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                    class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:outline-none"
                   >
                     Approve & Publish Event
                   </button>
@@ -377,7 +377,7 @@ export type EventModerationAction =
                     type="button"
                     data-testid="open-request-changes-modal-btn"
                     (click)="openModal('REQUEST_CHANGES')"
-                    class="min-h-10 w-full rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-900 transition hover:bg-amber-100"
+                    class="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-status-warning-border bg-status-warning-bg px-4 py-2 text-sm font-semibold text-status-warning-text transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:outline-none"
                   >
                     Request Changes
                   </button>
@@ -385,7 +385,7 @@ export type EventModerationAction =
                     type="button"
                     data-testid="open-reject-event-modal-btn"
                     (click)="openModal('REJECT')"
-                    class="min-h-10 w-full rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+                    class="dt-btn-danger min-h-10 w-full py-2"
                   >
                     Reject Event
                   </button>
@@ -399,7 +399,7 @@ export type EventModerationAction =
                     type="button"
                     data-testid="open-suspend-event-modal-btn"
                     (click)="openModal('SUSPEND')"
-                    class="min-h-10 w-full rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-800"
+                    class="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-600 focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:outline-none"
                   >
                     Suspend Live Event
                   </button>
@@ -413,14 +413,14 @@ export type EventModerationAction =
                     type="button"
                     data-testid="open-unsuspend-event-modal-btn"
                     (click)="openModal('UNSUSPEND')"
-                    class="min-h-10 w-full rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover"
+                    class="dt-btn-primary min-h-10 w-full py-2"
                   >
                     Unsuspend & Reinstate Event
                   </button>
                 </div>
               } @else {
                 <p class="mt-3 rounded-lg border border-divider bg-surface-subtle p-3 text-xs text-text-secondary">
-                  No administrative moderation actions are available while this event is in <span class="font-semibold">{{ ev.status }}</span> status.
+                  No administrative moderation actions are available while this event is in <span class="font-semibold text-text-primary">{{ ev.status }}</span> status.
                 </p>
               }
             </section>
@@ -434,7 +434,7 @@ export type EventModerationAction =
           <div
             aria-hidden="true"
             (click)="closeModal()"
-            class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+            class="fixed inset-0 bg-backdrop backdrop-blur-[2px]"
           ></div>
 
           <div
@@ -443,7 +443,7 @@ export type EventModerationAction =
             aria-modal="true"
             [attr.aria-label]="modalTitle()"
             tabindex="-1"
-            class="relative z-10 w-full max-w-lg rounded-xl border border-border-subtle bg-white p-6 shadow-xl focus:outline-none"
+            class="dt-card-elevated relative z-10 w-full max-w-lg p-6 shadow-2xl focus:outline-none"
           >
             <h2 class="text-lg font-bold text-text-primary">{{ modalTitle() }}</h2>
             <p class="mt-1.5 text-xs leading-relaxed text-text-secondary">
@@ -451,14 +451,14 @@ export type EventModerationAction =
             </p>
 
             @if (modalError(); as mErr) {
-              <div role="alert" class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+              <div role="alert" class="dt-alert-danger mt-3 p-3 text-xs">
                 {{ mErr }}
               </div>
             }
 
             <div class="mt-4">
               <div class="flex items-center justify-between">
-                <label for="moderation-note-input" class="block text-xs font-semibold text-text-secondary">
+                <label for="moderation-note-input" class="dt-label">
                   {{ isNoteRequired() ? 'Reason / Required Comments *' : 'Optional Review Comments' }}
                 </label>
                 <span class="text-[11px] text-text-muted tabular-nums">
@@ -477,7 +477,7 @@ export type EventModerationAction =
                     ? 'Provide a clear explanation (minimum 3 characters)...'
                     : 'Optional note recorded in audit trail and organizer notification...'
                 "
-                class="mt-1 w-full rounded-lg border border-border-strong bg-white p-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+                class="dt-textarea mt-1 p-3"
               ></textarea>
             </div>
 
@@ -487,7 +487,7 @@ export type EventModerationAction =
                 data-testid="cancel-moderation-modal-btn"
                 (click)="closeModal()"
                 [disabled]="submittingDecision()"
-                class="min-h-10 rounded-lg border border-border-strong bg-white px-4 text-sm font-medium text-text-secondary hover:bg-slate-50"
+                class="dt-btn-secondary min-h-10 px-4"
               >
                 Cancel
               </button>
@@ -496,13 +496,15 @@ export type EventModerationAction =
                 data-testid="confirm-moderation-modal-btn"
                 (click)="confirmModeration()"
                 [disabled]="submittingDecision() || (isNoteRequired() && !isNoteValid())"
-                class="min-h-10 rounded-lg px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                class="min-h-10 rounded-lg px-4 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
+                [class.text-white]="mode !== 'UNSUSPEND'"
+                [class.text-text-inverse]="mode === 'UNSUSPEND'"
                 [class.bg-emerald-600]="mode === 'APPROVE'"
-                [class.hover:bg-emerald-700]="mode === 'APPROVE'"
+                [class.hover:bg-emerald-500]="mode === 'APPROVE'"
                 [class.bg-amber-600]="mode === 'REQUEST_CHANGES'"
-                [class.hover:bg-amber-700]="mode === 'REQUEST_CHANGES'"
+                [class.hover:bg-amber-500]="mode === 'REQUEST_CHANGES'"
                 [class.bg-red-600]="mode === 'REJECT' || mode === 'SUSPEND'"
-                [class.hover:bg-red-700]="mode === 'REJECT' || mode === 'SUSPEND'"
+                [class.hover:bg-red-500]="mode === 'REJECT' || mode === 'SUSPEND'"
                 [class.bg-brand-action]="mode === 'UNSUSPEND'"
                 [class.hover:bg-brand-action-hover]="mode === 'UNSUSPEND'"
               >

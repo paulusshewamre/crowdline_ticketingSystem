@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { extractApiError } from '../../../../core/models/api-error.model';
 import { AdminDashboardResponse } from '../../../../core/models/dashboard.model';
 import { DashboardService } from '../../../../core/services/dashboard.service';
+import { ThemeService } from '../../../../core/services/theme.service';
 import {
   AnalyticsChartComponent,
   AnalyticsChartDataset,
@@ -49,6 +50,7 @@ import {
 })
 export class AdminDashboard implements OnInit {
   private readonly dashboardService = inject(DashboardService);
+  private readonly themeService = inject(ThemeService);
 
   protected readonly fromDate = signal('');
   protected readonly toDate = signal('');
@@ -112,14 +114,24 @@ export class AdminDashboard implements OnInit {
     if (series.length === 0) {
       return [];
     }
+    const isDark = this.themeService.isDark();
+    const volumeColor = isDark ? '#FF9A85' : '#C2412A';
+    const volumeFill = isDark
+      ? 'rgba(255, 154, 133, 0.14)'
+      : 'rgba(194, 65, 42, 0.12)';
+    const commissionColor = isDark ? '#6EE7B7' : '#047857';
+    const commissionFill = isDark
+      ? 'rgba(110, 231, 183, 0.14)'
+      : 'rgba(4, 120, 87, 0.12)';
+
     return [
       {
         label: `Gross Volume (${this.currencyCode()})`,
         data: series.map(
           (pt) => (tryParseDecimalToMinorUnits(pt.gross_volume) ?? 0) / 100,
         ),
-        backgroundColor: 'rgba(29, 78, 216, 0.16)',
-        borderColor: '#1D4ED8',
+        backgroundColor: volumeFill,
+        borderColor: volumeColor,
         borderWidth: 2,
       },
       {
@@ -128,8 +140,8 @@ export class AdminDashboard implements OnInit {
           (pt) =>
             (tryParseDecimalToMinorUnits(pt.commission_amount) ?? 0) / 100,
         ),
-        backgroundColor: 'rgba(13, 148, 136, 0.16)',
-        borderColor: '#0D9488',
+        backgroundColor: commissionFill,
+        borderColor: commissionColor,
         borderWidth: 2,
       },
     ];

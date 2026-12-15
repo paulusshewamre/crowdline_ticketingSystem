@@ -10,28 +10,28 @@ interface StatusVisualConfig {
 
 const EVENT_STATUS_STYLES: Record<EventStatus, StatusVisualConfig> = {
   DRAFT: {
-    badgeClasses: 'bg-slate-100 text-slate-700 border-slate-300',
-    dotClasses: 'border border-dashed border-slate-500 bg-transparent',
+    badgeClasses: 'bg-status-neutral-bg text-status-neutral-text border-status-neutral-border',
+    dotClasses: 'border border-dashed border-status-neutral-dot bg-transparent',
   },
   PENDING_REVIEW: {
-    badgeClasses: 'bg-blue-50 text-blue-700 border-blue-200',
-    dotClasses: 'bg-blue-600',
+    badgeClasses: 'bg-status-info-bg text-status-info-text border-status-info-border',
+    dotClasses: 'bg-status-info-dot',
   },
   CHANGES_REQUESTED: {
-    badgeClasses: 'bg-amber-50 text-amber-800 border-amber-200',
-    dotClasses: 'bg-amber-500',
+    badgeClasses: 'bg-status-warning-bg text-status-warning-text border-status-warning-border',
+    dotClasses: 'bg-status-warning-dot',
   },
   APPROVED: {
-    badgeClasses: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dotClasses: 'bg-emerald-600',
+    badgeClasses: 'bg-status-success-bg text-status-success-text border-status-success-border',
+    dotClasses: 'bg-status-success-dot',
   },
   REJECTED: {
-    badgeClasses: 'bg-red-50 text-red-700 border-red-200',
-    dotClasses: 'bg-red-600',
+    badgeClasses: 'bg-status-danger-bg text-status-danger-text border-status-danger-border',
+    dotClasses: 'bg-status-danger-dot',
   },
   SUSPENDED: {
-    badgeClasses: 'bg-rose-50 text-rose-800 border-rose-300',
-    dotClasses: 'bg-rose-600',
+    badgeClasses: 'bg-status-danger-bg text-status-danger-text border-status-danger-border',
+    dotClasses: 'bg-status-danger-dot',
   },
 };
 
@@ -41,7 +41,7 @@ const EVENT_STATUS_STYLES: Record<EventStatus, StatusVisualConfig> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span
-      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide"
+      class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-wide"
       [class]="visual().badgeClasses"
       [attr.data-status]="status()"
     >

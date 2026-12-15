@@ -1,41 +1,44 @@
 <div class="mx-auto max-w-5xl space-y-6">
   <!-- Page Header -->
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <div class="flex flex-wrap items-center gap-3">
-      <h1 class="text-2xl font-bold tracking-tight text-text-primary">
-        Organization Profile &amp; Legal Documents
-      </h1>
+    <div>
+      <p class="dt-eyebrow">Organizer Onboarding &amp; Compliance</p>
+      <div class="mt-1 flex flex-wrap items-center gap-3">
+        <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary">
+          Organization Profile &amp; Legal Documents
+        </h1>
 
-      @if (approvalStatus() === 'PENDING') {
-        <span
-          data-testid="profile-status-badge"
-          class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-amber-600"></span>
-          PENDING
-        </span>
-      } @else if (approvalStatus() === 'APPROVED') {
-        <span
-          data-testid="profile-status-badge"
-          class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
-          APPROVED
-        </span>
-      } @else if (approvalStatus() === 'REJECTED') {
-        <span
-          data-testid="profile-status-badge"
-          class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-800"
-        >
-          <span class="h-1.5 w-1.5 rounded-full bg-red-600"></span>
-          REJECTED
-        </span>
-      }
+        @if (approvalStatus() === 'PENDING') {
+          <span
+            data-testid="profile-status-badge"
+            class="dt-badge-warning px-3 py-1 font-mono text-[11px]"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-status-warning-dot"></span>
+            PENDING
+          </span>
+        } @else if (approvalStatus() === 'APPROVED') {
+          <span
+            data-testid="profile-status-badge"
+            class="dt-badge-success px-3 py-1 font-mono text-[11px]"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-status-success-dot"></span>
+            APPROVED
+          </span>
+        } @else if (approvalStatus() === 'REJECTED') {
+          <span
+            data-testid="profile-status-badge"
+            class="dt-badge-danger px-3 py-1 font-mono text-[11px]"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-status-danger-dot"></span>
+            REJECTED
+          </span>
+        }
+      </div>
     </div>
 
     @if (approvalStatus() === 'REJECTED') {
       <p class="text-xs text-text-secondary">
-        Resubmission returns status to <strong class="font-semibold text-text-primary">PENDING</strong> review
+        Resubmission returns status to <strong class="font-mono font-semibold text-brand-text">PENDING</strong> review
       </p>
     }
   </div>
@@ -45,10 +48,10 @@
     <div
       role="status"
       data-testid="approval-required-notice"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950"
+      class="dt-alert-info p-4 text-sm"
     >
       <p class="font-semibold">Organizer Approval Required</p>
-      <p class="mt-0.5 text-blue-900">
+      <p class="mt-0.5 text-text-secondary">
         Event creation, ticket sales, and entrance verification require an approved organization profile. Complete your details and legal verification documents below.
       </p>
     </div>
@@ -69,12 +72,12 @@
       <section
         aria-label="First-time organizer onboarding"
         data-testid="onboarding-banner"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-blue-950"
+        class="dt-alert-info p-5"
       >
-        <h2 class="text-sm font-bold text-blue-950">
+        <h2 class="font-headline text-sm font-bold">
           Step 1: Register Your Organization Profile
         </h2>
-        <p class="mt-1 text-sm text-blue-900">
+        <p class="mt-1 text-sm text-text-secondary">
           Fill in your legal business information below and submit to create your organizer application. Once created, upload your commercial registration license or TIN certificate on the right.
         </p>
       </section>
@@ -82,12 +85,12 @@
       <section
         aria-label="Application pending review"
         data-testid="status-banner-pending"
-        class="rounded-xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
+        class="dt-alert-warning p-5"
       >
-        <h2 class="text-sm font-bold text-amber-950">
+        <h2 class="font-headline text-sm font-bold">
           Application Submitted — Awaiting Administrator Verification
         </h2>
-        <p class="mt-1 text-sm text-amber-900">
+        <p class="mt-1 text-sm text-text-secondary">
           Your organization profile and uploaded documents are queued for review. You can still update your details or attach additional supporting documents while your status is PENDING.
         </p>
       </section>
@@ -96,18 +99,18 @@
         role="alert"
         aria-label="Application rejected"
         data-testid="status-banner-rejected"
-        class="rounded-xl border border-red-200 bg-red-50 p-5 text-red-950"
+        class="dt-alert-danger p-5"
       >
         <div class="space-y-2.5">
-          <h2 class="text-sm font-bold text-red-950">
+          <h2 class="font-headline text-sm font-bold">
             Organization Application Rejected — Action Required Before Event Creation
           </h2>
-          <div class="rounded-lg border border-red-200 bg-white/90 px-3.5 py-2.5 text-sm text-red-950">
+          <div class="rounded-md border border-status-danger-border bg-surface-card px-3.5 py-2.5 text-sm text-status-danger-text">
             <span class="font-semibold">Reason:</span>
             {{ profile()?.rejection_reason || 'Please review your submitted information and legal documents.' }}
           </div>
-          <p class="text-xs text-red-900">
-            Uploading or removing documents alone does not resubmit your application. Click <strong>Update &amp; Resubmit for Approval</strong> after making your updates to return your status to PENDING.
+          <p class="text-xs text-text-secondary">
+            Uploading or removing documents alone does not resubmit your application. Click <strong class="text-text-primary">Update &amp; Resubmit for Approval</strong> after making your updates to return your status to PENDING.
           </p>
         </div>
       </section>
@@ -115,12 +118,12 @@
       <section
         aria-label="Application approved"
         data-testid="status-banner-approved"
-        class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
+        class="dt-alert-success p-5"
       >
-        <h2 class="text-sm font-bold text-emerald-950">
+        <h2 class="font-headline text-sm font-bold">
           Organization Verified — Full Event Management Enabled
         </h2>
-        <p class="mt-1 text-sm text-emerald-900">
+        <p class="mt-1 text-sm text-text-secondary">
           Your legal profile and verification documents have been approved. Verified organization records and documents are locked from direct edits.
         </p>
       </section>
@@ -129,9 +132,9 @@
     <!-- 12-Column Responsive Split Workspace (7 cols Profile Form, 5 cols Legal Documents) -->
     <div class="grid grid-cols-12 items-start gap-6">
       <!-- Left Column: Organization Details Form (7 cols) -->
-      <section class="col-span-12 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-7">
-        <div class="mb-5">
-          <h2 class="text-base font-semibold text-text-primary">
+      <section class="dt-card col-span-12 p-6 lg:col-span-7">
+        <div class="mb-5 border-b border-divider pb-4">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             Organization Information
           </h2>
           <p class="mt-0.5 text-xs text-text-secondary">
@@ -146,7 +149,7 @@
         @if (profileSubmitError(); as submitErr) {
           <div
             role="alert"
-            class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+            class="dt-alert-danger mb-4 px-3.5 py-2.5 text-xs font-medium"
           >
             {{ submitErr }}
           </div>
@@ -155,7 +158,7 @@
         @if (profileSuccessBanner(); as successMsg) {
           <div
             role="status"
-            class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900"
+            class="dt-alert-success mb-4 px-3.5 py-2.5 text-xs font-medium"
           >
             {{ successMsg }}
           </div>
@@ -169,9 +172,9 @@
           <div>
             <label
               for="org-name"
-              class="mb-1.5 block text-sm font-medium text-text-primary"
+              class="dt-label mb-1.5"
             >
-              Organization Name <span class="text-red-600">*</span>
+              Organization Name <span class="text-status-danger-text">*</span>
             </label>
             <input
               id="org-name"
@@ -183,13 +186,13 @@
                 profileForm.controls.organization_name.touched
               "
               placeholder="e.g., Abebe Events PLC"
-              class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              class="dt-input"
             />
             @if (
               profileForm.controls.organization_name.invalid &&
               profileForm.controls.organization_name.touched
             ) {
-              <p class="mt-1 text-xs text-red-700">
+              <p class="mt-1 text-xs text-status-danger-text">
                 Organization name is required (2–200 characters).
               </p>
             }
@@ -199,7 +202,7 @@
             <div>
               <label
                 for="org-type"
-                class="mb-1.5 block text-sm font-medium text-text-primary"
+                class="dt-label mb-1.5"
               >
                 Organization Type
               </label>
@@ -208,14 +211,14 @@
                 type="text"
                 formControlName="organization_type"
                 placeholder="e.g., PLC, Sole Proprietorship, NGO"
-                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+                class="dt-input"
               />
             </div>
 
             <div>
               <label
                 for="reg-number"
-                class="mb-1.5 block text-sm font-medium text-text-primary"
+                class="dt-label mb-1.5"
               >
                 Registration Number
               </label>
@@ -224,7 +227,7 @@
                 type="text"
                 formControlName="registration_number"
                 placeholder="e.g., ET-AA-CR-2026-88412"
-                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 font-mono text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+                class="dt-input font-mono"
               />
             </div>
           </div>
@@ -233,9 +236,9 @@
             <div>
               <label
                 for="contact-email"
-                class="mb-1.5 block text-sm font-medium text-text-primary"
+                class="dt-label mb-1.5"
               >
-                Contact Email <span class="text-red-600">*</span>
+                Contact Email <span class="text-status-danger-text">*</span>
               </label>
               <input
                 id="contact-email"
@@ -247,13 +250,13 @@
                   profileForm.controls.contact_email.touched
                 "
                 placeholder="info@organization.et"
-                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+                class="dt-input"
               />
               @if (
                 profileForm.controls.contact_email.invalid &&
                 profileForm.controls.contact_email.touched
               ) {
-                <p class="mt-1 text-xs text-red-700">
+                <p class="mt-1 text-xs text-status-danger-text">
                   Enter a valid organization contact email address.
                 </p>
               }
@@ -262,9 +265,9 @@
             <div>
               <label
                 for="contact-phone"
-                class="mb-1.5 block text-sm font-medium text-text-primary"
+                class="dt-label mb-1.5"
               >
-                Contact Phone <span class="text-red-600">*</span>
+                Contact Phone <span class="text-status-danger-text">*</span>
               </label>
               <input
                 id="contact-phone"
@@ -276,13 +279,13 @@
                   profileForm.controls.contact_phone.touched
                 "
                 placeholder="+251 911 456 789"
-                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+                class="dt-input"
               />
               @if (
                 profileForm.controls.contact_phone.invalid &&
                 profileForm.controls.contact_phone.touched
               ) {
-                <p class="mt-1 text-xs text-red-700">
+                <p class="mt-1 text-xs text-status-danger-text">
                   Contact phone is required (5–30 characters).
                 </p>
               }
@@ -292,7 +295,7 @@
           <div>
             <label
               for="business-address"
-              class="mb-1.5 block text-sm font-medium text-text-primary"
+              class="dt-label mb-1.5"
             >
               Business Address
             </label>
@@ -301,7 +304,7 @@
               type="text"
               formControlName="address"
               placeholder="Bole Sub-City, Woreda 03, Addis Ababa, Ethiopia"
-              class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none disabled:bg-slate-50 disabled:text-text-secondary"
+              class="dt-input"
             />
           </div>
 
@@ -311,7 +314,7 @@
                 type="submit"
                 [disabled]="savingProfile()"
                 data-testid="submit-profile-btn"
-                class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-brand-action px-5 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-primary h-10 px-5 text-sm"
               >
                 @if (savingProfile()) {
                   <span>Saving...</span>
@@ -329,12 +332,12 @@
       </section>
 
       <!-- Right Column: Legal & Supporting Documents (5 cols) -->
-      <section class="col-span-12 space-y-5 rounded-xl border border-border-subtle bg-white p-6 shadow-xs lg:col-span-5">
-        <div>
-          <h2 class="text-base font-semibold text-text-primary">
+      <section class="dt-card col-span-12 space-y-5 p-6 lg:col-span-5">
+        <div class="border-b border-divider pb-4">
+          <h2 class="font-headline text-base font-semibold text-text-primary">
             Legal &amp; Supporting Documents
           </h2>
-          <p class="mt-0.5 text-xs text-text-secondary">
+          <p class="mt-0.5 font-mono text-[11px] text-text-muted">
             Accepted formats: PDF, JPEG, PNG · Max 10 MB per file.
           </p>
         </div>
@@ -343,7 +346,7 @@
           <div
             role="alert"
             data-testid="upload-error-banner"
-            class="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800"
+            class="dt-alert-danger px-3.5 py-2.5 text-xs font-medium"
           >
             {{ upErr }}
           </div>
@@ -352,7 +355,7 @@
         @if (isOnboardingMode()) {
           <div
             data-testid="upload-onboarding-hint"
-            class="rounded-xl border border-dashed border-border-strong bg-slate-50 p-4 text-xs text-text-secondary"
+            class="rounded-md border border-dashed border-border-strong bg-surface-elevated p-4 text-xs text-text-secondary"
           >
             Create your organization profile on the left first to enable private legal document uploads.
           </div>
@@ -361,7 +364,7 @@
             <div>
               <label
                 for="doc-type"
-                class="mb-1.5 block text-xs font-medium text-text-secondary"
+                class="dt-label mb-1.5"
               >
                 Document Type
               </label>
@@ -369,7 +372,7 @@
                 id="doc-type"
                 [value]="selectedDocumentType()"
                 (change)="onDocumentTypeChange($any($event.target).value)"
-                class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+                class="dt-input"
               >
                 @for (docType of documentTypes; track docType) {
                   <option [value]="docType">{{ docType }}</option>
@@ -382,11 +385,11 @@
               (dragover)="onDragOver($event)"
               (dragleave)="onDragLeave($event)"
               (drop)="onFileDropped($event)"
-              [class.border-brand-action]="isDraggingOver()"
-              [class.bg-brand-tint]="isDraggingOver()"
-              class="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-strong bg-bg-canvas p-5 text-center transition hover:bg-slate-100/70"
+              [class.!border-brand-action]="isDraggingOver()"
+              [class.!bg-brand-tint]="isDraggingOver()"
+              class="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border-strong bg-surface-elevated p-5 text-center transition hover:border-brand-action/60"
             >
-              <div class="mb-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-brand-tint text-brand-action">
+              <div class="mb-2.5 flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle bg-surface-card text-brand-text">
                 <svg
                   class="h-5 w-5"
                   viewBox="0 0 24 24"
@@ -401,10 +404,10 @@
                   <path d="m16 16-4-4-4 4" />
                 </svg>
               </div>
-              <span class="text-sm font-semibold text-brand-action">
+              <span class="text-sm font-semibold text-brand-text">
                 {{ uploadingDoc() ? 'Uploading document...' : 'Choose File or Drag & Drop' }}
               </span>
-              <span class="mt-1 text-xs text-text-muted">
+              <span class="mt-1 font-mono text-[11px] text-text-muted">
                 PDF, JPEG, or PNG up to 10 MB
               </span>
               <input
@@ -422,10 +425,10 @@
         <!-- Uploaded Documents List -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold tracking-wider text-text-muted uppercase">
+            <h3 class="dt-label">
               Uploaded Documents
             </h3>
-            <span class="text-xs text-text-secondary tabular-nums">
+            <span class="font-mono text-xs text-text-secondary tabular-nums">
               {{ documents().length }} {{ documents().length === 1 ? 'file' : 'files' }}
             </span>
           </div>
@@ -438,12 +441,12 @@
           } @else {
             <ul
               data-testid="uploaded-documents-list"
-              class="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-white"
+              class="divide-y divide-divider overflow-hidden rounded-md border border-border-subtle bg-surface-elevated"
             >
               @for (doc of documents(); track doc.id) {
-                <li class="flex items-start justify-between gap-3 p-3.5 transition hover:bg-slate-50/70">
+                <li class="flex items-start justify-between gap-3 p-3.5 transition hover:bg-surface-subtle">
                   <div class="flex min-w-0 items-start gap-3">
-                    <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-tint text-brand-action">
+                    <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-surface-card text-brand-text">
                       <svg
                         class="h-4 w-4"
                         viewBox="0 0 24 24"
@@ -464,7 +467,7 @@
                       <p class="mt-0.5 text-xs text-text-secondary">
                         {{ doc.document_type }}
                       </p>
-                      <p class="mt-0.5 text-[11px] text-text-muted tabular-nums">
+                      <p class="mt-0.5 font-mono text-[11px] text-text-muted tabular-nums">
                         {{ formatFileSize(doc.file_size) }} · Uploaded
                         {{ doc.uploaded_at | date: 'MMM d, y' }}
                       </p>
@@ -478,7 +481,7 @@
                       [disabled]="downloadingDocId() === doc.id"
                       [attr.aria-label]="'Download ' + doc.file_name"
                       title="Download document"
-                      class="rounded-lg p-1.5 text-text-secondary transition hover:bg-brand-tint hover:text-brand-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+                      class="rounded-md p-1.5 text-text-secondary transition hover:bg-surface-card hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
                     >
                       <svg
                         class="h-4 w-4"
@@ -502,7 +505,7 @@
                         [disabled]="deletingDocId() === doc.id"
                         [attr.aria-label]="'Delete ' + doc.file_name"
                         title="Delete document"
-                        class="rounded-lg p-1.5 text-text-secondary transition hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50"
+                        class="rounded-md p-1.5 text-text-secondary transition hover:bg-status-danger-bg hover:text-status-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:opacity-50"
                       >
                         <svg
                           class="h-4 w-4"

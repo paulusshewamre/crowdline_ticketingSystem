@@ -151,4 +151,26 @@ describe('App Navigation Shell', () => {
 
     expect(host.querySelector('#mobile-nav-drawer')).toBeNull();
   });
+
+  it('renders global theme toggle in navigation shell and toggles Light/Dark root state without reload', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const toggleBtn = host.querySelector(
+      '[data-testid="theme-toggle-btn"]',
+    ) as HTMLButtonElement;
+    expect(toggleBtn).toBeTruthy();
+
+    const initialDark = document.documentElement.classList.contains('dark');
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(document.documentElement.classList.contains('dark')).toBe(
+      !initialDark,
+    );
+    expect(document.documentElement.getAttribute('data-theme')).toBe(
+      !initialDark ? 'dark' : 'light',
+    );
+  });
 });

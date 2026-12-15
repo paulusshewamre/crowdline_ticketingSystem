@@ -1,7 +1,7 @@
 <div (keydown)="onDocumentKeydown($event)">
   <a
     href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-brand-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:shadow-lg"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand-action focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-inverse focus:shadow-lg"
   >
     Skip to main content
   </a>
@@ -10,7 +10,7 @@
     <div
       role="progressbar"
       aria-label="Loading application data"
-      class="fixed top-0 right-0 left-0 z-50 h-0.5 overflow-hidden bg-brand-tint"
+      class="fixed top-0 right-0 left-0 z-50 h-0.5 overflow-hidden bg-surface-elevated"
     >
       <div class="h-full w-1/2 animate-pulse bg-brand-action"></div>
     </div>
@@ -25,25 +25,25 @@
           [attr.role]="toast.severity === 'error' ? 'alert' : 'status'"
           [attr.aria-live]="toast.severity === 'error' ? 'assertive' : 'polite'"
           aria-atomic="true"
-          class="flex items-start justify-between gap-3 rounded-xl border p-4 shadow-lg"
-          [class.border-red-200]="toast.severity === 'error'"
-          [class.bg-red-50]="toast.severity === 'error'"
-          [class.text-red-900]="toast.severity === 'error'"
-          [class.border-amber-200]="toast.severity === 'warning'"
-          [class.bg-amber-50]="toast.severity === 'warning'"
-          [class.text-amber-900]="toast.severity === 'warning'"
-          [class.border-emerald-200]="toast.severity === 'success'"
-          [class.bg-emerald-50]="toast.severity === 'success'"
-          [class.text-emerald-900]="toast.severity === 'success'"
-          [class.border-blue-200]="toast.severity === 'info'"
-          [class.bg-blue-50]="toast.severity === 'info'"
-          [class.text-blue-900]="toast.severity === 'info'"
+          class="flex items-start justify-between gap-3 rounded-lg border p-4 shadow-xl backdrop-blur-sm"
+          [class.border-status-danger-border]="toast.severity === 'error'"
+          [class.bg-status-danger-bg]="toast.severity === 'error'"
+          [class.text-status-danger-text]="toast.severity === 'error'"
+          [class.border-status-warning-border]="toast.severity === 'warning'"
+          [class.bg-status-warning-bg]="toast.severity === 'warning'"
+          [class.text-status-warning-text]="toast.severity === 'warning'"
+          [class.border-status-success-border]="toast.severity === 'success'"
+          [class.bg-status-success-bg]="toast.severity === 'success'"
+          [class.text-status-success-text]="toast.severity === 'success'"
+          [class.border-status-info-border]="toast.severity === 'info'"
+          [class.bg-status-info-bg]="toast.severity === 'info'"
+          [class.text-status-info-text]="toast.severity === 'info'"
         >
           <div class="min-w-0 flex-1 text-xs">
             <p class="font-semibold">{{ toast.title }}</p>
             <p class="mt-0.5 leading-relaxed opacity-90">{{ toast.message }}</p>
             @if (toast.requestId) {
-              <p class="mt-1 font-mono text-[11px] opacity-75">
+              <p class="mt-1.5 font-mono text-[11px] opacity-75">
                 Request ID: {{ toast.requestId }}
               </p>
             }
@@ -52,7 +52,7 @@
             type="button"
             (click)="notificationService.dismiss(toast.id)"
             aria-label="Dismiss notification"
-            class="rounded-md p-1 opacity-70 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            class="rounded p-1 opacity-70 transition hover:bg-surface-hover/50 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18 6 6 18" />
@@ -69,55 +69,98 @@
       <router-outlet />
     </div>
   } @else if (isWorkspaceShell()) {
-    <div class="min-h-screen bg-bg-canvas lg:flex">
-      <!-- Persistent Desktop Sidebar (260px) -->
+    <!-- Stationary Viewport-Height Sidebar + Independent Main Content Scroll Shell -->
+    <div class="min-h-screen bg-bg-canvas lg:flex lg:h-screen lg:overflow-hidden">
+      <!-- Persistent Desktop Sidebar (260px, stationary, independent vertical scroll) -->
       <aside
         aria-label="Portal navigation"
-        class="hidden w-[260px] shrink-0 flex-col border-r border-border-subtle bg-surface-sidebar lg:flex"
+        class="hidden lg:flex lg:h-screen lg:w-[260px] lg:shrink-0 lg:flex-col border-r border-border-subtle bg-surface-sidebar"
       >
-        <div class="flex h-16 items-center justify-between border-b border-border-subtle px-5">
+        <!-- Brand Header (64px) -->
+        <div class="flex h-16 shrink-0 items-center justify-between border-b border-border-subtle px-5">
           <a
             routerLink="/events"
-            class="flex items-center gap-2.5 rounded-lg text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            class="flex items-center gap-2.5 rounded-md text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
           >
-            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold tracking-wider text-white">
+            <span class="flex h-7 w-7 items-center justify-center rounded bg-brand-action font-headline text-xs font-extrabold tracking-tight text-text-inverse">
               DT
             </span>
-            <span class="text-base font-bold tracking-tight">DAFTECH</span>
+            <span class="font-headline text-base font-bold tracking-tight">DAFTECH</span>
           </a>
           <span
-            class="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
-            [class.border-indigo-200]="isAdminShell()"
-            [class.bg-indigo-50]="isAdminShell()"
-            [class.text-indigo-800]="isAdminShell()"
-            [class.border-teal-200]="isOrganizerShell()"
-            [class.bg-teal-50]="isOrganizerShell()"
-            [class.text-teal-800]="isOrganizerShell()"
+            class="rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider"
+            [class.border-border-strong]="isAdminShell()"
+            [class.bg-surface-elevated]="isAdminShell()"
+            [class.text-brand-text]="isAdminShell()"
+            [class.border-status-success-border]="isOrganizerShell()"
+            [class.bg-status-success-bg]="isOrganizerShell()"
+            [class.text-status-success-text]="isOrganizerShell()"
           >
             {{ isAdminShell() ? 'Admin' : 'Organizer' }}
           </span>
         </div>
 
-        <nav aria-label="Workspace menu" class="flex-1 space-y-1 px-3 py-4">
+        <!-- Independent Sidebar Scroll Container -->
+        <nav aria-label="Workspace menu" class="flex-1 space-y-1 overflow-y-auto px-3 py-4">
           @for (
             item of isAdminShell() ? adminNavItems : organizerNavItems;
             track item.route
           ) {
             <a
               [routerLink]="item.route"
-              routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+              routerLinkActive="bg-surface-elevated text-brand-text font-semibold border-l-2 border-brand-action"
               [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
               [attr.title]="
                 isNavItemLocked(item)
                   ? 'Your organization must be approved before accessing this section'
                   : null
               "
-              class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
-              [class.opacity-65]="isNavItemLocked(item)"
+              class="group flex items-center justify-between rounded-md px-3 py-2 text-[13px] font-medium text-text-secondary transition-colors hover:bg-surface-elevated/70 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              [class.opacity-55]="isNavItemLocked(item)"
             >
-              <span>{{ item.label }}</span>
+              <span class="flex min-w-0 items-center gap-2.5">
+                @switch (item.icon) {
+                  @case ('dashboard') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+                  }
+                  @case ('users') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  }
+                  @case ('organizers') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  }
+                  @case ('events') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                  }
+                  @case ('transactions') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                  }
+                  @case ('commissions') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                  }
+                  @case ('reports') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                  }
+                  @case ('audit') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  }
+                  @case ('sales') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                  }
+                  @case ('verify') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="m9 12 2 2 4-4"/></svg>
+                  }
+                  @case ('profile') {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  }
+                  @default {
+                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                  }
+                }
+                <span class="truncate">{{ item.label }}</span>
+              </span>
               @if (isNavItemLocked(item)) {
-                <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                <span class="rounded border border-status-warning-border bg-status-warning-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-status-warning-text">
                   Locked
                 </span>
               } @else if (
@@ -125,7 +168,7 @@
               ) {
                 <span
                   data-testid="sidebar-unread-badge"
-                  class="rounded-full bg-brand-action px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums"
+                  class="rounded-full bg-brand-action px-2 py-0.5 font-mono text-[11px] font-bold text-text-inverse tabular-nums"
                 >
                   {{ unreadBadgeLabel() }}
                 </span>
@@ -133,6 +176,17 @@
             </a>
           }
         </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="flex shrink-0 items-center justify-between border-t border-border-subtle px-5 py-3.5">
+          <span class="font-mono text-[11px] tracking-wider text-text-muted uppercase">
+            CURRENCY: ETB
+          </span>
+          <span
+            class="h-2 w-2 rounded-full bg-status-success-dot"
+            title="Platform operational"
+          ></span>
+        </div>
       </aside>
 
       <!-- Mobile Workspace Drawer (< 1024px) -->
@@ -141,7 +195,7 @@
           <div
             aria-hidden="true"
             (click)="closeMenus(true)"
-            class="fixed inset-0 bg-slate-900/50"
+            class="fixed inset-0 bg-backdrop backdrop-blur-[1px]"
           ></div>
           <div
             #mobileDrawer
@@ -151,17 +205,22 @@
             aria-label="Portal navigation drawer"
             tabindex="-1"
             (keydown)="onDrawerKeydown($event)"
-            class="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl focus:outline-none"
+            class="relative z-10 flex w-72 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-sidebar shadow-2xl focus:outline-none"
           >
-            <div class="flex h-16 items-center justify-between border-b border-border-subtle px-5">
-              <span class="text-base font-bold text-brand-primary">
-                DAFTECH {{ isAdminShell() ? 'Admin' : 'Organizer' }}
-              </span>
+            <div class="flex h-16 shrink-0 items-center justify-between border-b border-border-subtle px-5">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-7 w-7 items-center justify-center rounded bg-brand-action font-headline text-xs font-extrabold text-text-inverse">
+                  DT
+                </span>
+                <span class="font-headline text-base font-bold text-text-primary">
+                  DAFTECH {{ isAdminShell() ? 'Admin' : 'Organizer' }}
+                </span>
+              </div>
               <button
                 type="button"
                 (click)="closeMenus(true)"
                 aria-label="Close navigation drawer"
-                class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                class="rounded-md p-1.5 text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M18 6 6 18" />
@@ -178,21 +237,21 @@
                 <a
                   [routerLink]="item.route"
                   (click)="closeMenus(false)"
-                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
+                  routerLinkActive="bg-surface-elevated text-brand-text font-semibold border-l-2 border-brand-action"
                   [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-                  class="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
-                  [class.opacity-65]="isNavItemLocked(item)"
+                  class="flex items-center justify-between rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated/70 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  [class.opacity-55]="isNavItemLocked(item)"
                 >
                   <span>{{ item.label }}</span>
                   @if (isNavItemLocked(item)) {
-                    <span class="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                    <span class="rounded border border-status-warning-border bg-status-warning-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-status-warning-text">
                       Locked
                     </span>
                   } @else if (
                     isNotificationsNavItem(item) &&
                     notificationCenter.hasUnread()
                   ) {
-                    <span class="rounded-full bg-brand-action px-2 py-0.5 text-[11px] font-semibold text-white tabular-nums">
+                    <span class="rounded-full bg-brand-action px-2 py-0.5 font-mono text-[11px] font-bold text-text-inverse tabular-nums">
                       {{ unreadBadgeLabel() }}
                     </span>
                   }
@@ -203,8 +262,9 @@
         </div>
       }
 
-      <div class="flex min-w-0 flex-1 flex-col">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border-subtle bg-white px-4 sm:px-6">
+      <!-- Main Workspace Column (Independent Scroll Container on Desktop) -->
+      <div class="flex min-w-0 flex-1 flex-col lg:h-screen lg:overflow-hidden">
+        <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border-subtle bg-surface-sidebar px-4 sm:px-6 lg:static">
           <div class="flex items-center gap-3">
             <button
               type="button"
@@ -212,7 +272,7 @@
               [attr.aria-expanded]="mobileMenuOpen()"
               aria-controls="mobile-nav-drawer"
               aria-label="Open portal navigation"
-              class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action lg:hidden"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-surface-elevated text-text-secondary hover:border-border-strong hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action lg:hidden"
             >
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="4" x2="20" y1="12" y2="12" />
@@ -220,25 +280,33 @@
                 <line x1="4" x2="20" y1="18" y2="18" />
               </svg>
             </button>
-            <span class="text-sm font-semibold text-text-primary">
-              {{ isAdminShell() ? 'Admin Console' : 'Organizer Studio' }}
-            </span>
+            <div class="flex items-center gap-2 text-[13px]">
+              <span class="font-medium text-text-secondary">
+                {{ isAdminShell() ? 'Admin Console' : 'Organizer Studio' }}
+              </span>
+              <span class="text-text-muted">/</span>
+              <span class="font-semibold text-text-primary">
+                {{ workspaceSectionLabel() }}
+              </span>
+            </div>
           </div>
 
           <div class="flex items-center gap-2 sm:gap-3">
+            <app-theme-toggle />
+
             <a
               [routerLink]="notificationsRoute()"
               [attr.aria-label]="notificationsAriaLabel()"
-              class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              class="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-surface-elevated text-text-secondary transition hover:border-border-strong hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
-              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                 <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
               </svg>
               @if (notificationCenter.hasUnread()) {
                 <span
                   data-testid="unread-notifications-badge"
-                  class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                  class="absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-action px-1 font-mono text-[10px] font-bold text-text-inverse tabular-nums"
                 >
                   {{ unreadBadgeLabel() }}
                 </span>
@@ -250,22 +318,28 @@
                 type="button"
                 (click)="toggleAccountMenu()"
                 [attr.aria-expanded]="accountMenuOpen()"
-                class="flex items-center gap-2 rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+                class="flex items-center gap-2.5 rounded-md border border-border-subtle bg-surface-elevated py-1 pr-2.5 pl-1.5 text-xs font-medium text-text-primary transition hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
-                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary text-xs font-semibold text-white">
+                <span class="flex h-7 w-7 items-center justify-center rounded bg-brand-action font-mono text-xs font-bold text-text-inverse">
                   {{ userInitials() }}
                 </span>
                 <span class="hidden max-w-36 truncate sm:inline">
                   {{ authService.currentUser()?.full_name }}
                 </span>
+                <span class="hidden font-mono text-[10px] text-brand-text uppercase sm:inline">
+                  {{ authService.userRole() }}
+                </span>
+                <svg class="h-3.5 w-3.5 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
 
               @if (accountMenuOpen()) {
                 <div
                   role="menu"
-                  class="absolute right-0 mt-2 w-52 rounded-lg border border-border-subtle bg-white py-1 shadow-lg"
+                  class="absolute right-0 z-40 mt-2 w-56 rounded-lg border border-border-strong bg-surface-card py-1.5 shadow-2xl"
                 >
-                  <div class="border-b border-divider px-3 py-2 text-xs">
+                  <div class="border-b border-divider px-3.5 py-2 text-xs">
                     <p class="truncate font-semibold text-text-primary">
                       {{ authService.currentUser()?.full_name }}
                     </p>
@@ -277,15 +351,15 @@
                     [routerLink]="profileRoute()"
                     (click)="closeMenus(false)"
                     role="menuitem"
-                    class="block px-3 py-2 text-sm text-text-secondary hover:bg-slate-50 hover:text-text-primary"
+                    class="block px-3.5 py-2 text-xs font-medium text-text-secondary transition hover:bg-surface-elevated hover:text-text-primary"
                   >
-                    Account Profile & Password
+                    Account Profile &amp; Password
                   </a>
                   <button
                     type="button"
                     (click)="handleLogout()"
                     role="menuitem"
-                    class="block w-full px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                    class="block w-full px-3.5 py-2 text-left text-xs font-semibold text-status-danger-text transition hover:bg-status-danger-bg"
                   >
                     Sign Out
                   </button>
@@ -295,33 +369,38 @@
           </div>
         </header>
 
-        <main id="main-content" class="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
-          <router-outlet />
+        <main
+          id="main-content"
+          class="flex-1 bg-bg-canvas lg:overflow-y-auto lg:overflow-x-hidden"
+        >
+          <div class="mx-auto w-full max-w-[1440px] p-4 sm:p-6">
+            <router-outlet />
+          </div>
         </main>
       </div>
     </div>
   } @else {
     <!-- Public & Customer Portal Shell -->
     <div class="flex min-h-screen flex-col bg-bg-canvas">
-      <header class="sticky top-0 z-30 border-b border-border-subtle bg-white">
+      <header class="sticky top-0 z-30 border-b border-border-subtle bg-surface-sidebar">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div class="flex items-center gap-6">
+          <div class="flex items-center gap-7">
             <a
               routerLink="/events"
               (click)="closeMenus(false)"
-              class="flex items-center gap-2.5 rounded-lg text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              class="flex items-center gap-2.5 rounded-md text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
-              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-primary text-xs font-bold tracking-wider text-white">
+              <span class="flex h-8 w-8 items-center justify-center rounded bg-brand-action font-headline text-sm font-extrabold tracking-tight text-text-inverse">
                 DT
               </span>
-              <span class="text-lg font-bold tracking-tight">DAFTECH</span>
+              <span class="font-headline text-lg font-bold tracking-tight">DAFTECH</span>
             </a>
 
-            <nav aria-label="Primary navigation" class="hidden items-center gap-1 lg:flex">
+            <nav aria-label="Primary navigation" class="hidden items-center gap-5 lg:flex">
               <a
                 routerLink="/events"
-                routerLinkActive="bg-brand-tint text-brand-action font-semibold"
-                class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                routerLinkActive="border-b-2 border-brand-action text-brand-text font-semibold"
+                class="py-5 text-sm font-medium text-text-secondary transition hover:text-text-primary"
               >
                 Browse Events
               </a>
@@ -329,15 +408,15 @@
               @if (authService.isCustomer()) {
                 <a
                   routerLink="/customer/orders"
-                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
-                  class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                  routerLinkActive="border-b-2 border-brand-action text-brand-text font-semibold"
+                  class="py-5 text-sm font-medium text-text-secondary transition hover:text-text-primary"
                 >
                   My Orders
                 </a>
                 <a
                   routerLink="/customer/tickets"
-                  routerLinkActive="bg-brand-tint text-brand-action font-semibold"
-                  class="rounded-lg px-3 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                  routerLinkActive="border-b-2 border-brand-action text-brand-text font-semibold"
+                  class="py-5 text-sm font-medium text-text-secondary transition hover:text-text-primary"
                 >
                   My Tickets
                 </a>
@@ -346,16 +425,18 @@
           </div>
 
           <div class="hidden items-center gap-3 lg:flex">
+            <app-theme-toggle />
+
             @if (!authService.isAuthenticated()) {
               <a
                 routerLink="/auth/login"
-                class="rounded-lg px-3.5 py-2 text-sm font-medium text-text-secondary transition hover:bg-slate-100 hover:text-text-primary"
+                class="dt-btn-outline h-9 px-3.5 text-sm"
               >
                 Sign In
               </a>
               <a
                 routerLink="/auth/register"
-                class="rounded-lg bg-brand-action px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-action-hover"
+                class="dt-btn-primary h-9 px-4 text-sm"
               >
                 Create Account
               </a>
@@ -363,7 +444,7 @@
               @if (authService.isAdmin() || authService.isOrganizer()) {
                 <a
                   [routerLink]="portalHomeRoute()"
-                  class="rounded-lg border border-border-strong bg-white px-3.5 py-2 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+                  class="dt-btn-secondary h-9 px-3.5 text-xs"
                 >
                   {{ authService.isAdmin() ? 'Go to Admin Portal' : 'Go to Organizer Portal' }}
                 </a>
@@ -372,16 +453,16 @@
               <a
                 [routerLink]="notificationsRoute()"
                 [attr.aria-label]="notificationsAriaLabel()"
-                class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                class="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-surface-elevated text-text-secondary transition hover:border-border-strong hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
               >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                 </svg>
                 @if (notificationCenter.hasUnread()) {
                   <span
                     data-testid="unread-notifications-badge"
-                    class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums"
+                    class="absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-action px-1 font-mono text-[10px] font-bold text-text-inverse tabular-nums"
                   >
                     {{ unreadBadgeLabel() }}
                   </span>
@@ -393,12 +474,12 @@
                   type="button"
                   (click)="toggleAccountMenu()"
                   [attr.aria-expanded]="accountMenuOpen()"
-                  class="flex items-center gap-2 rounded-lg border border-border-subtle bg-white px-2.5 py-1.5 text-sm font-medium text-text-primary transition hover:bg-slate-50"
+                  class="flex items-center gap-2 rounded-md border border-border-subtle bg-surface-elevated py-1 pr-2.5 pl-1.5 text-sm font-medium text-text-primary transition hover:border-border-strong"
                 >
-                  <span class="flex h-7 w-7 items-center justify-center rounded-full bg-brand-primary text-xs font-semibold text-white">
+                  <span class="flex h-7 w-7 items-center justify-center rounded bg-brand-action font-mono text-xs font-bold text-text-inverse">
                     {{ userInitials() }}
                   </span>
-                  <span class="max-w-36 truncate">
+                  <span class="max-w-36 truncate text-xs font-medium">
                     {{ authService.currentUser()?.full_name }}
                   </span>
                 </button>
@@ -406,9 +487,9 @@
                 @if (accountMenuOpen()) {
                   <div
                     role="menu"
-                    class="absolute right-0 mt-2 w-52 rounded-lg border border-border-subtle bg-white py-1 shadow-lg"
+                    class="absolute right-0 z-40 mt-2 w-56 rounded-lg border border-border-strong bg-surface-card py-1.5 shadow-2xl"
                   >
-                    <div class="border-b border-divider px-3 py-2 text-xs">
+                    <div class="border-b border-divider px-3.5 py-2 text-xs">
                       <p class="truncate font-semibold text-text-primary">
                         {{ authService.currentUser()?.full_name }}
                       </p>
@@ -420,15 +501,15 @@
                       [routerLink]="profileRoute()"
                       (click)="closeMenus(false)"
                       role="menuitem"
-                      class="block px-3 py-2 text-sm text-text-secondary hover:bg-slate-50 hover:text-text-primary"
+                      class="block px-3.5 py-2 text-xs font-medium text-text-secondary transition hover:bg-surface-elevated hover:text-text-primary"
                     >
-                      Profile & Security
+                      Profile &amp; Security
                     </a>
                     <button
                       type="button"
                       (click)="handleLogout()"
                       role="menuitem"
-                      class="block w-full px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50"
+                      class="block w-full px-3.5 py-2 text-left text-xs font-semibold text-status-danger-text transition hover:bg-status-danger-bg"
                     >
                       Sign Out
                     </button>
@@ -440,18 +521,19 @@
 
           <!-- Mobile Controls (< 1024px) -->
           <div class="flex items-center gap-2 lg:hidden">
+            <app-theme-toggle [compact]="true" />
             @if (authService.isAuthenticated()) {
               <a
                 [routerLink]="notificationsRoute()"
                 [attr.aria-label]="notificationsAriaLabel()"
-                class="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-secondary hover:bg-slate-100"
+                class="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-surface-elevated text-text-secondary hover:text-text-primary"
               >
-                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
                   <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
                 </svg>
                 @if (notificationCenter.hasUnread()) {
-                  <span class="absolute top-1 right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                  <span class="absolute -top-1.5 -right-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-action px-1 font-mono text-[10px] font-bold text-text-inverse tabular-nums">
                     {{ unreadBadgeLabel() }}
                   </span>
                 }
@@ -463,7 +545,7 @@
               [attr.aria-expanded]="mobileMenuOpen()"
               aria-controls="mobile-nav-drawer"
               aria-label="Toggle navigation menu"
-              class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border-subtle text-text-secondary hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border-subtle bg-surface-elevated text-text-secondary hover:border-border-strong hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
             >
               <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="4" x2="20" y1="12" y2="12" />
@@ -480,7 +562,7 @@
             <div
               aria-hidden="true"
               (click)="closeMenus(true)"
-              class="fixed inset-0 bg-slate-900/50"
+              class="fixed inset-0 bg-backdrop backdrop-blur-[1px]"
             ></div>
             <div
               #mobileDrawer
@@ -490,15 +572,15 @@
               aria-label="Primary navigation drawer"
               tabindex="-1"
               (keydown)="onDrawerKeydown($event)"
-              class="relative z-10 flex w-72 max-w-[85vw] flex-col bg-white shadow-xl focus:outline-none"
+              class="relative z-10 flex w-72 max-w-[85vw] flex-col border-l border-border-subtle bg-surface-sidebar shadow-2xl focus:outline-none"
             >
-              <div class="flex h-16 items-center justify-between border-b border-border-subtle px-4">
-                <span class="text-base font-bold text-brand-primary">Menu</span>
+              <div class="flex h-16 shrink-0 items-center justify-between border-b border-border-subtle px-4">
+                <span class="font-headline text-base font-bold text-text-primary">Menu</span>
                 <button
                   type="button"
                   (click)="closeMenus(true)"
                   aria-label="Close navigation menu"
-                  class="rounded-lg p-1.5 text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  class="rounded-md p-1.5 text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                 >
                   <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M18 6 6 18" />
@@ -506,11 +588,11 @@
                   </svg>
                 </button>
               </div>
-              <nav aria-label="Mobile primary navigation" class="flex flex-1 flex-col space-y-1 p-4">
+              <nav aria-label="Mobile primary navigation" class="flex flex-1 flex-col space-y-1 overflow-y-auto p-4">
                 <a
                   routerLink="/events"
                   (click)="closeMenus(false)"
-                  class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                  class="rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                 >
                   Browse Events
                 </a>
@@ -519,14 +601,14 @@
                   <a
                     routerLink="/auth/login"
                     (click)="closeMenus(false)"
-                    class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    class="rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                   >
                     Sign In
                   </a>
                   <a
                     routerLink="/auth/register"
                     (click)="closeMenus(false)"
-                    class="mt-2 rounded-lg bg-brand-action px-3 py-2.5 text-center text-sm font-medium text-white hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    class="dt-btn-primary mt-2 py-2.5 text-center text-sm"
                   >
                     Create Account
                   </a>
@@ -535,14 +617,14 @@
                     <a
                       routerLink="/customer/orders"
                       (click)="closeMenus(false)"
-                      class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                      class="rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                     >
                       My Orders
                     </a>
                     <a
                       routerLink="/customer/tickets"
                       (click)="closeMenus(false)"
-                      class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                      class="rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                     >
                       My Tickets
                     </a>
@@ -550,7 +632,7 @@
                     <a
                       [routerLink]="portalHomeRoute()"
                       (click)="closeMenus(false)"
-                      class="rounded-lg px-3 py-2.5 text-sm font-semibold text-brand-action hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                      class="rounded-md px-3 py-2.5 text-sm font-semibold text-brand-text hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                     >
                       {{ authService.isAdmin() ? 'Go to Admin Portal' : 'Go to Organizer Portal' }}
                     </a>
@@ -558,14 +640,14 @@
                   <a
                     [routerLink]="profileRoute()"
                     (click)="closeMenus(false)"
-                    class="rounded-lg px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    class="rounded-md px-3 py-2.5 text-sm font-medium text-text-secondary hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                   >
-                    Profile & Security
+                    Profile &amp; Security
                   </a>
                   <button
                     type="button"
                     (click)="handleLogout()"
-                    class="rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                    class="rounded-md px-3 py-2.5 text-left text-sm font-medium text-status-danger-text hover:bg-status-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                   >
                     Sign Out
                   </button>

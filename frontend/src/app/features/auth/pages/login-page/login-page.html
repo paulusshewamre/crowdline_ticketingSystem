@@ -1,10 +1,10 @@
-<div class="flex min-h-screen flex-col">
-  <!-- Minimal Auth Top Header (Stitch auth-login.html) -->
-  <header class="border-b border-border-subtle bg-bg-canvas">
+<div class="flex min-h-screen flex-col bg-bg-auth">
+  <!-- Minimal Auth Top Header -->
+  <header class="border-b border-border-subtle bg-surface-sidebar">
     <div class="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 md:px-8">
       <a
         routerLink="/events"
-        class="inline-flex items-center gap-2 rounded-lg text-sm font-medium text-text-secondary transition hover:text-brand-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+        class="inline-flex items-center gap-2 rounded-md text-sm font-medium text-text-secondary transition hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
       >
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="m12 19-7-7 7-7" />
@@ -12,10 +12,11 @@
         </svg>
         <span>Back to Public Events</span>
       </a>
-      <div class="hidden items-center gap-2 sm:flex">
-        <span class="text-xs font-medium text-text-secondary">
+      <div class="flex items-center gap-3">
+        <span class="hidden font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase sm:inline">
           Enterprise Ticketing Portal
         </span>
+        <app-theme-toggle />
       </div>
     </div>
   </header>
@@ -24,44 +25,29 @@
     <div class="flex w-full max-w-[440px] flex-col items-center">
       <!-- Brand Identity -->
       <div class="mb-7 flex flex-col items-center text-center">
-        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-brand-primary shadow-sm">
-          <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24">
-            <path
-              d="M12 2L4 5.5V11.5C4 16.74 7.41 21.62 12 23C16.59 21.62 20 16.74 20 11.5V5.5L12 2Z"
-              stroke="#FFFFFF"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.75"
-            />
-            <path
-              d="M8.5 10.5H15.5V14.5H8.5V10.5Z"
-              stroke="#5EEAD4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="1.75"
-            />
-          </svg>
+        <div class="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-brand-action font-headline text-base font-extrabold tracking-tight text-text-inverse">
+          DT
         </div>
-        <span class="text-xl font-bold tracking-tight text-brand-primary">
+        <span class="font-headline text-xl font-bold tracking-tight text-text-primary">
           DAFTECH
         </span>
-        <p class="mt-0.5 text-xs font-medium text-text-secondary">
+        <p class="mt-0.5 font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">
           Event Ticketing Management System
         </p>
       </div>
 
       <!-- Auth Card -->
-      <div class="w-full rounded-xl border border-border-subtle bg-surface-card p-6 shadow-sm sm:p-8">
+      <div class="dt-card w-full p-6 shadow-2xl sm:p-8">
         <!-- Segmented Mode Switch -->
         <div
           aria-label="Authentication mode"
-          class="mb-6 grid grid-cols-2 rounded-lg bg-surface-subtle p-1"
+          class="mb-6 grid grid-cols-2 rounded-md border border-border-subtle bg-surface-elevated p-1"
           role="tablist"
         >
           <span
             aria-selected="true"
             role="tab"
-            class="rounded-md bg-white px-3 py-1.5 text-center text-sm font-semibold text-text-primary shadow-xs"
+            class="rounded bg-brand-action px-3 py-1.5 text-center text-sm font-semibold text-text-inverse"
           >
             Sign In
           </span>
@@ -69,14 +55,14 @@
             aria-selected="false"
             role="tab"
             routerLink="/auth/register"
-            class="rounded-md px-3 py-1.5 text-center text-sm font-medium text-text-secondary transition hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+            class="rounded px-3 py-1.5 text-center text-sm font-medium text-text-secondary transition hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
           >
             Create Account
           </a>
         </div>
 
         <div class="mb-6">
-          <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+          <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary">
             Sign in to your account
           </h1>
           <p class="mt-1.5 text-sm leading-relaxed text-text-secondary">
@@ -87,9 +73,9 @@
         @if (infoBanner()) {
           <div
             role="status"
-            class="mb-5 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900"
+            class="dt-alert-success mb-5 flex items-start gap-2.5 p-3.5 text-xs"
           >
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
             <p class="leading-relaxed">{{ infoBanner() }}</p>
@@ -99,9 +85,9 @@
         @if (errorMessage()) {
           <div
             role="alert"
-            class="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-900"
+            class="dt-alert-danger mb-5 flex items-start gap-2.5 p-3.5 text-xs"
           >
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" x2="12" y1="8" y2="12" />
               <line x1="12" x2="12.01" y1="16" y2="16" />
@@ -112,8 +98,8 @@
 
         <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4" novalidate>
           <div>
-            <label for="login-email" class="mb-1.5 block text-sm font-medium text-text-primary">
-              Email Address <span class="text-red-600">*</span>
+            <label for="login-email" class="dt-label mb-1.5">
+              Email Address <span class="text-status-danger-text">*</span>
             </label>
             <div class="relative">
               <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-text-muted">
@@ -130,21 +116,20 @@
                 aria-required="true"
                 [attr.aria-invalid]="form.controls.email.touched && form.controls.email.invalid"
                 placeholder="selamawit.tadesse@example.et"
-                class="block h-10 w-full rounded-lg border bg-white pr-3 pl-9 text-sm text-text-primary placeholder:text-slate-400 transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-                [class.border-red-500]="form.controls.email.touched && form.controls.email.invalid"
-                [class.border-border-strong]="!(form.controls.email.touched && form.controls.email.invalid)"
+                class="dt-input pl-9"
+                [class.!border-rose-400]="form.controls.email.touched && form.controls.email.invalid"
               />
             </div>
             @if (form.controls.email.touched && form.controls.email.errors?.['required']) {
-              <p class="mt-1 text-xs text-red-700">Email address is required.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Email address is required.</p>
             } @else if (form.controls.email.touched && form.controls.email.errors?.['email']) {
-              <p class="mt-1 text-xs text-red-700">Enter a valid email address.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Enter a valid email address.</p>
             }
           </div>
 
           <div>
-            <label for="login-password" class="mb-1.5 block text-sm font-medium text-text-primary">
-              Password <span class="text-red-600">*</span>
+            <label for="login-password" class="dt-label mb-1.5">
+              Password <span class="text-status-danger-text">*</span>
             </label>
             <div class="relative">
               <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-text-muted">
@@ -161,9 +146,8 @@
                 aria-required="true"
                 [attr.aria-invalid]="form.controls.password.touched && form.controls.password.invalid"
                 placeholder="Enter your password"
-                class="block h-10 w-full rounded-lg border bg-white pr-10 pl-9 text-sm text-text-primary placeholder:text-slate-400 transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
-                [class.border-red-500]="form.controls.password.touched && form.controls.password.invalid"
-                [class.border-border-strong]="!(form.controls.password.touched && form.controls.password.invalid)"
+                class="dt-input pr-10 pl-9"
+                [class.!border-rose-400]="form.controls.password.touched && form.controls.password.invalid"
               />
               <button
                 type="button"
@@ -187,7 +171,7 @@
               </button>
             </div>
             @if (form.controls.password.touched && form.controls.password.errors?.['required']) {
-              <p class="mt-1 text-xs text-red-700">Password is required.</p>
+              <p class="mt-1 text-xs text-status-danger-text">Password is required.</p>
             }
           </div>
 
@@ -195,10 +179,10 @@
             <button
               type="submit"
               [disabled]="submitting()"
-              class="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-brand-action text-sm font-semibold text-white shadow-xs transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              class="dt-btn-primary h-10 w-full text-sm"
             >
               @if (submitting()) {
-                <span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+                <span class="h-4 w-4 animate-spin rounded-full border-2 border-text-inverse/30 border-t-text-inverse"></span>
                 <span>Signing In...</span>
               } @else {
                 <span>Sign In</span>
@@ -212,7 +196,7 @@
             New to DAFTECH?
             <a
               routerLink="/auth/register"
-              class="ml-1 font-semibold text-brand-action transition hover:text-brand-action-hover hover:underline"
+              class="ml-1 font-semibold text-brand-text transition hover:underline"
             >
               Create an account
             </a>

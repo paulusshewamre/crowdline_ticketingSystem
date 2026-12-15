@@ -57,9 +57,9 @@ interface AdminEventStatusTab {
   template: `
     <div class="space-y-6">
       <!-- Page Header -->
-      <div class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div class="dt-card flex flex-col gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p class="text-xs font-semibold tracking-wider text-indigo-700 uppercase">
+          <p class="dt-eyebrow text-brand-info">
             Admin Console · Event Moderation
           </p>
           <h1 class="mt-1 text-2xl font-bold tracking-tight text-text-primary sm:text-[28px]">
@@ -71,14 +71,14 @@ interface AdminEventStatusTab {
         </div>
 
         @if (!loading() && !loadError()) {
-          <p class="text-xs font-semibold text-text-muted tabular-nums">
+          <p class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-subtle px-3 py-1.5 font-mono text-xs font-semibold text-text-secondary tabular-nums">
             {{ pagination().total }} {{ pagination().total === 1 ? 'event' : 'events' }}
           </p>
         }
       </div>
 
       <!-- Status Tabs & Search Filters -->
-      <section class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs">
+      <section class="dt-card p-5">
         <div
           role="tablist"
           aria-label="Filter platform events by moderation status"
@@ -93,10 +93,11 @@ interface AdminEventStatusTab {
               (click)="selectStatus(tab.value)"
               class="rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
               [class.bg-brand-action]="selectedStatus() === tab.value"
-              [class.text-white]="selectedStatus() === tab.value"
-              [class.bg-slate-100]="selectedStatus() !== tab.value"
+              [class.text-text-inverse]="selectedStatus() === tab.value"
+              [class.bg-surface-subtle]="selectedStatus() !== tab.value"
               [class.text-text-secondary]="selectedStatus() !== tab.value"
-              [class.hover:bg-slate-200]="selectedStatus() !== tab.value"
+              [class.hover:bg-surface-elevated]="selectedStatus() !== tab.value"
+              [class.hover:text-text-primary]="selectedStatus() !== tab.value"
             >
               {{ tab.label }}
             </button>
@@ -108,7 +109,7 @@ interface AdminEventStatusTab {
           class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12"
         >
           <div class="sm:col-span-6">
-            <label for="admin-events-search" class="block text-xs font-semibold text-text-secondary">
+            <label for="admin-events-search" class="dt-label">
               Search Events or Locations
             </label>
             <input
@@ -118,12 +119,12 @@ interface AdminEventStatusTab {
               [value]="searchQuery()"
               (input)="searchQuery.set($any($event.target).value)"
               placeholder="Search event name, venue, or keyword..."
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1 h-10"
             />
           </div>
 
           <div class="sm:col-span-3">
-            <label for="admin-events-category" class="block text-xs font-semibold text-text-secondary">
+            <label for="admin-events-category" class="dt-label">
               Category
             </label>
             <select
@@ -131,7 +132,7 @@ interface AdminEventStatusTab {
               name="category"
               [value]="selectedCategory()"
               (change)="onCategoryChange($any($event.target).value)"
-              class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary focus:border-brand-action focus:ring-2 focus:ring-brand-action/20 focus:outline-none"
+              class="dt-input mt-1 h-10"
             >
               <option value="">All Categories</option>
               @for (cat of categories; track cat.value) {
@@ -144,7 +145,7 @@ interface AdminEventStatusTab {
             <button
               type="submit"
               data-testid="admin-events-apply-btn"
-              class="h-10 flex-1 rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+              class="dt-btn-primary h-10 flex-1"
             >
               Apply
             </button>
@@ -153,7 +154,7 @@ interface AdminEventStatusTab {
                 type="button"
                 data-testid="admin-events-reset-btn"
                 (click)="resetFilters()"
-                class="h-10 rounded-lg border border-border-strong bg-white px-3 text-sm font-medium text-text-secondary transition hover:bg-slate-50"
+                class="dt-btn-secondary h-10 px-3"
               >
                 Reset
               </button>
@@ -181,17 +182,17 @@ interface AdminEventStatusTab {
             <button
               type="button"
               (click)="resetFilters()"
-              class="rounded-lg bg-brand-action px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-action-hover"
+              class="dt-btn-primary px-4 py-2"
             >
               Clear Filters
             </button>
           }
         </app-empty-state>
       } @else {
-        <div class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
+        <div class="dt-table-wrap">
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-border-subtle text-left text-[13px]">
-              <thead class="bg-surface-subtle text-xs font-semibold tracking-wide text-text-secondary uppercase">
+              <thead class="dt-table-head">
                 <tr>
                   <th scope="col" class="px-5 py-3.5">Event</th>
                   <th scope="col" class="px-4 py-3.5">Organizer</th>
@@ -204,11 +205,11 @@ interface AdminEventStatusTab {
               </thead>
               <tbody class="divide-y divide-divider">
                 @for (ev of events(); track ev.id) {
-                  <tr class="transition hover:bg-slate-50/70">
+                  <tr class="dt-table-row transition">
                     <td class="px-5 py-4 align-top">
                       <a
                         [routerLink]="['/admin/events', ev.id]"
-                        class="font-semibold text-text-primary hover:text-brand-action hover:underline"
+                        class="font-semibold text-text-primary transition hover:text-brand-text hover:underline"
                       >
                         {{ ev.name }}
                       </a>
@@ -263,7 +264,7 @@ interface AdminEventStatusTab {
                       <a
                         [routerLink]="['/admin/events', ev.id]"
                         [attr.data-testid]="'review-event-link-' + ev.id"
-                        class="inline-flex items-center rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-semibold text-text-primary transition hover:bg-slate-50"
+                        class="dt-btn-secondary px-3 py-1.5 text-xs"
                       >
                         Inspect & Review
                       </a>
@@ -275,7 +276,7 @@ interface AdminEventStatusTab {
           </div>
 
           <!-- Pagination Footer -->
-          <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-subtle px-5 py-3.5 sm:flex-row">
+          <div class="flex flex-col items-center justify-between gap-3 border-t border-divider bg-surface-subtle px-5 py-3.5 sm:flex-row">
             <p class="text-xs text-text-secondary tabular-nums">
               Showing {{ rangeStart() }}–{{ rangeEnd() }} of {{ pagination().total }} events
             </p>
@@ -285,7 +286,7 @@ interface AdminEventStatusTab {
                 data-testid="admin-events-prev-page-btn"
                 (click)="goToPage(page() - 1)"
                 [disabled]="page() <= 1"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-secondary min-h-9 px-3 text-xs"
               >
                 Previous
               </button>
@@ -297,7 +298,7 @@ interface AdminEventStatusTab {
                 data-testid="admin-events-next-page-btn"
                 (click)="goToPage(page() + 1)"
                 [disabled]="page() >= totalPages()"
-                class="min-h-9 rounded-lg border border-border-strong bg-white px-3 text-xs font-medium text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                class="dt-btn-secondary min-h-9 px-3 text-xs"
               >
                 Next
               </button>

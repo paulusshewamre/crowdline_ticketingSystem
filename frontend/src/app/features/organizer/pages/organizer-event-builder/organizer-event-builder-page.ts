@@ -107,16 +107,16 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
   template: `
     <div class="space-y-6">
       <!-- Breadcrumb & Header -->
-      <div class="flex flex-col gap-4 rounded-xl border border-border-subtle bg-white p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+      <div class="dt-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <a
             routerLink="/organizer/events"
-            class="text-xs font-semibold text-brand-action hover:underline"
+            class="font-mono text-xs font-semibold text-brand-text hover:underline"
           >
             ← Back to My Events
           </a>
           <div class="mt-2 flex flex-wrap items-center gap-3">
-            <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+            <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary">
               {{ isCreateMode() ? 'Create New Event' : (event()?.name || 'Configure Event') }}
             </h1>
             @if (event(); as ev) {
@@ -141,7 +141,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
               data-testid="submit-event-review-btn"
               (click)="submitForReview()"
               [disabled]="!isReadyForSubmission() || submittingReview()"
-              class="min-h-10 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              class="dt-btn-primary min-h-10 px-4 py-2 text-sm"
             >
               {{ submittingReview() ? 'Submitting...' : 'Submit for Review' }}
             </button>
@@ -165,10 +165,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <div
               role="status"
               data-testid="pending-review-lock-banner"
-              class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
+              class="dt-alert-info p-4 text-sm"
             >
-              <p class="font-semibold">Submitted & Locked for Admin Review</p>
-              <p class="mt-0.5 text-xs">
+              <p class="font-semibold">Submitted &amp; Locked for Admin Review</p>
+              <p class="mt-0.5 text-xs text-text-secondary">
                 Edits to metadata, ticket tiers, images, and legal documents are locked while an administrator reviews your event.
               </p>
             </div>
@@ -176,10 +176,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <div
               role="alert"
               data-testid="changes-requested-banner"
-              class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+              class="dt-alert-warning p-4 text-sm"
             >
               <p class="font-semibold">Admin Requested Changes Before Approval</p>
-              <p class="mt-1 text-xs leading-relaxed">
+              <p class="mt-1 text-xs leading-relaxed opacity-90">
                 {{ ev.review_comments || 'Please review your event details, ticket categories, and legal documents, then resubmit.' }}
               </p>
             </div>
@@ -187,10 +187,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <div
               role="alert"
               data-testid="rejected-event-banner"
-              class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+              class="dt-alert-danger p-4 text-sm"
             >
               <p class="font-semibold">Event Application Rejected (Terminal)</p>
-              <p class="mt-1 text-xs leading-relaxed">
+              <p class="mt-1 text-xs leading-relaxed opacity-90">
                 {{ ev.review_comments || 'This event was rejected by an administrator and can no longer be edited or resubmitted.' }}
               </p>
             </div>
@@ -198,10 +198,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <div
               role="alert"
               data-testid="suspended-event-banner"
-              class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-950"
+              class="dt-alert-danger p-4 text-sm"
             >
               <p class="font-semibold">Event Suspended by Administration</p>
-              <p class="mt-1 text-xs leading-relaxed">
+              <p class="mt-1 text-xs leading-relaxed opacity-90">
                 {{ ev.suspension_reason || 'Public ticket sales are halted and editing is locked until administrative reinstatement.' }}
               </p>
             </div>
@@ -209,10 +209,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <div
               role="status"
               data-testid="post-sales-lock-banner"
-              class="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950"
+              class="dt-alert-info p-4 text-sm"
             >
               <p class="font-semibold">Verified Event With Active Sales or Holds (DEC-19)</p>
-              <p class="mt-0.5 text-xs">
+              <p class="mt-0.5 text-xs text-text-secondary">
                 Core verified fields (name, category, schedule, venue, capacity) and active ticket tier prices are locked to protect ticket holders. Event description remains editable.
               </p>
             </div>
@@ -223,53 +223,55 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <section
               aria-label="Pre-submission readiness checklist"
               data-testid="submission-readiness-card"
-              class="rounded-xl border border-border-subtle bg-white p-5 shadow-xs"
+              class="dt-card p-5"
             >
               <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 class="text-sm font-bold text-text-primary">Submission Readiness Checklist</h2>
+                  <h2 class="font-headline text-sm font-bold text-text-primary">Submission Readiness Checklist</h2>
                   <p class="text-xs text-text-secondary">
                     Complete all three requirements before submitting your event for administrative review.
                   </p>
                 </div>
                 <span
-                  class="self-start rounded-full px-3 py-1 text-xs font-semibold sm:self-auto"
-                  [class.bg-emerald-50]="isReadyForSubmission()"
-                  [class.text-emerald-700]="isReadyForSubmission()"
-                  [class.bg-amber-50]="!isReadyForSubmission()"
-                  [class.text-amber-800]="!isReadyForSubmission()"
+                  class="self-start rounded-full border px-3 py-1 font-mono text-xs font-semibold sm:self-auto"
+                  [class.border-status-success-border]="isReadyForSubmission()"
+                  [class.bg-status-success-bg]="isReadyForSubmission()"
+                  [class.text-status-success-text]="isReadyForSubmission()"
+                  [class.border-status-warning-border]="!isReadyForSubmission()"
+                  [class.bg-status-warning-bg]="!isReadyForSubmission()"
+                  [class.text-status-warning-text]="!isReadyForSubmission()"
                 >
                   {{ isReadyForSubmission() ? 'Ready to Submit' : 'Incomplete' }}
                 </span>
               </div>
 
               <ul class="mt-4 grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-                <li class="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 font-medium text-emerald-900">
-                  <span aria-hidden="true" class="font-bold">✓</span>
+                <li class="flex items-center gap-2 rounded-md border border-status-success-border bg-status-success-bg px-3 py-2.5 font-medium text-status-success-text">
+                  <span aria-hidden="true" class="font-mono font-bold">✓</span>
                   <span>1. Event details saved</span>
                 </li>
                 <li
-                  class="flex items-center gap-2 rounded-lg border px-3 py-2.5 font-medium"
-                  [class.border-emerald-200]="hasActiveCategory()"
-                  [class.bg-emerald-50/70]="hasActiveCategory()"
-                  [class.text-emerald-900]="hasActiveCategory()"
-                  [class.border-slate-200]="!hasActiveCategory()"
-                  [class.bg-slate-50]="!hasActiveCategory()"
+                  class="flex items-center gap-2 rounded-md border px-3 py-2.5 font-medium"
+                  [class.border-status-success-border]="hasActiveCategory()"
+                  [class.bg-status-success-bg]="hasActiveCategory()"
+                  [class.text-status-success-text]="hasActiveCategory()"
+                  [class.border-border-subtle]="!hasActiveCategory()"
+                  [class.bg-surface-elevated]="!hasActiveCategory()"
                   [class.text-text-secondary]="!hasActiveCategory()"
                 >
-                  <span aria-hidden="true" class="font-bold">{{ hasActiveCategory() ? '✓' : '○' }}</span>
+                  <span aria-hidden="true" class="font-mono font-bold">{{ hasActiveCategory() ? '✓' : '○' }}</span>
                   <span>2. At least 1 active ticket tier ({{ activeCategoriesCount() }})</span>
                 </li>
                 <li
-                  class="flex items-center gap-2 rounded-lg border px-3 py-2.5 font-medium"
-                  [class.border-emerald-200]="hasLegalDocument()"
-                  [class.bg-emerald-50/70]="hasLegalDocument()"
-                  [class.text-emerald-900]="hasLegalDocument()"
-                  [class.border-slate-200]="!hasLegalDocument()"
-                  [class.bg-slate-50]="!hasLegalDocument()"
+                  class="flex items-center gap-2 rounded-md border px-3 py-2.5 font-medium"
+                  [class.border-status-success-border]="hasLegalDocument()"
+                  [class.bg-status-success-bg]="hasLegalDocument()"
+                  [class.text-status-success-text]="hasLegalDocument()"
+                  [class.border-border-subtle]="!hasLegalDocument()"
+                  [class.bg-surface-elevated]="!hasLegalDocument()"
                   [class.text-text-secondary]="!hasLegalDocument()"
                 >
-                  <span aria-hidden="true" class="font-bold">{{ hasLegalDocument() ? '✓' : '○' }}</span>
+                  <span aria-hidden="true" class="font-mono font-bold">{{ hasLegalDocument() ? '✓' : '○' }}</span>
                   <span>3. At least 1 legal permit ({{ documents().length }})</span>
                 </li>
               </ul>
@@ -278,15 +280,15 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
         }
 
         <!-- 4-Tab Underline Navigation -->
-        <div class="rounded-t-xl border-x border-t border-border-subtle bg-white px-4 pt-2">
+        <div class="rounded-t-lg border-x border-t border-border-subtle bg-surface-card px-5 pt-2">
           <nav aria-label="Event builder sections" class="-mb-px flex gap-6 overflow-x-auto">
             <button
               type="button"
               data-testid="builder-tab-details"
               (click)="selectTab('details')"
-              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition"
+              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors"
               [class.border-brand-action]="activeTab() === 'details'"
-              [class.text-brand-action]="activeTab() === 'details'"
+              [class.text-brand-text]="activeTab() === 'details'"
               [class.border-transparent]="activeTab() !== 'details'"
               [class.text-text-secondary]="activeTab() !== 'details'"
             >
@@ -298,9 +300,9 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
               data-testid="builder-tab-categories"
               [disabled]="isCreateMode()"
               (click)="selectTab('categories')"
-              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45"
+              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45"
               [class.border-brand-action]="activeTab() === 'categories'"
-              [class.text-brand-action]="activeTab() === 'categories'"
+              [class.text-brand-text]="activeTab() === 'categories'"
               [class.border-transparent]="activeTab() !== 'categories'"
               [class.text-text-secondary]="activeTab() !== 'categories'"
             >
@@ -312,9 +314,9 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
               data-testid="builder-tab-images"
               [disabled]="isCreateMode()"
               (click)="selectTab('images')"
-              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45"
+              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45"
               [class.border-brand-action]="activeTab() === 'images'"
-              [class.text-brand-action]="activeTab() === 'images'"
+              [class.text-brand-text]="activeTab() === 'images'"
               [class.border-transparent]="activeTab() !== 'images'"
               [class.text-text-secondary]="activeTab() !== 'images'"
             >
@@ -326,9 +328,9 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
               data-testid="builder-tab-documents"
               [disabled]="isCreateMode()"
               (click)="selectTab('documents')"
-              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-45"
+              class="border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45"
               [class.border-brand-action]="activeTab() === 'documents'"
-              [class.text-brand-action]="activeTab() === 'documents'"
+              [class.text-brand-text]="activeTab() === 'documents'"
               [class.border-transparent]="activeTab() !== 'documents'"
               [class.text-text-secondary]="activeTab() !== 'documents'"
             >
@@ -339,9 +341,9 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
 
         <!-- TAB 1: EVENT DETAILS -->
         @if (activeTab() === 'details') {
-          <section class="rounded-b-xl border-x border-b border-border-subtle bg-white p-6 shadow-xs">
+          <section class="rounded-b-lg border-x border-b border-border-subtle bg-surface-card p-6">
             @if (detailsError(); as dErr) {
-              <div role="alert" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
+              <div role="alert" class="dt-alert-danger mb-5 p-4 text-xs">
                 {{ dErr }}
               </div>
             }
@@ -349,7 +351,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             <form [formGroup]="detailsForm" (ngSubmit)="saveDetails()" class="space-y-5">
               <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
-                  <label for="ev-name" class="block text-xs font-semibold text-text-secondary">
+                  <label for="ev-name" class="dt-label">
                     Event Name *
                   </label>
                   <input
@@ -357,21 +359,21 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     type="text"
                     formControlName="name"
                     placeholder="e.g., Addis Ababa Jazz & Culture Festival"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5"
                   />
                   @if (detailsForm.controls.name.touched && detailsForm.controls.name.invalid) {
-                    <p class="mt-1 text-xs text-red-700">Event name is required (2–200 characters).</p>
+                    <p class="mt-1 text-xs text-status-danger-text">Event name is required (2–200 characters).</p>
                   }
                 </div>
 
                 <div>
-                  <label for="ev-category" class="block text-xs font-semibold text-text-secondary">
+                  <label for="ev-category" class="dt-label">
                     Category *
                   </label>
                   <select
                     id="ev-category"
                     formControlName="category"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5"
                   >
                     @for (cat of categoryOptions; track cat.value) {
                       <option [value]="cat.value">{{ cat.label }}</option>
@@ -380,44 +382,44 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                 </div>
 
                 <div>
-                  <label for="ev-start-date" class="block text-xs font-semibold text-text-secondary">
-                    Start Date & Time *
+                  <label for="ev-start-date" class="dt-label">
+                    Start Date &amp; Time *
                   </label>
                   <input
                     id="ev-start-date"
                     type="datetime-local"
                     formControlName="start_date"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5 font-mono text-xs"
                   />
                 </div>
 
                 <div>
-                  <label for="ev-end-date" class="block text-xs font-semibold text-text-secondary">
-                    End Date & Time (Optional)
+                  <label for="ev-end-date" class="dt-label">
+                    End Date &amp; Time (Optional)
                   </label>
                   <input
                     id="ev-end-date"
                     type="datetime-local"
                     formControlName="end_date"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5 font-mono text-xs"
                   />
                 </div>
 
                 <div>
-                  <label for="ev-location" class="block text-xs font-semibold text-text-secondary">
-                    Venue & Location *
+                  <label for="ev-location" class="dt-label">
+                    Venue &amp; Location *
                   </label>
                   <input
                     id="ev-location"
                     type="text"
                     formControlName="location"
                     placeholder="e.g., Millennium Hall, Addis Ababa"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5"
                   />
                 </div>
 
                 <div>
-                  <label for="ev-capacity" class="block text-xs font-semibold text-text-secondary">
+                  <label for="ev-capacity" class="dt-label">
                     Total Venue Capacity *
                   </label>
                   <input
@@ -425,13 +427,13 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     type="number"
                     min="1"
                     formControlName="capacity"
-                    class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary tabular-nums disabled:bg-slate-100 disabled:text-text-muted"
+                    class="dt-input mt-1.5 font-mono tabular-nums"
                   />
                 </div>
               </div>
 
               <div>
-                <label for="ev-description" class="block text-xs font-semibold text-text-secondary">
+                <label for="ev-description" class="dt-label">
                   Event Description *
                 </label>
                 <textarea
@@ -439,7 +441,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                   rows="5"
                   formControlName="description"
                   placeholder="Describe schedule highlights, gate rules, guest artists, and venue directions..."
-                  class="mt-1 w-full rounded-lg border border-border-strong bg-white p-3 text-sm text-text-primary disabled:bg-slate-100 disabled:text-text-muted"
+                  class="dt-textarea mt-1.5"
                 ></textarea>
               </div>
 
@@ -449,7 +451,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     type="submit"
                     data-testid="save-event-details-btn"
                     [disabled]="savingDetails()"
-                    class="min-h-10 rounded-lg bg-brand-action px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+                    class="dt-btn-primary min-h-10 px-5 py-2 text-sm"
                   >
                     {{
                       savingDetails()
@@ -467,23 +469,23 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
 
         <!-- TAB 2: TICKET CATEGORIES -->
         @if (activeTab() === 'categories' && event(); as ev) {
-          <section class="space-y-6 rounded-b-xl border-x border-b border-border-subtle bg-white p-6 shadow-xs">
+          <section class="space-y-6 rounded-b-lg border-x border-b border-border-subtle bg-surface-card p-6">
             <!-- BR-03 Capacity Allocation Meter -->
-            <div class="rounded-xl border border-divider bg-surface-subtle p-4">
+            <div class="rounded-md border border-border-subtle bg-surface-elevated p-4">
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-semibold text-text-primary">
                   Venue Capacity Allocation (BR-03)
                 </span>
-                <span data-testid="capacity-allocation-summary" class="font-bold text-text-primary tabular-nums">
+                <span data-testid="capacity-allocation-summary" class="font-mono font-bold text-brand-text tabular-nums">
                   {{ ev.allocated_quantity }} / {{ ev.capacity }} allocated ({{ remainingCapacity() }} remaining)
                 </span>
               </div>
-              <div class="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface-card">
                 <div
                   class="h-full rounded-full transition-all"
-                  [class.bg-emerald-600]="allocationPercent() < 90"
-                  [class.bg-amber-500]="allocationPercent() >= 90 && allocationPercent() <= 100"
-                  [class.bg-red-600]="allocationPercent() > 100"
+                  [class.bg-brand-accent]="allocationPercent() < 90"
+                  [class.bg-amber-400]="allocationPercent() >= 90 && allocationPercent() <= 100"
+                  [class.bg-rose-400]="allocationPercent() > 100"
                   [style.width.%]="allocationPercent()"
                 ></div>
               </div>
@@ -494,11 +496,11 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
               <form
                 [formGroup]="categoryForm"
                 (ngSubmit)="submitTicketCategoryForm()"
-                class="rounded-xl border border-border-subtle p-5"
+                class="rounded-md border border-border-subtle bg-surface-elevated/60 p-5"
               >
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <h2 class="text-base font-bold text-text-primary">
+                    <h2 class="font-headline text-base font-bold text-text-primary">
                       {{ editingCategory() ? 'Edit Ticket Package Tier' : 'Add Ticket Package Tier' }}
                     </h2>
                     <p class="mt-0.5 text-xs text-text-secondary">
@@ -509,7 +511,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     <button
                       type="button"
                       (click)="cancelEditingCategory()"
-                      class="rounded-lg border border-border-strong bg-white px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-slate-50"
+                      class="dt-btn-outline px-3 py-1.5 text-xs"
                     >
                       Cancel Edit
                     </button>
@@ -517,14 +519,14 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                 </div>
 
                 @if (categoryError(); as cErr) {
-                  <div role="alert" class="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+                  <div role="alert" class="dt-alert-danger mt-3 p-3 text-xs">
                     {{ cErr }}
                   </div>
                 }
 
                 <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12">
                   <div class="sm:col-span-4">
-                    <label for="cat-name" class="block text-xs font-semibold text-text-secondary">
+                    <label for="cat-name" class="dt-label">
                       Tier Name *
                     </label>
                     <input
@@ -532,12 +534,12 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       type="text"
                       formControlName="name"
                       placeholder="e.g., Normal, VIP, VVIP"
-                      class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm"
+                      class="dt-input mt-1.5"
                     />
                   </div>
 
                   <div class="sm:col-span-4">
-                    <label for="cat-price" class="block text-xs font-semibold text-text-secondary">
+                    <label for="cat-price" class="dt-label">
                       Price (ETB) *
                     </label>
                     <input
@@ -547,12 +549,12 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       step="0.01"
                       formControlName="price"
                       placeholder="1500.00"
-                      class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm tabular-nums disabled:bg-slate-100 disabled:text-text-muted"
+                      class="dt-input mt-1.5 font-mono tabular-nums"
                     />
                   </div>
 
                   <div class="sm:col-span-4">
-                    <label for="cat-qty" class="block text-xs font-semibold text-text-secondary">
+                    <label for="cat-qty" class="dt-label">
                       Ticket Quantity *
                     </label>
                     <input
@@ -562,20 +564,20 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       max="1000000"
                       formControlName="total_quantity"
                       placeholder="100"
-                      class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm tabular-nums"
+                      class="dt-input mt-1.5 font-mono tabular-nums"
                     />
                   </div>
 
                   <div class="sm:col-span-12">
-                    <label for="cat-desc" class="block text-xs font-semibold text-text-secondary">
-                      Package Benefits & Description *
+                    <label for="cat-desc" class="dt-label">
+                      Package Benefits &amp; Description *
                     </label>
                     <input
                       id="cat-desc"
                       type="text"
                       formControlName="description"
                       placeholder="e.g., General admission standing access, or Front-row seating + lounge access"
-                      class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm"
+                      class="dt-input mt-1.5"
                     />
                   </div>
                 </div>
@@ -585,7 +587,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     type="submit"
                     data-testid="add-ticket-category-btn"
                     [disabled]="savingCategory()"
-                    class="min-h-10 rounded-lg bg-brand-action px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-action-hover disabled:opacity-50"
+                    class="dt-btn-primary min-h-10 px-4 py-2 text-sm"
                   >
                     {{
                       savingCategory()
@@ -606,10 +608,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                 description="Add at least one active ticket package (e.g., Normal or VIP) before submitting your event for review."
               />
             } @else {
-              <div class="overflow-hidden rounded-xl border border-border-subtle">
+              <div class="dt-table-wrap">
                 <div class="overflow-x-auto">
-                  <table class="min-w-full divide-y divide-border-subtle text-left text-[13px]">
-                    <thead class="bg-surface-subtle text-xs font-semibold text-text-secondary uppercase">
+                  <table class="min-w-full border-collapse text-left text-[13px]">
+                    <thead class="dt-table-head">
                       <tr>
                         <th scope="col" class="px-4 py-3">Package</th>
                         <th scope="col" class="px-4 py-3 text-right">Price</th>
@@ -622,32 +624,32 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                         }
                       </tr>
                     </thead>
-                    <tbody class="divide-y divide-divider">
+                    <tbody class="divide-y divide-divider bg-surface-card">
                       @for (cat of categories(); track cat.id) {
-                        <tr>
+                        <tr class="dt-table-row">
                           <td class="px-4 py-3.5 align-top">
                             <p class="font-semibold text-text-primary">{{ cat.name }}</p>
                             <p class="mt-0.5 text-xs text-text-secondary">{{ cat.description }}</p>
                           </td>
-                          <td class="px-4 py-3.5 text-right align-top font-semibold text-text-primary tabular-nums">
+                          <td class="px-4 py-3.5 text-right align-top font-mono font-semibold text-brand-accent tabular-nums">
                             {{ formatCategoryPrice(cat.price, cat.currency) }}
                           </td>
-                          <td class="px-4 py-3.5 text-right align-top tabular-nums">
+                          <td class="px-4 py-3.5 text-right align-top font-mono text-text-secondary tabular-nums">
                             {{ cat.total_quantity }}
                           </td>
-                          <td class="px-4 py-3.5 text-right align-top text-xs text-text-secondary tabular-nums">
+                          <td class="px-4 py-3.5 text-right align-top font-mono text-xs text-text-secondary tabular-nums">
                             {{ cat.sold_quantity }} sold · {{ cat.reserved_quantity }} held
                           </td>
-                          <td class="px-4 py-3.5 text-right align-top font-semibold text-text-primary tabular-nums">
+                          <td class="px-4 py-3.5 text-right align-top font-mono font-semibold text-text-primary tabular-nums">
                             {{ cat.available_quantity }}
                           </td>
                           <td class="px-4 py-3.5 align-top">
                             @if (cat.is_active) {
-                              <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                              <span class="dt-badge-success font-mono text-[11px]">
                                 Active
                               </span>
                             } @else {
-                              <span class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
+                              <span class="dt-badge-neutral font-mono text-[11px]">
                                 Inactive
                               </span>
                             }
@@ -660,7 +662,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                                   [attr.data-testid]="'edit-cat-' + cat.id"
                                   (click)="startEditingCategory(cat)"
                                   [disabled]="busyCategoryId() === cat.id"
-                                  class="rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-slate-50 disabled:opacity-50"
+                                  class="dt-btn-secondary px-2.5 py-1 text-xs"
                                 >
                                   Edit
                                 </button>
@@ -669,7 +671,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                                   [attr.data-testid]="'toggle-cat-' + cat.id"
                                   (click)="toggleCategoryActive(cat)"
                                   [disabled]="busyCategoryId() === cat.id"
-                                  class="rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-slate-50 disabled:opacity-50"
+                                  class="dt-btn-secondary px-2.5 py-1 text-xs"
                                 >
                                   {{ cat.is_active ? 'Deactivate' : 'Activate' }}
                                 </button>
@@ -679,7 +681,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                                     [attr.data-testid]="'delete-cat-' + cat.id"
                                     (click)="removeTicketCategory(cat)"
                                     [disabled]="busyCategoryId() === cat.id"
-                                    class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-50"
+                                    class="rounded-md border border-status-danger-border bg-status-danger-bg px-2.5 py-1 text-xs font-medium text-status-danger-text transition hover:opacity-90 disabled:opacity-50"
                                   >
                                     Delete
                                   </button>
@@ -699,12 +701,12 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
 
         <!-- TAB 3: PROMOTIONAL IMAGES -->
         @if (activeTab() === 'images' && event(); as ev) {
-          <section class="space-y-6 rounded-b-xl border-x border-b border-border-subtle bg-white p-6 shadow-xs">
+          <section class="space-y-6 rounded-b-lg border-x border-b border-border-subtle bg-surface-card p-6">
             @if (!isCompletelyLocked()) {
-              <div class="rounded-xl border border-dashed border-border-strong bg-surface-subtle p-5">
+              <div class="rounded-lg border border-dashed border-border-strong bg-surface-elevated p-5">
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <h2 class="text-base font-bold text-text-primary">
+                    <h2 class="font-headline text-base font-bold text-text-primary">
                       Upload Promotional Event Image ({{ images().length }} / 5)
                     </h2>
                     <p class="mt-0.5 text-xs text-text-secondary">
@@ -717,14 +719,14 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       type="checkbox"
                       [checked]="uploadAsPrimary()"
                       (change)="uploadAsPrimary.set($any($event.target).checked)"
-                      class="h-4 w-4 rounded border-border-strong text-brand-action"
+                      class="h-4 w-4 rounded border-border-strong bg-surface-card accent-brand-action"
                     />
                     <span>Set as primary cover</span>
                   </label>
                 </div>
 
                 @if (imageError(); as iErr) {
-                  <p role="alert" class="mt-3 text-xs font-medium text-red-700">{{ iErr }}</p>
+                  <p role="alert" class="mt-3 text-xs font-medium text-status-danger-text">{{ iErr }}</p>
                 }
 
                 <div class="mt-4">
@@ -735,7 +737,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                     accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                     [disabled]="uploadingImage() || images().length >= 5"
                     (change)="onImageFileSelected($event)"
-                    class="block w-full text-xs text-text-secondary file:mr-3 file:rounded-lg file:border-0 file:bg-brand-action file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-action-hover disabled:opacity-50"
+                    class="block w-full text-xs text-text-secondary file:mr-3 file:rounded-md file:border-0 file:bg-brand-action file:px-4 file:py-2 file:text-xs file:font-semibold file:text-text-inverse hover:file:bg-brand-action-hover disabled:opacity-50"
                   />
                 </div>
               </div>
@@ -749,8 +751,8 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
             } @else {
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @for (img of images(); track img.id) {
-                  <div class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
-                    <div class="relative aspect-video bg-slate-100">
+                  <div class="dt-card overflow-hidden bg-surface-elevated">
+                    <div class="relative aspect-video bg-surface-card">
                       @if (!failedImageIds().has(img.id) && resolveImage(img); as imgSrc) {
                         <img
                           [src]="imgSrc"
@@ -759,19 +761,19 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                           class="h-full w-full object-cover"
                         />
                       } @else {
-                        <div class="flex h-full w-full items-center justify-center bg-slate-200 px-3 text-center text-xs font-medium text-text-secondary">
+                        <div class="flex h-full w-full items-center justify-center bg-surface-elevated px-3 text-center font-mono text-xs font-medium text-text-secondary">
                           {{ img.file_name }}
                         </div>
                       }
                       @if (img.is_primary) {
-                        <span class="absolute top-2.5 left-2.5 rounded-full bg-brand-action px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        <span class="absolute top-2.5 left-2.5 rounded-full bg-brand-action px-2.5 py-0.5 font-mono text-[11px] font-semibold text-text-inverse">
                           Primary Cover
                         </span>
                       }
                     </div>
                     <div class="p-3.5">
-                      <p class="truncate text-xs font-semibold text-text-primary">{{ img.file_name }}</p>
-                      <p class="mt-0.5 text-[11px] text-text-muted">{{ formatBytes(img.file_size) }}</p>
+                      <p class="truncate font-mono text-xs font-semibold text-text-primary">{{ img.file_name }}</p>
+                      <p class="mt-0.5 font-mono text-[11px] text-text-muted">{{ formatBytes(img.file_size) }}</p>
 
                       @if (!isCompletelyLocked()) {
                         <div class="mt-3 flex items-center gap-2">
@@ -780,7 +782,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                               type="button"
                               [attr.data-testid]="'set-primary-img-' + img.id"
                               (click)="makePrimaryImage(img)"
-                              class="rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-slate-50"
+                              class="dt-btn-secondary px-2.5 py-1 text-xs"
                             >
                               Set Primary
                             </button>
@@ -789,7 +791,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                             type="button"
                             [attr.data-testid]="'delete-img-' + img.id"
                             (click)="removeImage(img)"
-                            class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                            class="rounded-md border border-status-danger-border bg-status-danger-bg px-2.5 py-1 text-xs font-medium text-status-danger-text transition hover:opacity-90"
                           >
                             Delete
                           </button>
@@ -805,10 +807,10 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
 
         <!-- TAB 4: LEGAL PERMITS -->
         @if (activeTab() === 'documents' && event(); as ev) {
-          <section class="space-y-6 rounded-b-xl border-x border-b border-border-subtle bg-white p-6 shadow-xs">
+          <section class="space-y-6 rounded-b-lg border-x border-b border-border-subtle bg-surface-card p-6">
             @if (!isCompletelyLocked()) {
-              <div class="rounded-xl border border-dashed border-border-strong bg-surface-subtle p-5">
-                <h2 class="text-base font-bold text-text-primary">
+              <div class="rounded-lg border border-dashed border-border-strong bg-surface-elevated p-5">
+                <h2 class="font-headline text-base font-bold text-text-primary">
                   Upload Legal Verification Permit
                 </h2>
                 <p class="mt-0.5 text-xs text-text-secondary">
@@ -816,19 +818,19 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                 </p>
 
                 @if (docError(); as docErr) {
-                  <p role="alert" class="mt-3 text-xs font-medium text-red-700">{{ docErr }}</p>
+                  <p role="alert" class="mt-3 text-xs font-medium text-status-danger-text">{{ docErr }}</p>
                 }
 
                 <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12">
                   <div class="sm:col-span-5">
-                    <label for="permit-type-select" class="block text-xs font-semibold text-text-secondary">
+                    <label for="permit-type-select" class="dt-label">
                       Permit Category
                     </label>
                     <select
                       id="permit-type-select"
                       [value]="selectedPermitType()"
                       (change)="selectedPermitType.set($any($event.target).value)"
-                      class="mt-1 h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm"
+                      class="dt-input mt-1.5"
                     >
                       @for (pt of permitTypes; track pt) {
                         <option [value]="pt">{{ pt }}</option>
@@ -844,7 +846,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                       [disabled]="uploadingDoc()"
                       (change)="onDocumentFileSelected($event)"
-                      class="block w-full text-xs text-text-secondary file:mr-3 file:rounded-lg file:border-0 file:bg-brand-action file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-brand-action-hover disabled:opacity-50"
+                      class="block w-full text-xs text-text-secondary file:mr-3 file:rounded-md file:border-0 file:bg-brand-action file:px-4 file:py-2 file:text-xs file:font-semibold file:text-text-inverse hover:file:bg-brand-action-hover disabled:opacity-50"
                     />
                   </div>
                 </div>
@@ -857,9 +859,9 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                 description="Upload at least one event or venue permit document before submitting your event for administrative review."
               />
             } @else {
-              <div class="overflow-hidden rounded-xl border border-border-subtle">
-                <table class="min-w-full divide-y divide-border-subtle text-left text-[13px]">
-                  <thead class="bg-surface-subtle text-xs font-semibold text-text-secondary uppercase">
+              <div class="dt-table-wrap">
+                <table class="min-w-full border-collapse text-left text-[13px]">
+                  <thead class="dt-table-head">
                     <tr>
                       <th scope="col" class="px-4 py-3">Permit Type</th>
                       <th scope="col" class="px-4 py-3">File Name</th>
@@ -868,13 +870,13 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                       <th scope="col" class="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-divider">
+                  <tbody class="divide-y divide-divider bg-surface-card">
                     @for (doc of documents(); track doc.id) {
-                      <tr>
+                      <tr class="dt-table-row">
                         <td class="px-4 py-3 font-semibold text-text-primary">{{ doc.document_type }}</td>
-                        <td class="px-4 py-3 text-text-secondary">{{ doc.file_name }}</td>
-                        <td class="px-4 py-3 text-right text-text-muted tabular-nums">{{ formatBytes(doc.file_size) }}</td>
-                        <td class="px-4 py-3 text-xs text-text-muted tabular-nums">{{ doc.uploaded_at | date: 'MMM d, y' }}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-text-secondary">{{ doc.file_name }}</td>
+                        <td class="px-4 py-3 text-right font-mono text-text-muted tabular-nums">{{ formatBytes(doc.file_size) }}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-text-muted tabular-nums">{{ doc.uploaded_at | date: 'MMM d, y' }}</td>
                         <td class="px-4 py-3 text-right">
                           <div class="inline-flex items-center gap-2">
                             <button
@@ -882,7 +884,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                               [attr.data-testid]="'download-doc-' + doc.id"
                               [disabled]="downloadingDocId() === doc.id"
                               (click)="downloadPermit(doc)"
-                              class="rounded-lg border border-border-strong bg-white px-2.5 py-1 text-xs font-medium text-text-primary hover:bg-slate-50 disabled:opacity-50"
+                              class="dt-btn-secondary px-2.5 py-1 text-xs"
                             >
                               {{ downloadingDocId() === doc.id ? 'Downloading...' : 'Download' }}
                             </button>
@@ -891,7 +893,7 @@ function toDateTimeLocalValue(iso: string | null | undefined): string {
                                 type="button"
                                 [attr.data-testid]="'delete-doc-' + doc.id"
                                 (click)="removePermit(doc)"
-                                class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                                class="rounded-md border border-status-danger-border bg-status-danger-bg px-2.5 py-1 text-xs font-medium text-status-danger-text transition hover:opacity-90"
                               >
                                 Delete
                               </button>

@@ -61,17 +61,17 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
   template: `
     <div class="space-y-6 pb-24 lg:pb-8">
       <!-- Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-text-secondary">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 font-mono text-xs text-text-secondary">
         <a
           routerLink="/events"
-          class="font-medium text-brand-action hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+          class="font-medium text-brand-text hover:underline focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
         >
           Events
         </a>
-        <span aria-hidden="true">/</span>
+        <span aria-hidden="true" class="text-text-muted">/</span>
         @if (event(); as ev) {
           <span>{{ categoryLabel(ev.category) }}</span>
-          <span aria-hidden="true">/</span>
+          <span aria-hidden="true" class="text-text-muted">/</span>
           <span class="truncate font-medium text-text-primary">{{ ev.name }}</span>
         } @else {
           <span>Event Details</span>
@@ -93,10 +93,10 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
           <div
             role="status"
             data-testid="sales-closed-banner"
-            class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+            class="dt-alert-warning p-4 text-sm"
           >
             <p class="font-semibold">Ticket Sales Closed</p>
-            <p class="mt-0.5 text-xs">
+            <p class="mt-0.5 text-xs opacity-90">
               Online ticket reservations close automatically once an event reaches its scheduled start time.
             </p>
           </div>
@@ -106,19 +106,19 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
           <div
             role="alert"
             data-testid="reservation-conflict-alert"
-            class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900"
+            class="dt-alert-danger p-4 text-sm"
           >
             <p class="font-semibold">Ticket Availability Updated</p>
-            <p class="mt-0.5 text-xs">{{ conflictMsg }}</p>
+            <p class="mt-0.5 text-xs opacity-90">{{ conflictMsg }}</p>
           </div>
         }
 
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <!-- Left Column: Gallery & Event Details -->
           <div class="space-y-6 lg:col-span-7">
-            <!-- Promotional Gallery (Max 5 images; falls back to primary_image_url then gradient placeholder) -->
-            <section aria-label="Event promotional gallery" class="overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xs">
-              <div class="aspect-video w-full overflow-hidden bg-slate-100">
+            <!-- Promotional Gallery (Max 5 images; falls back to primary_image_url then slate placeholder) -->
+            <section aria-label="Event promotional gallery" class="dt-card overflow-hidden">
+              <div class="aspect-video w-full overflow-hidden bg-surface-elevated">
                 @if (activeHeroImage(); as hero) {
                   <img
                     data-testid="event-detail-hero-img"
@@ -130,18 +130,18 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                 } @else {
                   <div
                     data-testid="event-detail-hero-fallback"
-                    class="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-brand-primary to-slate-800 p-6 text-center text-white"
+                    class="flex h-full w-full flex-col items-center justify-center bg-surface-elevated p-6 text-center"
                   >
-                    <span class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wider uppercase">
+                    <span class="rounded-full border border-border-strong bg-surface-card px-3 py-1 font-mono text-xs font-semibold tracking-wider text-brand-text uppercase">
                       {{ categoryLabel(ev.category) }}
                     </span>
-                    <p class="mt-3 text-xl font-bold">{{ ev.name }}</p>
+                    <p class="mt-3 font-headline text-xl font-bold text-text-primary">{{ ev.name }}</p>
                   </div>
                 }
               </div>
 
               @if (ev.images.length > 1) {
-                <div class="flex gap-2.5 overflow-x-auto border-t border-divider bg-slate-50 p-3">
+                <div class="flex gap-2.5 overflow-x-auto border-t border-divider bg-surface-subtle p-3">
                   @for (img of ev.images; track img.id) {
                     @if (!failedImageIds().has(img.id)) {
                       <button
@@ -150,7 +150,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                         (click)="selectImage(img)"
                         [attr.aria-label]="'View image ' + img.file_name"
                         [attr.aria-pressed]="activeHeroImage()?.key === img.id"
-                        class="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
+                        class="relative h-16 w-24 shrink-0 overflow-hidden rounded-md border-2 transition focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:outline-none"
                         [class.border-brand-action]="activeHeroImage()?.key === img.id"
                         [class.border-transparent]="activeHeroImage()?.key !== img.id"
                       >
@@ -170,56 +170,56 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
             </section>
 
             <!-- Event Metadata Card -->
-            <section class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs">
+            <section class="dt-card p-6">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-action">
+                <span class="rounded-full border border-brand-action/40 bg-brand-tint px-3 py-1 font-mono text-xs font-semibold text-brand-text">
                   {{ categoryLabel(ev.category) }}
                 </span>
                 @if (ev.organizer?.organization_name) {
-                  <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span class="dt-badge-success px-3 py-1 font-mono text-xs">
                     Verified Organizer: {{ ev.organizer?.organization_name }}
                   </span>
                 }
               </div>
 
-              <h1 class="mt-3 text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+              <h1 class="mt-3 font-headline text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
                 {{ ev.name }}
               </h1>
 
-              <dl class="mt-5 grid grid-cols-1 gap-4 rounded-xl border border-divider bg-surface-subtle p-4 sm:grid-cols-2">
+              <dl class="mt-5 grid grid-cols-1 gap-4 rounded-lg border border-border-subtle bg-surface-elevated p-4 sm:grid-cols-2">
                 <div>
-                  <dt class="text-xs font-semibold text-text-muted uppercase">Starts</dt>
-                  <dd class="mt-1 text-sm font-semibold text-text-primary">
+                  <dt class="font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">Starts</dt>
+                  <dd class="mt-1 font-mono text-sm font-semibold text-brand-text">
                     {{ ev.start_date | date: 'EEEE, MMM d, y · h:mm a' }}
                   </dd>
                 </div>
 
                 @if (ev.end_date) {
                   <div>
-                    <dt class="text-xs font-semibold text-text-muted uppercase">Ends</dt>
-                    <dd class="mt-1 text-sm font-semibold text-text-primary">
+                    <dt class="font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">Ends</dt>
+                    <dd class="mt-1 font-mono text-sm font-semibold text-text-primary">
                       {{ ev.end_date | date: 'EEEE, MMM d, y · h:mm a' }}
                     </dd>
                   </div>
                 }
 
                 <div>
-                  <dt class="text-xs font-semibold text-text-muted uppercase">Venue & Location</dt>
+                  <dt class="font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">Venue &amp; Location</dt>
                   <dd class="mt-1 text-sm font-semibold text-text-primary">
                     {{ ev.location }}
                   </dd>
                 </div>
 
                 <div>
-                  <dt class="text-xs font-semibold text-text-muted uppercase">Total Venue Capacity</dt>
-                  <dd class="mt-1 text-sm font-semibold text-text-primary tabular-nums">
+                  <dt class="font-mono text-[11px] font-medium tracking-wider text-text-muted uppercase">Total Venue Capacity</dt>
+                  <dd class="mt-1 font-mono text-sm font-semibold text-text-primary tabular-nums">
                     {{ ev.capacity }} attendees
                   </dd>
                 </div>
               </dl>
 
               <div class="mt-6">
-                <h2 class="text-base font-semibold text-text-primary">About This Event</h2>
+                <h2 class="font-headline text-base font-semibold text-text-primary">About This Event</h2>
                 <p class="mt-2 text-sm leading-relaxed whitespace-pre-line text-text-secondary sm:text-base">
                   {{ ev.description }}
                 </p>
@@ -231,16 +231,16 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
           <div class="space-y-6 lg:col-span-5">
             <section
               aria-label="Ticket packages"
-              class="rounded-xl border border-border-subtle bg-white p-6 shadow-xs"
+              class="dt-card p-6 lg:sticky lg:top-24"
             >
               <div class="flex items-center justify-between border-b border-divider pb-4">
                 <div>
-                  <h2 class="text-lg font-bold text-text-primary">Select Ticket Packages</h2>
+                  <h2 class="font-headline text-lg font-bold text-text-primary">Select Ticket Packages</h2>
                   <p class="mt-0.5 text-xs text-text-secondary">
                     Choose ticket quantities across available packages.
                   </p>
                 </div>
-                <span class="text-xs font-semibold text-text-muted tabular-nums">
+                <span class="rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 font-mono text-xs font-semibold text-text-secondary tabular-nums">
                   {{ ev.available_tickets }} total left
                 </span>
               </div>
@@ -257,14 +257,15 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                   @for (cat of ev.ticket_categories; track cat.id) {
                     <div
                       [attr.data-testid]="'ticket-tier-' + cat.id"
-                      class="rounded-xl border p-4 transition"
+                      class="rounded-lg border p-4 transition-colors"
                       [class.border-brand-action]="getSelectedQty(cat.id) > 0"
-                      [class.bg-brand-tint/30]="getSelectedQty(cat.id) > 0"
+                      [class.bg-brand-tint]="getSelectedQty(cat.id) > 0"
                       [class.border-border-subtle]="getSelectedQty(cat.id) === 0"
+                      [class.bg-surface-elevated]="getSelectedQty(cat.id) === 0"
                     >
                       <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0 flex-1">
-                          <h3 class="text-base font-semibold text-text-primary">
+                          <h3 class="font-headline text-base font-semibold text-text-primary">
                             {{ cat.name }}
                           </h3>
                           <p class="mt-1 text-xs leading-relaxed text-text-secondary">
@@ -273,15 +274,15 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                         </div>
 
                         <div class="text-right">
-                          <p class="text-base font-bold text-brand-primary tabular-nums">
+                          <p class="font-mono text-base font-bold text-brand-text tabular-nums">
                             {{ formatCategoryPrice(cat.price, cat.currency) }}
                           </p>
                           @if (cat.available_quantity <= 0) {
-                            <span class="mt-1 inline-block rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                            <span class="dt-badge-danger mt-1 font-mono text-[11px]">
                               Sold Out
                             </span>
                           } @else {
-                            <p class="mt-1 text-xs text-text-muted tabular-nums">
+                            <p class="mt-1 font-mono text-xs text-text-muted tabular-nums">
                               {{ cat.available_quantity }} remaining
                             </p>
                           }
@@ -290,7 +291,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
 
                       <!-- Quantity Stepper (44x44px touch targets; UI bound only, PostgreSQL enforces live inventory) -->
                       <div class="mt-4 flex items-center justify-between border-t border-divider pt-3">
-                        <span class="text-xs font-medium text-text-secondary">
+                        <span class="font-mono text-xs font-medium text-text-secondary uppercase">
                           Quantity
                         </span>
                         <div class="flex items-center gap-2">
@@ -300,13 +301,13 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                             [attr.aria-label]="'Decrease ' + cat.name + ' quantity'"
                             (click)="decrement(cat)"
                             [disabled]="!ev.is_purchasable || submittingReservation() || getSelectedQty(cat.id) <= 0"
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-white text-base font-bold text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border-strong bg-surface-card font-mono text-base font-bold text-text-primary transition hover:border-brand-action hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             −
                           </button>
                           <span
                             [attr.data-testid]="'qty-cat-' + cat.id"
-                            class="min-w-8 text-center text-sm font-bold text-text-primary tabular-nums"
+                            class="min-w-8 text-center font-mono text-sm font-bold text-text-primary tabular-nums"
                           >
                             {{ getSelectedQty(cat.id) }}
                           </span>
@@ -321,7 +322,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                               cat.available_quantity <= 0 ||
                               getSelectedQty(cat.id) >= cat.available_quantity
                             "
-                            class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border-strong bg-white text-base font-bold text-text-primary transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border-strong bg-surface-card font-mono text-base font-bold text-text-primary transition hover:border-brand-action hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40"
                           >
                             +
                           </button>
@@ -340,7 +341,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                   </span>
                   <span
                     data-testid="selected-total-amount"
-                    class="text-lg font-bold text-text-primary tabular-nums"
+                    class="font-mono text-lg font-bold text-brand-accent tabular-nums"
                   >
                     {{ formatMinorUnits(totalSelectedAmountMinorUnits(), ev.currency) }}
                   </span>
@@ -357,7 +358,7 @@ const PRIMARY_FALLBACK_IMAGE_KEY = '__primary_fallback__';
                   data-testid="reserve-tickets-btn"
                   (click)="handleReserveClick(ev)"
                   [disabled]="!ev.is_purchasable || totalSelectedTickets() === 0 || submittingReservation()"
-                  class="mt-4 min-h-11 w-full rounded-lg bg-brand-action px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-action-hover focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                  class="dt-btn-primary mt-4 min-h-11 w-full px-5 py-2.5 text-sm"
                 >
                   @if (!ev.is_purchasable) {
                     Ticket Sales Closed

@@ -6,31 +6,33 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <article
-      class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300"
+      class="dt-card flex h-full flex-col justify-between p-5 transition-colors hover:border-border-strong"
     >
-      <div class="flex items-start justify-between gap-3">
-        <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+      <div class="flex items-start justify-between gap-2">
+        <p class="font-mono text-[11px] font-medium tracking-wider text-text-secondary uppercase">
           {{ label() }}
         </p>
         @if (badge()) {
           <span
-            class="inline-flex shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+            class="inline-flex shrink-0 rounded-full border border-border-subtle bg-surface-elevated px-2.5 py-0.5 font-mono text-[11px] font-medium text-brand-text"
           >
             {{ badge() }}
           </span>
         }
       </div>
-      <p
-        class="mt-2.5 text-[28px] leading-tight font-bold tracking-tight text-slate-900 tabular-nums"
-      >
-        {{ value() }}
-      </p>
-      @if (subtitle()) {
-        <p class="mt-2 text-xs text-slate-600 tabular-nums">
-          {{ subtitle() }}
-        </p>
-      }
       <div class="mt-3">
+        <p
+          class="font-mono text-2xl leading-tight font-bold tracking-tight text-text-primary tabular-nums"
+        >
+          {{ value() }}
+        </p>
+        @if (subtitle()) {
+          <p class="mt-1.5 text-xs leading-relaxed text-text-secondary tabular-nums">
+            {{ subtitle() }}
+          </p>
+        }
+      </div>
+      <div class="empty:hidden mt-3">
         <ng-content />
       </div>
     </article>

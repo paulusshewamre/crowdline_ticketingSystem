@@ -1,8 +1,9 @@
 <div class="space-y-6">
-  <!-- Page Header (Stitch admin-users.html) -->
+  <!-- Page Header -->
   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-text-primary">
+      <p class="dt-eyebrow">Admin Operations</p>
+      <h1 class="mt-1 font-headline text-2xl font-bold tracking-tight text-text-primary">
         User Management
       </h1>
       <p class="mt-1 text-sm text-text-secondary">
@@ -11,9 +12,9 @@
     </div>
 
     @if (!loading() && !error()) {
-      <div class="inline-flex items-center gap-2 self-start rounded-lg border border-border-subtle bg-white px-3.5 py-2 text-xs font-medium text-text-secondary sm:self-center">
+      <div class="dt-card inline-flex items-center gap-2 self-start px-3.5 py-2 font-mono text-xs font-medium text-text-secondary sm:self-center">
         <span>Total Accounts:</span>
-        <span class="font-semibold text-text-primary tabular-nums">
+        <span class="font-bold text-brand-text tabular-nums">
           {{ pagination().total }}
         </span>
       </div>
@@ -23,7 +24,7 @@
   <!-- Search & Filters Toolbar -->
   <section
     aria-label="Filter platform users"
-    class="rounded-xl border border-border-subtle bg-surface-card p-4 shadow-xs"
+    class="dt-card p-4"
   >
     <form
       [formGroup]="filterForm"
@@ -33,7 +34,7 @@
       <div class="min-w-[220px] flex-1">
         <label
           for="admin-users-search"
-          class="mb-1.5 block text-xs font-semibold text-text-primary"
+          class="dt-label mb-1.5"
         >
           Search Name or Email
         </label>
@@ -49,7 +50,7 @@
             type="search"
             formControlName="q"
             placeholder="Search by full name or email..."
-            class="h-10 w-full rounded-lg border border-border-strong bg-white pr-3 pl-9 text-sm text-text-primary placeholder:text-slate-400 transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
+            class="dt-input pl-9"
           />
         </div>
       </div>
@@ -57,14 +58,14 @@
       <div class="w-full sm:w-44">
         <label
           for="admin-users-role"
-          class="mb-1.5 block text-xs font-semibold text-text-primary"
+          class="dt-label mb-1.5"
         >
           Role
         </label>
         <select
           id="admin-users-role"
           formControlName="role"
-          class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
+          class="dt-input"
         >
           <option value="">All Roles</option>
           <option value="ADMIN">ADMIN</option>
@@ -76,14 +77,14 @@
       <div class="w-full sm:w-44">
         <label
           for="admin-users-status"
-          class="mb-1.5 block text-xs font-semibold text-text-primary"
+          class="dt-label mb-1.5"
         >
           Account Status
         </label>
         <select
           id="admin-users-status"
           formControlName="is_active"
-          class="h-10 w-full rounded-lg border border-border-strong bg-white px-3 text-sm text-text-primary transition focus:border-brand-action focus:outline-none focus:ring-2 focus:ring-brand-action/20"
+          class="dt-input"
         >
           <option value="">All Statuses</option>
           <option value="true">Active</option>
@@ -94,14 +95,14 @@
       <div class="flex items-center gap-2">
         <button
           type="submit"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action focus-visible:ring-offset-2"
+          class="dt-btn-primary h-10 px-4 text-sm"
         >
           Apply
         </button>
         <button
           type="button"
           (click)="resetFilters()"
-          class="inline-flex h-10 items-center justify-center rounded-lg border border-border-strong bg-white px-4 text-sm font-medium text-text-secondary transition hover:bg-slate-50 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          class="dt-btn-outline h-10 px-4 text-sm"
         >
           Reset
         </button>
@@ -111,9 +112,7 @@
 
   <!-- Tri-State Content Area -->
   @if (loading()) {
-    <div class="rounded-xl border border-border-subtle bg-surface-card p-6 shadow-xs">
-      <app-loading-state message="Loading platform users..." />
-    </div>
+    <app-loading-state message="Loading platform users..." />
   } @else if (error(); as err) {
     <app-error-state
       title="Unable to load platform users"
@@ -134,7 +133,7 @@
         <button
           type="button"
           (click)="resetFilters()"
-          class="inline-flex h-10 items-center justify-center rounded-lg bg-brand-action px-4 text-sm font-medium text-white transition hover:bg-brand-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+          class="dt-btn-primary h-10 px-4 text-sm"
         >
           Reset Filters
         </button>
@@ -142,11 +141,11 @@
     </app-empty-state>
   } @else {
     <!-- Users Table Card -->
-    <section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-card shadow-xs">
+    <section class="dt-table-wrap">
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
           <thead>
-            <tr class="border-b border-border-subtle bg-slate-50 text-xs font-semibold tracking-wide text-text-secondary uppercase">
+            <tr class="dt-table-head">
               <th scope="col" class="px-5 py-3.5">User</th>
               <th scope="col" class="px-5 py-3.5">Role</th>
               <th scope="col" class="px-5 py-3.5">Phone</th>
@@ -155,9 +154,9 @@
               <th scope="col" class="px-5 py-3.5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-divider">
+          <tbody class="divide-y divide-divider bg-surface-card">
             @for (user of users(); track user.id) {
-              <tr class="transition-colors hover:bg-slate-50/70">
+              <tr class="dt-table-row">
                 <td class="px-5 py-4">
                   <div class="font-semibold text-text-primary">
                     {{ user.full_name }}
@@ -169,16 +168,16 @@
 
                 <td class="px-5 py-4">
                   <span
-                    class="inline-flex items-center rounded-md border px-2.5 py-0.5 font-mono text-xs font-semibold"
-                    [class.border-indigo-200]="user.role === 'ADMIN'"
-                    [class.bg-indigo-50]="user.role === 'ADMIN'"
-                    [class.text-indigo-800]="user.role === 'ADMIN'"
-                    [class.border-blue-200]="user.role === 'ORGANIZER'"
-                    [class.bg-brand-tint]="user.role === 'ORGANIZER'"
-                    [class.text-brand-action]="user.role === 'ORGANIZER'"
-                    [class.border-slate-200]="user.role === 'CUSTOMER'"
-                    [class.bg-slate-100]="user.role === 'CUSTOMER'"
-                    [class.text-slate-700]="user.role === 'CUSTOMER'"
+                    class="inline-flex items-center rounded border px-2 py-0.5 font-mono text-[11px] font-semibold"
+                    [class.border-brand-action/40]="user.role === 'ADMIN'"
+                    [class.bg-brand-tint]="user.role === 'ADMIN'"
+                    [class.text-brand-text]="user.role === 'ADMIN'"
+                    [class.border-status-success-border]="user.role === 'ORGANIZER'"
+                    [class.bg-status-success-bg]="user.role === 'ORGANIZER'"
+                    [class.text-status-success-text]="user.role === 'ORGANIZER'"
+                    [class.border-border-subtle]="user.role === 'CUSTOMER'"
+                    [class.bg-surface-elevated]="user.role === 'CUSTOMER'"
+                    [class.text-text-secondary]="user.role === 'CUSTOMER'"
                   >
                     {{ user.role }}
                   </span>
@@ -190,24 +189,24 @@
 
                 <td class="px-5 py-4">
                   <span
-                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
-                    [class.border-[#BBF7D0]]="user.is_active"
-                    [class.bg-[#F0FDF4]]="user.is_active"
-                    [class.text-[#166534]]="user.is_active"
-                    [class.border-[#CBD5E1]]="!user.is_active"
-                    [class.bg-[#F1F5F9]]="!user.is_active"
-                    [class.text-[#475569]]="!user.is_active"
+                    class="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+                    [class.border-status-success-border]="user.is_active"
+                    [class.bg-status-success-bg]="user.is_active"
+                    [class.text-status-success-text]="user.is_active"
+                    [class.border-status-neutral-border]="!user.is_active"
+                    [class.bg-status-neutral-bg]="!user.is_active"
+                    [class.text-status-neutral-text]="!user.is_active"
                   >
                     <span
                       class="h-1.5 w-1.5 rounded-full"
-                      [class.bg-[#166534]]="user.is_active"
-                      [class.bg-[#64748B]]="!user.is_active"
+                      [class.bg-status-success-dot]="user.is_active"
+                      [class.bg-status-neutral-dot]="!user.is_active"
                     ></span>
                     {{ user.is_active ? 'Active' : 'Deactivated' }}
                   </span>
                 </td>
 
-                <td class="px-5 py-4 text-xs text-text-secondary tabular-nums">
+                <td class="px-5 py-4 font-mono text-xs text-text-secondary tabular-nums">
                   {{ user.created_at | date: 'MMM d, y' }}
                 </td>
 
@@ -215,7 +214,7 @@
                   @if (isCurrentUser(user)) {
                     <span
                       title="You cannot deactivate your own active administrator account"
-                      class="inline-flex items-center rounded-lg border border-border-subtle bg-surface-subtle px-3 py-1.5 text-xs font-medium text-text-muted"
+                      class="inline-flex items-center rounded border border-border-subtle bg-surface-elevated px-3 py-1.5 font-mono text-[11px] font-medium text-text-muted"
                     >
                       Current Account
                     </span>
@@ -223,7 +222,7 @@
                     <button
                       type="button"
                       (click)="openStatusModal(user, false)"
-                      class="inline-flex items-center rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                      class="inline-flex items-center rounded-md border border-status-danger-border bg-status-danger-bg px-3 py-1.5 text-xs font-semibold text-status-danger-text transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     >
                       Deactivate
                     </button>
@@ -231,7 +230,7 @@
                     <button
                       type="button"
                       (click)="openStatusModal(user, true)"
-                      class="inline-flex items-center rounded-lg border border-brand-action bg-white px-3 py-1.5 text-xs font-semibold text-brand-action transition hover:bg-brand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
+                      class="inline-flex items-center rounded-md border border-brand-action/45 bg-brand-tint px-3 py-1.5 text-xs font-semibold text-brand-text transition hover:bg-brand-action hover:text-text-inverse focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action"
                     >
                       Activate
                     </button>
@@ -244,8 +243,8 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-slate-50/70 px-5 py-3.5 text-xs text-text-secondary sm:flex-row">
-        <div class="tabular-nums">
+      <div class="flex flex-col items-center justify-between gap-3 border-t border-border-subtle bg-surface-elevated px-5 py-3.5 text-xs text-text-secondary sm:flex-row">
+        <div class="font-mono tabular-nums">
           Showing
           <span class="font-semibold text-text-primary">{{ showingFrom() }}–{{ showingTo() }}</span>
           of
@@ -258,7 +257,7 @@
             type="button"
             (click)="goToPage(pagination().page - 1)"
             [disabled]="pagination().page <= 1"
-            class="inline-flex h-9 items-center rounded-lg border border-border-strong bg-white px-3 font-medium text-text-secondary transition hover:bg-slate-50 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-outline h-8 px-3 text-xs"
           >
             Previous
           </button>
@@ -268,14 +267,14 @@
               type="button"
               (click)="goToPage(pageNum)"
               [attr.aria-current]="pageNum === pagination().page ? 'page' : null"
-              class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2.5 font-semibold tabular-nums transition"
+              class="inline-flex h-8 min-w-8 items-center justify-center rounded px-2.5 font-mono text-xs font-semibold tabular-nums transition"
               [class.bg-brand-action]="pageNum === pagination().page"
-              [class.text-white]="pageNum === pagination().page"
+              [class.text-text-inverse]="pageNum === pagination().page"
               [class.border]="pageNum !== pagination().page"
-              [class.border-border-strong]="pageNum !== pagination().page"
-              [class.bg-white]="pageNum !== pagination().page"
+              [class.border-border-subtle]="pageNum !== pagination().page"
+              [class.bg-surface-card]="pageNum !== pagination().page"
               [class.text-text-secondary]="pageNum !== pagination().page"
-              [class.hover:bg-slate-50]="pageNum !== pagination().page"
+              [class.hover:text-text-primary]="pageNum !== pagination().page"
             >
               {{ pageNum }}
             </button>
@@ -285,7 +284,7 @@
             type="button"
             (click)="goToPage(pagination().page + 1)"
             [disabled]="pagination().page >= pagination().total_pages"
-            class="inline-flex h-9 items-center rounded-lg border border-border-strong bg-white px-3 font-medium text-text-secondary transition hover:bg-slate-50 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+            class="dt-btn-outline h-8 px-3 text-xs"
           >
             Next
           </button>
@@ -295,12 +294,12 @@
   }
 </div>
 
-<!-- Accessible Account Status Confirmation Modal (Stitch admin-users.html) -->
+<!-- Accessible Account Status Confirmation Modal -->
 @if (pendingTarget(); as target) {
   <div
     (click)="closeStatusModal(true)"
     (keydown)="onModalKeydown($event)"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-backdrop p-4 backdrop-blur-[1px]"
   >
     <div
       #statusModal
@@ -309,10 +308,10 @@
       aria-labelledby="status-modal-title"
       tabindex="-1"
       (click)="$event.stopPropagation()"
-      class="w-full max-w-md overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xl focus:outline-none"
+      class="w-full max-w-md overflow-hidden rounded-lg border border-border-strong bg-surface-card shadow-2xl focus:outline-none"
     >
       <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
-        <h2 id="status-modal-title" class="text-base font-bold text-text-primary">
+        <h2 id="status-modal-title" class="font-headline text-base font-bold text-text-primary">
           {{ target.nextActive ? 'Activate User Account?' : 'Deactivate User Account?' }}
         </h2>
         <button
@@ -320,7 +319,7 @@
           (click)="closeStatusModal(true)"
           [disabled]="updatingStatus()"
           aria-label="Close confirmation dialog"
-          class="rounded-lg p-1 text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+          class="rounded-md p-1 text-text-secondary transition hover:bg-surface-elevated hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 6 6 18" />
@@ -330,25 +329,25 @@
       </div>
 
       <div class="space-y-4 p-5">
-        <div class="rounded-lg border border-border-subtle bg-surface-subtle px-3 py-2 font-mono text-xs font-medium text-text-primary">
+        <div class="rounded-md border border-border-subtle bg-surface-elevated px-3 py-2 font-mono text-xs font-medium text-text-primary">
           {{ target.user.full_name }} ({{ target.user.email }}) · {{ target.user.role }}
         </div>
 
         @if (!target.nextActive) {
-          <div class="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-950">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-red-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <div class="dt-alert-danger flex items-start gap-2.5 p-3.5 text-xs">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
               <path d="M12 9v4" />
               <path d="M12 17h.01" />
             </svg>
             <p class="leading-relaxed">
               <span class="font-semibold">Immediate Session Invalidation:</span>
-              Deactivating this account increments <code class="font-mono font-semibold">token_version</code>, immediately invalidates active JWT access tokens on the next authenticated check, revokes all refresh token families, and records an immutable audit log entry.
+              Deactivating this account increments <code class="font-mono font-semibold text-text-primary">token_version</code>, immediately invalidates active JWT access tokens on the next authenticated check, revokes all refresh token families, and records an immutable audit log entry.
             </p>
           </div>
         } @else {
-          <div class="flex items-start gap-2.5 rounded-lg border border-blue-200 bg-brand-tint p-3.5 text-xs text-blue-950">
-            <svg class="mt-0.5 h-4 w-4 shrink-0 text-brand-action" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <div class="dt-alert-info flex items-start gap-2.5 p-3.5 text-xs">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-4" />
               <path d="M12 8h.01" />
@@ -363,19 +362,19 @@
         @if (modalError()) {
           <div
             role="alert"
-            class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+            class="dt-alert-danger p-3 text-xs"
           >
             {{ modalError() }}
           </div>
         }
       </div>
 
-      <div class="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-slate-50 px-5 py-3.5">
+      <div class="flex items-center justify-end gap-2.5 border-t border-border-subtle bg-surface-elevated px-5 py-3.5">
         <button
           type="button"
           (click)="closeStatusModal(true)"
           [disabled]="updatingStatus()"
-          class="rounded-lg border border-border-strong bg-white px-4 py-2 text-xs font-semibold text-text-secondary transition hover:bg-slate-100 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:opacity-50"
+          class="dt-btn-outline h-9 px-4 text-xs"
         >
           Cancel
         </button>
@@ -383,10 +382,12 @@
           type="button"
           (click)="confirmStatusChange()"
           [disabled]="updatingStatus()"
-          class="rounded-lg px-4 py-2 text-xs font-semibold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
-          [class.bg-red-600]="!target.nextActive"
-          [class.hover:bg-red-700]="!target.nextActive"
+          class="inline-flex h-9 items-center justify-center rounded-md px-4 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-action disabled:cursor-not-allowed disabled:opacity-50"
+          [class.bg-rose-600]="!target.nextActive"
+          [class.text-white]="!target.nextActive"
+          [class.hover:bg-rose-500]="!target.nextActive"
           [class.bg-brand-action]="target.nextActive"
+          [class.text-text-inverse]="target.nextActive"
           [class.hover:bg-brand-action-hover]="target.nextActive"
         >
           {{

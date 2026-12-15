@@ -1,10 +1,11 @@
 <div class="space-y-6">
+  <!-- 1. Page Header Row (Stitch admin-dashboard-redesign) -->
   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+      <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary">
         Admin Dashboard
       </h1>
-      <p class="mt-1 text-sm text-slate-600">
+      <p class="mt-1 text-sm text-text-secondary">
         Platform-wide operational, moderation, and ETB financial monitoring.
       </p>
     </div>
@@ -12,19 +13,20 @@
     <div class="flex flex-wrap items-center gap-2.5">
       <a
         routerLink="/admin/reports"
-        class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-800 transition hover:bg-slate-50"
+        class="dt-btn-secondary h-10 px-4 text-sm"
       >
         System Reports
       </a>
       <a
         routerLink="/admin/commissions"
-        class="inline-flex h-10 items-center justify-center rounded-lg bg-[#1D4ED8] px-4 text-sm font-medium text-white transition hover:bg-[#1E40AF]"
+        class="dt-btn-primary h-10 px-4 text-sm"
       >
         Commission Rules
       </a>
     </div>
   </div>
 
+  <!-- 2. Date Range Filter Bar -->
   <app-date-range-filter
     [from]="fromDate()"
     [to]="toDate()"
@@ -41,7 +43,7 @@
       (retry)="loadDashboard()"
     />
   } @else if (dashboard(); as data) {
-    <!-- 4-Column KPI Grid -->
+    <!-- 3. 4-Column KPI Grid -->
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <app-kpi-card
         label="Organizers"
@@ -71,65 +73,67 @@
       />
     </div>
 
-    <!-- Operational Queues Strip -->
+    <!-- 4. Operational Queues Strip -->
     <section
       aria-label="Administrative queues"
       class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
     >
       <a
         routerLink="/admin/organizers"
-        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm transition hover:border-[#1D4ED8] hover:bg-blue-50/30"
+        class="dt-card flex items-center justify-between gap-2 px-4 py-3.5 text-[13px] transition-colors hover:border-border-strong hover:bg-surface-elevated/60"
       >
-        <span class="font-medium text-slate-800">Pending Organizers</span>
-        <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900 tabular-nums">
+        <span class="font-medium text-text-primary">Pending Organizers</span>
+        <span class="dt-badge-warning font-mono text-xs tabular-nums">
           {{ data.organizer_counts.pending }}
         </span>
       </a>
 
       <a
         routerLink="/admin/events"
-        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm transition hover:border-[#1D4ED8] hover:bg-blue-50/30"
+        class="dt-card flex items-center justify-between gap-2 px-4 py-3.5 text-[13px] transition-colors hover:border-border-strong hover:bg-surface-elevated/60"
       >
-        <span class="font-medium text-slate-800">Pending Events</span>
-        <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-bold text-blue-900 tabular-nums">
+        <span class="font-medium text-text-primary">Pending Events</span>
+        <span class="dt-badge-info font-mono text-xs tabular-nums">
           {{ data.event_counts.pending_review }}
         </span>
       </a>
 
       <a
         routerLink="/admin/transactions"
-        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm transition hover:border-[#1D4ED8] hover:bg-blue-50/30"
+        class="dt-card flex items-center justify-between gap-2 px-4 py-3.5 text-[13px] transition-colors hover:border-border-strong hover:bg-surface-elevated/60"
       >
-        <span class="font-medium text-slate-800">Refund Required Orders</span>
-        <span class="rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-900 tabular-nums">
+        <span class="font-medium text-text-primary">Refund Required Orders</span>
+        <span class="rounded-full bg-brand-action px-2.5 py-0.5 font-mono text-xs font-bold text-text-inverse tabular-nums">
           {{ data.payment_and_financial_metrics.refund_required_orders }}
         </span>
       </a>
 
       <a
         routerLink="/admin/transactions"
-        class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm transition hover:border-[#1D4ED8] hover:bg-blue-50/30"
+        class="dt-card flex items-center justify-between gap-2 px-4 py-3.5 text-[13px] transition-colors hover:border-border-strong hover:bg-surface-elevated/60"
       >
-        <span class="font-medium text-slate-800">SkyPay Attention Queue</span>
-        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800 tabular-nums">
+        <span class="font-medium text-text-primary">SkyPay Attention Queue</span>
+        <span class="dt-badge-danger font-mono text-[11px] font-medium tabular-nums whitespace-nowrap">
           {{ data.payment_and_financial_metrics.pending_or_unknown_payments }} pending · {{ data.payment_and_financial_metrics.failed_payments }} failed
         </span>
       </a>
     </section>
 
-    <!-- Volume & Commission Trend -->
-    <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2">
+    <!-- 5. Platform Volume & Commission Trend -->
+    <section class="dt-card p-5">
+      <div class="flex flex-col gap-2 border-b border-divider pb-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 class="text-base font-semibold text-slate-900">
+          <h2 class="font-headline text-base font-bold text-text-primary">
             Platform Volume &amp; Commission Trend
           </h2>
-          <p class="text-xs text-slate-500">
+          <p class="mt-0.5 text-xs text-text-secondary">
             Confirmed payment volume vs. platform commission across the selected UTC date window.
           </p>
         </div>
-        <span class="text-xs font-medium text-slate-600 tabular-nums">
-          {{ data.payment_and_financial_metrics.successful_payments }} Successful · {{ data.payment_and_financial_metrics.failed_payments }} Failed Payments
+        <span class="self-start rounded-md border border-border-subtle bg-surface-elevated px-3 py-1.5 font-mono text-xs font-medium text-text-secondary tabular-nums lg:self-auto">
+          <span class="text-brand-accent">{{ data.payment_and_financial_metrics.successful_payments }} Successful</span>
+          ·
+          <span class="text-status-danger-text">{{ data.payment_and_financial_metrics.failed_payments }} Failed Payments</span>
         </span>
       </div>
 
@@ -146,132 +150,130 @@
       </div>
     </section>
 
-    <!-- Top Organizers & Top Events Summary Tables -->
-    <div class="grid gap-6 xl:grid-cols-2">
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-semibold text-slate-900">
-            Top Organizer Performance Summary
-          </h2>
-          <a
-            routerLink="/admin/organizers"
-            class="text-xs font-semibold text-[#1D4ED8] hover:underline"
-          >
-            View All →
-          </a>
+    <!-- 6. Full-Width Stacked Summary Tables (zero column clipping) -->
+    <section class="dt-table-wrap">
+      <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+        <h2 class="font-headline text-base font-bold text-text-primary">
+          Top Organizer Performance Summary
+        </h2>
+        <a
+          routerLink="/admin/organizers"
+          class="text-xs font-semibold text-brand-text hover:underline"
+        >
+          View All →
+        </a>
+      </div>
+
+      @if (data.top_organizers.length === 0) {
+        <div class="p-6">
+          <app-empty-state
+            title="No organizer activity yet"
+            description="Organizer rankings appear once approved organizers record ticket sales."
+          />
         </div>
-
-        @if (data.top_organizers.length === 0) {
-          <div class="p-6">
-            <app-empty-state
-              title="No organizer activity yet"
-              description="Organizer rankings appear once approved organizers record ticket sales."
-            />
-          </div>
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-                <tr>
-                  <th scope="col" class="px-4 py-3 text-left">Organizer</th>
-                  <th scope="col" class="px-4 py-3 text-right">Events</th>
-                  <th scope="col" class="px-4 py-3 text-right">Tickets Sold</th>
-                  <th scope="col" class="px-4 py-3 text-right">Gross Volume ({{ currencyCode() }})</th>
-                  <th scope="col" class="px-4 py-3 text-right">Commission ({{ currencyCode() }})</th>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="min-w-full border-collapse text-sm">
+            <thead class="dt-table-head">
+              <tr>
+                <th scope="col" class="px-5 py-3 text-left">Organizer</th>
+                <th scope="col" class="px-5 py-3 text-right">Events</th>
+                <th scope="col" class="px-5 py-3 text-right">Tickets Sold</th>
+                <th scope="col" class="px-5 py-3 text-right">Gross Volume ({{ currencyCode() }})</th>
+                <th scope="col" class="px-5 py-3 text-right">Commission ({{ currencyCode() }})</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider bg-surface-card">
+              @for (org of data.top_organizers; track org.organizer_id) {
+                <tr class="dt-table-row">
+                  <td class="px-5 py-3.5 font-medium text-text-primary">
+                    {{ org.organization_name }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
+                    {{ org.approved_events }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
+                    {{ org.tickets_sold }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono font-semibold text-text-primary tabular-nums">
+                    {{ formatMoney(org.gross_volume) }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono font-semibold text-brand-accent tabular-nums">
+                    {{ formatMoney(org.commission_amount) }}
+                  </td>
                 </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 bg-white">
-                @for (org of data.top_organizers; track org.organizer_id) {
-                  <tr class="hover:bg-slate-50/70">
-                    <td class="px-4 py-3 font-medium text-slate-900">
-                      {{ org.organization_name }}
-                    </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {{ org.approved_events }}
-                    </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {{ org.tickets_sold }}
-                    </td>
-                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
-                      {{ formatMoney(org.gross_volume) }}
-                    </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {{ formatMoney(org.commission_amount) }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
-
-      <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h2 class="text-base font-semibold text-slate-900">
-            Top Event Performance Summary
-          </h2>
-          <a
-            routerLink="/admin/events"
-            class="text-xs font-semibold text-[#1D4ED8] hover:underline"
-          >
-            View All →
-          </a>
+              }
+            </tbody>
+          </table>
         </div>
+      }
+    </section>
 
-        @if (data.top_events.length === 0) {
-          <div class="p-6">
-            <app-empty-state
-              title="No events recorded yet"
-              description="Top events will display here once event listings and ticket sales occur."
-            />
-          </div>
-        } @else {
-          <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-              <thead class="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
-                <tr>
-                  <th scope="col" class="px-4 py-3 text-left">Event &amp; Venue</th>
-                  <th scope="col" class="px-4 py-3 text-left">Organizer</th>
-                  <th scope="col" class="px-4 py-3 text-left">Status</th>
-                  <th scope="col" class="px-4 py-3 text-right">Sold / Capacity</th>
-                  <th scope="col" class="px-4 py-3 text-right">Attendance</th>
-                  <th scope="col" class="px-4 py-3 text-right">Volume ({{ currencyCode() }})</th>
+    <section class="dt-table-wrap">
+      <div class="flex items-center justify-between border-b border-border-subtle px-5 py-4">
+        <h2 class="font-headline text-base font-bold text-text-primary">
+          Top Event Performance Summary
+        </h2>
+        <a
+          routerLink="/admin/events"
+          class="text-xs font-semibold text-brand-text hover:underline"
+        >
+          View All →
+        </a>
+      </div>
+
+      @if (data.top_events.length === 0) {
+        <div class="p-6">
+          <app-empty-state
+            title="No events recorded yet"
+            description="Top events will display here once event listings and ticket sales occur."
+          />
+        </div>
+      } @else {
+        <div class="overflow-x-auto">
+          <table class="min-w-full border-collapse text-sm">
+            <thead class="dt-table-head">
+              <tr>
+                <th scope="col" class="px-5 py-3 text-left">Event &amp; Venue</th>
+                <th scope="col" class="px-5 py-3 text-left">Organizer</th>
+                <th scope="col" class="px-5 py-3 text-left">Status</th>
+                <th scope="col" class="px-5 py-3 text-right">Sold / Capacity</th>
+                <th scope="col" class="px-5 py-3 text-right">Attendance</th>
+                <th scope="col" class="px-5 py-3 text-right">Volume ({{ currencyCode() }})</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-divider bg-surface-card">
+              @for (ev of data.top_events; track ev.event_id) {
+                <tr class="dt-table-row">
+                  <td class="px-5 py-3.5">
+                    <div class="font-medium text-text-primary">
+                      {{ ev.event_name }}
+                    </div>
+                    <div class="text-xs text-text-muted">
+                      {{ ev.location }}
+                    </div>
+                  </td>
+                  <td class="px-5 py-3.5 text-text-secondary">
+                    {{ ev.organization_name }}
+                  </td>
+                  <td class="px-5 py-3.5">
+                    <app-event-status-badge [status]="ev.status" />
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono text-text-secondary tabular-nums">
+                    {{ ev.sold_quantity }} / {{ ev.capacity }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono text-brand-accent tabular-nums">
+                    {{ ev.checked_in_quantity }} / {{ ev.sold_quantity }}
+                  </td>
+                  <td class="px-5 py-3.5 text-right font-mono font-semibold text-text-primary tabular-nums">
+                    {{ formatMoney(ev.gross_volume) }}
+                  </td>
                 </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 bg-white">
-                @for (ev of data.top_events; track ev.event_id) {
-                  <tr class="hover:bg-slate-50/70">
-                    <td class="px-4 py-3">
-                      <div class="font-medium text-slate-900">
-                        {{ ev.event_name }}
-                      </div>
-                      <div class="text-xs text-slate-500">
-                        {{ ev.location }}
-                      </div>
-                    </td>
-                    <td class="px-4 py-3 text-slate-700">
-                      {{ ev.organization_name }}
-                    </td>
-                    <td class="px-4 py-3">
-                      <app-event-status-badge [status]="ev.status" />
-                    </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {{ ev.sold_quantity }} / {{ ev.capacity }}
-                    </td>
-                    <td class="px-4 py-3 text-right text-slate-700 tabular-nums">
-                      {{ ev.checked_in_quantity }} / {{ ev.sold_quantity }}
-                    </td>
-                    <td class="px-4 py-3 text-right font-semibold text-slate-900 tabular-nums">
-                      {{ formatMoney(ev.gross_volume) }}
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </section>
-    </div>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 </div>
