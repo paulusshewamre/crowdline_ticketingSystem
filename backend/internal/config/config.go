@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 
@@ -57,6 +58,12 @@ func Load() (*Config, error) {
 
 	if err := env.Parse(cfg); err != nil {
 		return nil, fmt.Errorf("parse environment configuration: %w", err)
+	}
+
+	if _, hasAppPort := os.LookupEnv("APP_PORT"); !hasAppPort {
+		if port := strings.TrimSpace(os.Getenv("PORT")); port != "" {
+			cfg.AppPort = port
+		}
 	}
 
 	if err := cfg.Validate(); err != nil {

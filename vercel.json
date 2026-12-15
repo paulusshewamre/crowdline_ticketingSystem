@@ -3,7 +3,8 @@
   "services": {
     "backend": {
       "root": "backend",
-      "runtime": "go"
+      "runtime": "go",
+      "entrypoint": "cmd/api/main.go"
     },
     "frontend": {
       "root": "frontend",
@@ -13,6 +14,12 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/health",
       "destination": {
         "service": "backend"
       }

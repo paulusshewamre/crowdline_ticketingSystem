@@ -9,6 +9,7 @@ import (
 var managedEnvKeys = []string{
 	"APP_ENV",
 	"APP_PORT",
+	"PORT",
 	"DATABASE_URL",
 	"JWT_SECRET",
 	"QR_HMAC_SECRETS",
@@ -342,4 +343,35 @@ func TestLoadValidProductionConfig(t *testing.T) {
 	if cfg.StorageOrphanSweeperIntervalMinutes != 60 || cfg.StorageOrphanMinAgeHours != 24 {
 		t.Fatalf("unexpected storage sweeper defaults: interval=%d age=%d", cfg.StorageOrphanSweeperIntervalMinutes, cfg.StorageOrphanMinAgeHours)
 	}
+}
+
+func TestLoadPortFallbackAndPrecedence(t *testing.T) {
+	t.Run("uses PORT when APP_PORT is unset", func(t *testing.T) {
+		envMap := validEnvBase()
+		envMap["PORT"] = "3000"
+		isolateConfigEnv(t, envMap)
+
+		cfg, err := Load()
+		if err != nil {
+			t.Fatalf("expected valid config with PORT fallback, got %v", err)
+		}
+		if cfg.AppPort != "3000" {
+			t.Fatalf("expected AppPort=3000 from PORT, got %q", cfg.AppPort)
+		}
+	})
+
+	t.Run("prefers APP_PORT over PORT when both are set", func(t *testing.T) {
+		envMap := validEnvBase()
+		envMap["APP_PORT"] = "8081"
+		envMap["PORT"] = "3000"
+		isolateConfigEnv(t, envMap)
+
+		cfg, err := Load()
+		if err != nil {
+			t.Fatalf("expected valid config with APP_PORT and PORT, got %v", err)
+		}
+		if cfg.AppPort != "8081" {
+			t.Fatalf("expected AppPort=8081 from APP_PORT, got %q", cfg.AppPort)
+		}
+	})
 }
