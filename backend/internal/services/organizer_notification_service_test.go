@@ -11,10 +11,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/models"
 )
 
 func setupOrganizerAndNotificationServices(t *testing.T) (
@@ -79,7 +79,7 @@ func TestOrganizerAndNotificationLifecycle(t *testing.T) {
 	orgUser := seedServiceUser(store, models.RoleOrganizer, "org1@abebeevents.et")
 	otherOrgUser := seedServiceUser(store, models.RoleOrganizer, "org2@shegerlive.et")
 	customerUser := seedServiceUser(store, models.RoleCustomer, "cust@example.et")
-	adminUser := seedServiceUser(store, models.RoleAdmin, "admin@daftech.et")
+	adminUser := seedServiceUser(store, models.RoleAdmin, "admin@crowdline.et")
 
 	// 1. Non-ORGANIZER role cannot create an organizer profile
 	_, err := orgSvc.CreateProfile(ctx, customerUser.ID, dto.CreateOrganizerProfileRequest{
@@ -267,9 +267,9 @@ func TestOrganizerTransactionRollbacksAdminAuthValidationAndConcurrency(t *testi
 	store, orgSvc, notifSvc, uploadDir := setupOrganizerAndNotificationServices(t)
 	orgUser := seedServiceUser(store, models.RoleOrganizer, "org-rollback@abebeevents.et")
 	customerUser := seedServiceUser(store, models.RoleCustomer, "cust-not-admin@example.et")
-	inactiveAdmin := seedServiceUser(store, models.RoleAdmin, "inactive-admin@daftech.et")
+	inactiveAdmin := seedServiceUser(store, models.RoleAdmin, "inactive-admin@crowdline.et")
 	store.setUserActive(inactiveAdmin.ID, false)
-	adminUser := seedServiceUser(store, models.RoleAdmin, "active-admin@daftech.et")
+	adminUser := seedServiceUser(store, models.RoleAdmin, "active-admin@crowdline.et")
 
 	// 1. Audit log failure rolls back CreateProfile cleanly
 	store.mu.Lock()

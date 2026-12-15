@@ -12,11 +12,11 @@ import (
 
 	"github.com/joho/godotenv"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 type seedConfig struct {
@@ -81,7 +81,7 @@ func loadSeedConfig() (seedConfig, error) {
 
 	fullName := strings.TrimSpace(os.Getenv("SEED_ADMIN_FULL_NAME"))
 	if fullName == "" {
-		fullName = "DAFTECH System Admin"
+		fullName = "Crowdline System Admin"
 	}
 	if len(fullName) < 2 || len(fullName) > 150 {
 		return seedConfig{}, fmt.Errorf("SEED_ADMIN_FULL_NAME must be between 2 and 150 characters")

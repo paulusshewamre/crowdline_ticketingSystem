@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // CreateOrganizerProfileRequest represents the payload for POST /api/v1/organizers (§15.2).

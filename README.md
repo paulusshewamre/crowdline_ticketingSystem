@@ -1,4 +1,4 @@
-# DAFTech Event Ticketing Management System
+# Crowdline Event Ticketing Management System
 
 An event ticketing management platform built with:
 
@@ -16,12 +16,12 @@ An event ticketing management platform built with:
 
 ## Local Database Setup
 
-### Development Database (`daftech_dev` on `127.0.0.1:5432`)
+### Development Database (`crowdline_dev` on `127.0.0.1:5432`)
 
 Start the development PostgreSQL container:
 
 ```bash
-DAFTECH_APP_PASSWORD="replace-with-daftech-app-password" docker compose up -d postgres
+CROWDLINE_APP_PASSWORD="replace-with-crowdline-app-password" docker compose up -d postgres
 ```
 
 Stop the development container (preserving data volume):
@@ -30,16 +30,16 @@ Stop the development container (preserving data volume):
 docker compose stop postgres
 ```
 
-Run database migrations as the migration owner (`daftech`):
+Run database migrations as the migration owner (`crowdline`):
 
 ```bash
 migrate -path backend/migrations \
-  -database "postgres://daftech:daftech_local_dev@127.0.0.1:5432/daftech_dev?sslmode=disable" up
+  -database "postgres://crowdline:crowdline_local_dev@127.0.0.1:5432/crowdline_dev?sslmode=disable" up
 ```
 
-> **Role separation:** `daftech` owns the database and runs `golang-migrate` migrations. The API runtime connects as `daftech_app` (`DATABASE_URL` in `backend/.env`), which has `LOGIN` provisioned by `docker/postgres/init/02-create-app-role.sh` and restricted DML permissions (including `SELECT, INSERT` only on `audit_logs`) enforced by migration `000004_permissions`.
+> **Role separation:** `crowdline` owns the database and runs `golang-migrate` migrations. The API runtime connects as `crowdline_app` (`DATABASE_URL` in `backend/.env`), which has `LOGIN` provisioned by `docker/postgres/init/02-create-app-role.sh` and restricted DML permissions (including `SELECT, INSERT` only on `audit_logs`) enforced by migration `000004_permissions`.
 
-### Isolated Integration-Test Database (`daftech_isolated_test` on `127.0.0.1:15432`)
+### Isolated Integration-Test Database (`crowdline_isolated_test` on `127.0.0.1:15432`)
 
 Start the isolated test PostgreSQL container (ephemeral `tmpfs` storage, separate port and credentials):
 
@@ -51,10 +51,10 @@ Run the full backend unit + PostgreSQL integration/concurrency/migration test su
 
 ```bash
 cd backend
-TEST_DATABASE_URL="postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable" \
+TEST_DATABASE_URL="postgres://crowdline_test:crowdline_test_local@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable" \
 TEST_MIGRATION_LIFECYCLE=1 \
 go test -v -count=1 -run TestMigrationsLifecycle ./tests/
-TEST_DATABASE_URL="postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable" \
+TEST_DATABASE_URL="postgres://crowdline_test:crowdline_test_local@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable" \
 go test -v -count=1 -race -p 1 ./...
 ```
 
@@ -103,12 +103,12 @@ APP_ENV=development COOKIE_SECURE=false SKYPAY_MODE=mock \
   docker compose --profile app up -d --build
 
 # Seed the initial system administrator (one-shot):
-SEED_ADMIN_EMAIL="admin@daftech.et" \
-SEED_ADMIN_PASSWORD="DaftechAdmin#2026!" \
+SEED_ADMIN_EMAIL="admin@crowdline.et" \
+SEED_ADMIN_PASSWORD="CrowdlineAdmin#2026!" \
   docker compose --profile seed run --rm seed-admin
 ```
 
-For production TLS defaults (`APP_ENV=production`, `COOKIE_SECURE=true`), database backup/restore drills, `QR_HMAC_SECRETS` key rotation, sweeper monitoring, and `UR-01` SkyPay live cutover steps, see [deployment-and-backup-runbook.md](file:///home/blart/Documents/Daftech/docs/operations/deployment-and-backup-runbook.md).
+For production TLS defaults (`APP_ENV=production`, `COOKIE_SECURE=true`), database backup/restore drills, `QR_HMAC_SECRETS` key rotation, sweeper monitoring, and `UR-01` SkyPay live cutover steps, see [deployment-and-backup-runbook.md](docs/operations/deployment-and-backup-runbook.md).
 
 ## End-to-End Playwright Suite
 

@@ -1,10 +1,10 @@
 {
   "projectId": "7643950980329453201",
   "projectName": "projects/7643950980329453201",
-  "title": "DAFTech Event Ticketing System",
+  "title": "Crowdline Event Ticketing System",
   "designSystem": {
     "assetName": "assets/14299431448738977851",
-    "displayName": "DAFTech Event Ticketing Design System"
+    "displayName": "Crowdline Event Ticketing Design System"
   },
   "batches": {
     "batch1_auth": {
@@ -117,7 +117,7 @@
       "screenName": "projects/7643950980329453201/screens/246198e8cad94b1ba77d4a1aed4eaa1d",
       "batch": "batch1_auth",
       "portal": "Authentication",
-      "title": "Login - DAFTECH Event Ticketing",
+      "title": "Login - Crowdline Event Ticketing",
       "route": "/auth/login",
       "frIds": [
         "FR-01"
@@ -133,7 +133,7 @@
       "screenName": "projects/7643950980329453201/screens/777304b63b974fc488eaa6fbdd6da1fb",
       "batch": "batch1_auth",
       "portal": "Authentication",
-      "title": "Register - DAFTECH Event Ticketing",
+      "title": "Register - Crowdline Event Ticketing",
       "route": "/auth/register",
       "frIds": [
         "FR-01",
@@ -150,7 +150,7 @@
       "screenName": "projects/7643950980329453201/screens/b684b7225a524d68b14ae9c9e915d85c",
       "batch": "batch2_public_customer",
       "portal": "Public / Customer",
-      "title": "Public Events Discovery - DAFTECH Event Ticketing",
+      "title": "Public Events Discovery - Crowdline Event Ticketing",
       "route": "/events",
       "frIds": [
         "FR-07"
@@ -166,7 +166,7 @@
       "screenName": "projects/7643950980329453201/screens/0b31ca86260941548a2d7723bf75bdea",
       "batch": "batch2_public_customer",
       "portal": "Public / Customer",
-      "title": "Public Event Detail & Ticket Selection - DAFTECH Event Ticketing",
+      "title": "Public Event Detail & Ticket Selection - Crowdline Event Ticketing",
       "route": "/events/:id",
       "frIds": [
         "FR-05",
@@ -185,7 +185,7 @@
       "screenName": "projects/7643950980329453201/screens/3a0995caac38449f87b95bb903a19efe",
       "batch": "batch2_public_customer",
       "portal": "Customer",
-      "title": "Checkout & SkyPay Payment - DAFTECH Event Ticketing",
+      "title": "Checkout & SkyPay Payment - Crowdline Event Ticketing",
       "route": "/customer/checkout/:reservationId",
       "frIds": [
         "FR-09",
@@ -203,7 +203,7 @@
       "screenName": "projects/7643950980329453201/screens/b29d82c58d3f4b668ea3fe07ec9e140c",
       "batch": "batch2_public_customer",
       "portal": "Customer",
-      "title": "Customer My Orders & Detail Drawer - DAFTECH Event Ticketing",
+      "title": "Customer My Orders & Detail Drawer - Crowdline Event Ticketing",
       "route": "/customer/orders",
       "frIds": [
         "FR-10",
@@ -220,7 +220,7 @@
       "screenName": "projects/7643950980329453201/screens/1e2bbc60361f4e1dad434c049e9abd75",
       "batch": "batch2_public_customer",
       "portal": "Customer",
-      "title": "Customer My Tickets List - DAFTECH Event Ticketing",
+      "title": "Customer My Tickets List - Crowdline Event Ticketing",
       "route": "/customer/tickets",
       "frIds": [
         "FR-12"
@@ -236,7 +236,7 @@
       "screenName": "projects/7643950980329453201/screens/00c70c1c6a7246e39288fa2129d89101",
       "batch": "batch2_public_customer",
       "portal": "Customer",
-      "title": "Ticket Detail & QR Pass - DAFTECH Event Ticketing",
+      "title": "Ticket Detail & QR Pass - Crowdline Event Ticketing",
       "route": "/customer/tickets/:id",
       "frIds": [
         "FR-12"
@@ -252,7 +252,7 @@
       "screenName": "projects/7643950980329453201/screens/8a84c80a572d4968b7b8e1da99c72bde",
       "batch": "batch2_public_customer",
       "portal": "Shared (Customer / Organizer / Admin)",
-      "title": "Account Profile & Security - DAFTECH Event Ticketing",
+      "title": "Account Profile & Security - Crowdline Event Ticketing",
       "route": "/customer/profile",
       "frIds": [
         "FR-01"
@@ -268,7 +268,7 @@
       "screenName": "projects/7643950980329453201/screens/9bab6c54cab44c36a73282f590cae840",
       "batch": "batch2_public_customer",
       "portal": "Shared (Customer / Organizer / Admin)",
-      "title": "Shared Notification Center - DAFTECH Event Ticketing",
+      "title": "Shared Notification Center - Crowdline Event Ticketing",
       "route": "/customer/notifications",
       "frIds": [
         "FR-16"
@@ -284,7 +284,7 @@
       "screenName": "projects/7643950980329453201/screens/fe070f677ae34fbd8bf537d805c50d29",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organizer Dashboard - DAFTECH Event Ticketing",
+      "title": "Organizer Dashboard - Crowdline Event Ticketing",
       "route": "/organizer/dashboard",
       "frIds": [
         "FR-14",
@@ -301,7 +301,7 @@
       "screenName": "projects/7643950980329453201/screens/ef82e55372534b2682fcd476223b6201",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organization Profile & Legal Documents - DAFTECH Event Ticketing",
+      "title": "Organization Profile & Legal Documents - Crowdline Event Ticketing",
       "route": "/organizer/profile",
       "frIds": [
         "FR-03",
@@ -318,7 +318,7 @@
       "screenName": "projects/7643950980329453201/screens/a953ae0a33204766a73671906d29b651",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organizer My Events List - DAFTECH Event Ticketing",
+      "title": "Organizer My Events List - Crowdline Event Ticketing",
       "route": "/organizer/events",
       "frIds": [
         "FR-05",
@@ -335,7 +335,7 @@
       "screenName": "projects/7643950980329453201/screens/3d936962c1a64a21a444f57cf105f95e",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organizer Event Builder & Detail - DAFTECH Event Ticketing",
+      "title": "Organizer Event Builder & Detail - Crowdline Event Ticketing",
       "route": "/organizer/events/new & /organizer/events/:id/edit",
       "frIds": [
         "FR-05",
@@ -353,7 +353,7 @@
       "screenName": "projects/7643950980329453201/screens/ccb40d80dec349f38615fc322d7459b9",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organizer Sales & Transactions - DAFTECH Event Ticketing",
+      "title": "Organizer Sales & Transactions - Crowdline Event Ticketing",
       "route": "/organizer/sales",
       "frIds": [
         "FR-14",
@@ -370,7 +370,7 @@
       "screenName": "projects/7643950980329453201/screens/5be56b1eb9124649a98cc58006a73a34",
       "batch": "batch3_organizer",
       "portal": "Organizer",
-      "title": "Organizer Entrance Ticket Verification - DAFTECH Event Ticketing",
+      "title": "Organizer Entrance Ticket Verification - Crowdline Event Ticketing",
       "route": "/organizer/verify-tickets",
       "frIds": [
         "FR-12"
@@ -386,7 +386,7 @@
       "screenName": "projects/7643950980329453201/screens/c3ec79f45f474321b82c3d26db4f6c63",
       "batch": "batch3_organizer",
       "portal": "Shared (Organizer / Admin)",
-      "title": "Organizer Reports & Exports - DAFTECH Event Ticketing",
+      "title": "Organizer Reports & Exports - Crowdline Event Ticketing",
       "route": "/organizer/reports",
       "frIds": [
         "FR-17"
@@ -402,7 +402,7 @@
       "screenName": "projects/7643950980329453201/screens/191557e9e3e84d7b92e60e3095de9a50",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Dashboard - DAFTECH Event Ticketing",
+      "title": "Admin Dashboard - Crowdline Event Ticketing",
       "route": "/admin/dashboard",
       "frIds": [
         "FR-15"
@@ -418,7 +418,7 @@
       "screenName": "projects/7643950980329453201/screens/82f5923160c446569a5301297d5251be",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin User Management - DAFTECH Event Ticketing",
+      "title": "Admin User Management - Crowdline Event Ticketing",
       "route": "/admin/users",
       "frIds": [
         "FR-02"
@@ -434,7 +434,7 @@
       "screenName": "projects/7643950980329453201/screens/a525f57c2e7b4f52b886cf6bbddd8489",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Organizer Applications Queue - DAFTECH Event Ticketing",
+      "title": "Admin Organizer Applications Queue - Crowdline Event Ticketing",
       "route": "/admin/organizers",
       "frIds": [
         "FR-04"
@@ -450,7 +450,7 @@
       "screenName": "projects/7643950980329453201/screens/f4fc8f9ebe1846738bdbc76cf850f97e",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Organizer Application Detail & Document Review - DAFTECH Event Ticketing",
+      "title": "Admin Organizer Application Detail & Document Review - Crowdline Event Ticketing",
       "route": "/admin/organizers/:id (Pending implementation decision)",
       "frIds": [
         "FR-04"
@@ -466,7 +466,7 @@
       "screenName": "projects/7643950980329453201/screens/152b3c29a2dc4e24a7822f08153f758c",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Event Review & Moderation Queue - DAFTECH Event Ticketing",
+      "title": "Admin Event Review & Moderation Queue - Crowdline Event Ticketing",
       "route": "/admin/events",
       "frIds": [
         "FR-06"
@@ -482,7 +482,7 @@
       "screenName": "projects/7643950980329453201/screens/e5249d73e1ab4599a91f778ff0c86d75",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Event Review Detail & Suspension - DAFTECH Event Ticketing",
+      "title": "Admin Event Review Detail & Suspension - Crowdline Event Ticketing",
       "route": "/admin/events/:id (Pending implementation decision)",
       "frIds": [
         "FR-06"
@@ -498,7 +498,7 @@
       "screenName": "projects/7643950980329453201/screens/9d03a73fa69a4019b400669a679ada65",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Transactions & Refund Resolution - DAFTECH Event Ticketing",
+      "title": "Admin Transactions & Refund Resolution - Crowdline Event Ticketing",
       "route": "/admin/transactions",
       "frIds": [
         "FR-11",
@@ -515,7 +515,7 @@
       "screenName": "projects/7643950980329453201/screens/9155cf9c18ed48cb9712c3b07575dcb1",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Commission Rules Management - DAFTECH Event Ticketing",
+      "title": "Admin Commission Rules Management - Crowdline Event Ticketing",
       "route": "/admin/commissions",
       "frIds": [
         "FR-13"
@@ -531,7 +531,7 @@
       "screenName": "projects/7643950980329453201/screens/0747db66fb4f44b6bb6261b536207887",
       "batch": "batch4_admin",
       "portal": "Admin",
-      "title": "Admin Audit Logs Viewer - DAFTECH Event Ticketing",
+      "title": "Admin Audit Logs Viewer - Crowdline Event Ticketing",
       "route": "/admin/audit-logs",
       "frIds": [
         "FR-18"

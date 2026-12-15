@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 func translatePGError(err error, conflictCode, conflictMsg string) error {

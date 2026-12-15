@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/repositories"
 )
 
 // AuditLogService exposes read-only chronological audit trail querying for Administrators (FR-18, DEC-32).

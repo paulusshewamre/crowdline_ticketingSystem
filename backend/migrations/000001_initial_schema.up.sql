@@ -1,6 +1,6 @@
 
 -- Migration: 000001_initial_schema
--- DAFTECH Event Ticketing Management System
+-- Crowdline Event Ticketing Management System
 -- Authoritative design: Phase 1 Version 4.0
 
 -- 1. USERS

@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/jobs"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/jobs"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 func TestPhase5To8DBInvariants_PostgreSQL(t *testing.T) {

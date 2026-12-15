@@ -7,9 +7,9 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
 )
 
 // DashboardService defines organizer-isolated and admin platform dashboards plus admin payment monitoring.

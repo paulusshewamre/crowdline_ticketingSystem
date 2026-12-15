@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // CreateReservationItemRequest represents one ticket category and quantity in POST /api/v1/reservations (§15.4).

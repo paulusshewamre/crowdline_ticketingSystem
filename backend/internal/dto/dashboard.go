@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 // ParseDateRange parses optional `from` and `to` query parameters (YYYY-MM-DD or RFC3339).

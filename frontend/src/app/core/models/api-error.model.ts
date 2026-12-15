@@ -57,7 +57,7 @@ export function extractApiError(error: unknown): ApiError {
         code: apiBody?.code ?? 'NETWORK_ERROR',
         message:
           apiBody?.message ??
-          'Unable to connect to the DAFTECH server. Please check your connection.',
+          'Unable to connect to the Crowdline server. Please check your connection.',
         details: apiBody?.details,
         requestId: body?.request_id ?? null,
         status: 0,

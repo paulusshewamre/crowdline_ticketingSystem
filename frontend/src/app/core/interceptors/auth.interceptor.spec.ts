@@ -34,7 +34,7 @@ describe('authInterceptor', () => {
   const mockUser: User = {
     id: '22222222-2222-2222-2222-222222222222',
     full_name: 'Hanna Tadesse',
-    email: 'hanna@daftech.et',
+    email: 'hanna@crowdline.et',
     phone: null,
     role: 'ADMIN',
     is_active: true,
@@ -110,7 +110,7 @@ describe('authInterceptor', () => {
     const customPublicPromise = firstValueFrom(
       http.post(
         `${apiBase}/public/newsletter`,
-        { email: 'guest@daftech.et' },
+        { email: 'guest@crowdline.et' },
         { context: new HttpContext().set(PUBLIC_API_ENDPOINT, true) },
       ),
     );

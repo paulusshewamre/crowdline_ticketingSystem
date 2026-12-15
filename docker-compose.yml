@@ -1,24 +1,24 @@
 services:
   postgres:
     image: postgres:16
-    container_name: daftech-postgres
+    container_name: crowdline-postgres
     restart: unless-stopped
 
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-daftech}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-daftech_local_dev}
-      POSTGRES_DB: ${POSTGRES_DB:-daftech_dev}
-      DAFTECH_APP_PASSWORD: ${DAFTECH_APP_PASSWORD:-daftech_app_local_dev}
+      POSTGRES_USER: ${POSTGRES_USER:-crowdline}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-crowdline_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-crowdline_dev}
+      CROWDLINE_APP_PASSWORD: ${CROWDLINE_APP_PASSWORD:-crowdline_app_local_dev}
 
     ports:
       - "127.0.0.1:5432:5432"
 
     volumes:
-      - daftech_postgres_data:/var/lib/postgresql/data
+      - crowdline_postgres_data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro,Z
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-daftech} -d ${POSTGRES_DB:-daftech_dev}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-crowdline} -d ${POSTGRES_DB:-crowdline_dev}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -26,14 +26,14 @@ services:
 
   postgres-test:
     image: postgres:16
-    container_name: daftech-test-postgres
+    container_name: crowdline-test-postgres
     profiles: ["test"]
     restart: "no"
 
     environment:
-      POSTGRES_USER: ${TEST_POSTGRES_USER:-daftech_test}
-      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-daftech_test_local}
-      POSTGRES_DB: daftech_isolated_test
+      POSTGRES_USER: ${TEST_POSTGRES_USER:-crowdline_test}
+      POSTGRES_PASSWORD: ${TEST_POSTGRES_PASSWORD:-crowdline_test_local}
+      POSTGRES_DB: crowdline_isolated_test
 
     ports:
       - "127.0.0.1:15432:5432"
@@ -42,7 +42,7 @@ services:
       - /var/lib/postgresql/data
 
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${TEST_POSTGRES_USER:-daftech_test} -d daftech_isolated_test"]
+      test: ["CMD-SHELL", "pg_isready -U ${TEST_POSTGRES_USER:-crowdline_test} -d crowdline_isolated_test"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -58,7 +58,7 @@ services:
       - ./backend/migrations:/migrations:ro,Z
     command:
       - -path=/migrations
-      - -database=postgres://${POSTGRES_USER:-daftech}:${POSTGRES_PASSWORD:-daftech_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
+      - -database=postgres://${POSTGRES_USER:-crowdline}:${POSTGRES_PASSWORD:-crowdline_local_dev}@postgres:5432/${POSTGRES_DB:-crowdline_dev}?sslmode=disable
       - up
     restart: "no"
 
@@ -79,7 +79,7 @@ services:
       # are accepted over http://127.0.0.1.
       APP_ENV: ${APP_ENV:-production}
       APP_PORT: 8080
-      DATABASE_URL: postgres://daftech_app:${DAFTECH_APP_PASSWORD:-daftech_app_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
+      DATABASE_URL: postgres://crowdline_app:${CROWDLINE_APP_PASSWORD:-crowdline_app_local_dev}@postgres:5432/${POSTGRES_DB:-crowdline_dev}?sslmode=disable
       JWT_SECRET: ${JWT_SECRET:-replace-this-local-fullstack-jwt-secret-min-32-chars}
       QR_HMAC_SECRETS: ${QR_HMAC_SECRETS:-v1:replace-this-local-fullstack-qr-hmac-secret}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
@@ -87,14 +87,14 @@ services:
       ENABLE_SWAGGER: ${ENABLE_SWAGGER:-false}
       SKYPAY_MODE: ${SKYPAY_MODE:-mock}
       SKYPAY_BASE_URL: ${SKYPAY_BASE_URL:-https://sandbox.skypay.local}
-      SKYPAY_MERCHANT_ID: ${SKYPAY_MERCHANT_ID:-daftech-local-merchant}
-      SKYPAY_API_KEY: ${SKYPAY_API_KEY:-daftech-local-api-key}
-      SKYPAY_CALLBACK_SECRET: ${SKYPAY_CALLBACK_SECRET:-daftech-local-callback-secret}
+      SKYPAY_MERCHANT_ID: ${SKYPAY_MERCHANT_ID:-crowdline-local-merchant}
+      SKYPAY_API_KEY: ${SKYPAY_API_KEY:-crowdline-local-api-key}
+      SKYPAY_CALLBACK_SECRET: ${SKYPAY_CALLBACK_SECRET:-crowdline-local-callback-secret}
       DEFAULT_GLOBAL_COMMISSION_RATE: ${DEFAULT_GLOBAL_COMMISSION_RATE:-5.00}
       DEFAULT_CURRENCY: ${DEFAULT_CURRENCY:-ETB}
       UPLOAD_DIR: /app/uploads
     volumes:
-      - daftech_uploads:/app/uploads
+      - crowdline_uploads:/app/uploads
 
   seed-admin:
     build:
@@ -109,8 +109,8 @@ services:
       migrate:
         condition: service_completed_successfully
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-daftech}:${POSTGRES_PASSWORD:-daftech_local_dev}@postgres:5432/${POSTGRES_DB:-daftech_dev}?sslmode=disable
-      SEED_ADMIN_FULL_NAME: ${SEED_ADMIN_FULL_NAME:-DAFTECH System Admin}
+      DATABASE_URL: postgres://${POSTGRES_USER:-crowdline}:${POSTGRES_PASSWORD:-crowdline_local_dev}@postgres:5432/${POSTGRES_DB:-crowdline_dev}?sslmode=disable
+      SEED_ADMIN_FULL_NAME: ${SEED_ADMIN_FULL_NAME:-Crowdline System Admin}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
 
@@ -127,5 +127,5 @@ services:
       - "127.0.0.1:${FRONTEND_PORT:-8081}:8080"
 
 volumes:
-  daftech_postgres_data:
-  daftech_uploads:
+  crowdline_postgres_data:
+  crowdline_uploads:

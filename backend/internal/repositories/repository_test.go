@@ -15,9 +15,9 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 func validateSafeTestDSN(rawDSN string) (string, error) {
@@ -43,8 +43,8 @@ func validateSafeTestDSN(rawDSN string) (string, error) {
 	}
 
 	dbName := strings.TrimPrefix(parsedURL.Path, "/")
-	if dbName != "daftech_isolated_test" {
-		return "", fmt.Errorf("TEST_DATABASE_URL database must be daftech_isolated_test, got %q", dbName)
+	if dbName != "crowdline_isolated_test" {
+		return "", fmt.Errorf("TEST_DATABASE_URL database must be crowdline_isolated_test, got %q", dbName)
 	}
 
 	return parsedURL.String(), nil
@@ -210,7 +210,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 		seed := []models.User{
 			{
 				FullName:     "Promo 100% Real",
-				Email:        "promo-percent@daftech.et",
+				Email:        "promo-percent@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleOrganizer,
 				IsActive:     false,
@@ -218,7 +218,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 			},
 			{
 				FullName:     "Promo 1000 Real",
-				Email:        "promo-decoy@daftech.et",
+				Email:        "promo-decoy@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleOrganizer,
 				IsActive:     false,
@@ -226,7 +226,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 			},
 			{
 				FullName:     "Alpha_Beta Organizer",
-				Email:        "alpha_beta@daftech.et",
+				Email:        "alpha_beta@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleOrganizer,
 				IsActive:     true,
@@ -234,7 +234,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 			},
 			{
 				FullName:     "AlphaXBeta Organizer",
-				Email:        "alphaxbeta@daftech.et",
+				Email:        "alphaxbeta@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleOrganizer,
 				IsActive:     true,
@@ -242,7 +242,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 			},
 			{
 				FullName:     `Ops\Team Lead`,
-				Email:        "ops-backslash@daftech.et",
+				Email:        "ops-backslash@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleCustomer,
 				IsActive:     true,
@@ -250,7 +250,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 			},
 			{
 				FullName:     "OpsTeam Lead",
-				Email:        "opsteam@daftech.et",
+				Email:        "opsteam@crowdline.et",
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleCustomer,
 				IsActive:     true,
@@ -316,7 +316,7 @@ func TestUserRepositoryListEscapingAndPaginationIntegration(t *testing.T) {
 		for i := 0; i < totalSeeded; i++ {
 			batch = append(batch, models.User{
 				FullName:     fmt.Sprintf("Paginated User %03d", i),
-				Email:        fmt.Sprintf("%s-%03d@daftech.et", runTag, i),
+				Email:        fmt.Sprintf("%s-%03d@crowdline.et", runTag, i),
 				PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 				Role:         models.RoleCustomer,
 				IsActive:     true,
@@ -365,7 +365,7 @@ func TestRefreshTokenRepositoryIntegration(t *testing.T) {
 
 	user1 := &models.User{
 		FullName:     "Token Tester One",
-		Email:        "tokens1@daftech.et",
+		Email:        "tokens1@crowdline.et",
 		PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 		Role:         models.RoleCustomer,
 		IsActive:     true,
@@ -373,7 +373,7 @@ func TestRefreshTokenRepositoryIntegration(t *testing.T) {
 	}
 	user2 := &models.User{
 		FullName:     "Token Tester Two",
-		Email:        "tokens2@daftech.et",
+		Email:        "tokens2@crowdline.et",
 		PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 		Role:         models.RoleCustomer,
 		IsActive:     true,
@@ -521,7 +521,7 @@ func TestRefreshTokenConcurrencyForUpdateIntegration(t *testing.T) {
 
 	user := &models.User{
 		FullName:     "Concurrency Tester",
-		Email:        "concurrency@daftech.et",
+		Email:        "concurrency@crowdline.et",
 		PasswordHash: "$2a$12$abcdefghijklmnopqrstuvwxABCDEFGHIJKLMNOPQRSTUVWX12",
 		Role:         models.RoleCustomer,
 		IsActive:     true,

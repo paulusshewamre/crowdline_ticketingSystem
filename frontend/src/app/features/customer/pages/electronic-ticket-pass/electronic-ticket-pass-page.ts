@@ -67,7 +67,7 @@ import { formatEtbCurrency } from '../../../../shared/utils/event-format.util';
             <div class="flex items-start justify-between gap-3">
               <div>
                 <p class="dt-eyebrow">
-                  DAFTECH Electronic Pass
+                  Crowdline Electronic Pass
                 </p>
                 <h1 class="mt-1 font-headline text-xl font-bold text-text-primary">{{ tkt.event_name }}</h1>
               </div>

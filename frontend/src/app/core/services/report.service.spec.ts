@@ -58,7 +58,7 @@ describe('ReportService', () => {
     service
       .downloadReport('admin', 'organizers', 'xlsx', { organizer_id: 'org-1' })
       .subscribe((file) => {
-        expect(file.filename).toBe('daftech-organizers-2026-12-11.xlsx');
+        expect(file.filename).toBe('crowdline-organizers-2026-12-11.xlsx');
         expect(file.contentType).toContain('spreadsheetml');
       });
 
@@ -72,7 +72,7 @@ describe('ReportService', () => {
         'Content-Type':
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition':
-          'attachment; filename="daftech-organizers-2026-12-11.xlsx"',
+          'attachment; filename="crowdline-organizers-2026-12-11.xlsx"',
       }),
     });
   });

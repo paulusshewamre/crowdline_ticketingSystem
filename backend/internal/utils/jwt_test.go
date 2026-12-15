@@ -11,8 +11,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 const testJWTSecret = "0123456789abcdef0123456789abcdef"

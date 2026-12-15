@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 type evStubTxManager struct{}
@@ -766,7 +766,7 @@ func TestEventService_LifecycleCapacityAndLocks(t *testing.T) {
 	pendingUser := &models.User{
 		ID:       uuid.New(),
 		FullName: "Pending Org",
-		Email:    "pending@daftech.et",
+		Email:    "pending@crowdline.et",
 		Role:     models.RoleOrganizer,
 		IsActive: true,
 	}
@@ -775,7 +775,7 @@ func TestEventService_LifecycleCapacityAndLocks(t *testing.T) {
 		ID:               uuid.New(),
 		UserID:           pendingUser.ID,
 		OrganizationName: "Pending PLC",
-		ContactEmail:     "pending@daftech.et",
+		ContactEmail:     "pending@crowdline.et",
 		ContactPhone:     "+251911000001",
 		ApprovalStatus:   models.ApprovalStatusPending,
 	}))
@@ -795,7 +795,7 @@ func TestEventService_LifecycleCapacityAndLocks(t *testing.T) {
 	approvedUser := &models.User{
 		ID:       uuid.New(),
 		FullName: "Approved Org",
-		Email:    "approved@daftech.et",
+		Email:    "approved@crowdline.et",
 		Role:     models.RoleOrganizer,
 		IsActive: true,
 	}
@@ -804,7 +804,7 @@ func TestEventService_LifecycleCapacityAndLocks(t *testing.T) {
 		ID:               uuid.New(),
 		UserID:           approvedUser.ID,
 		OrganizationName: "Approved PLC",
-		ContactEmail:     "approved@daftech.et",
+		ContactEmail:     "approved@crowdline.et",
 		ContactPhone:     "+251911000002",
 		ApprovalStatus:   models.ApprovalStatusApproved,
 	}

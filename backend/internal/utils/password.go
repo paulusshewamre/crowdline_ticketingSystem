@@ -5,7 +5,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 const (

@@ -6,7 +6,7 @@ func validBaseConfig() Config {
 	return Config{
 		AppEnv:                            "test",
 		AppPort:                           "8080",
-		DatabaseURL:                       "postgres://daftech_app:secret@localhost:5432/daftech_test?sslmode=disable",
+		DatabaseURL:                       "postgres://crowdline_app:secret@localhost:5432/crowdline_test?sslmode=disable",
 		JWTSecret:                         "0123456789abcdef0123456789abcdef",
 		QRHMACSecrets:                     "v1:0123456789abcdef0123456789abcdef",
 		AccessTokenTTLMinutes:             15,

@@ -12,7 +12,7 @@ import (
 	"github.com/go-pdf/fpdf"
 	"github.com/xuri/excelize/v2"
 
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/dto"
 )
 
 // ExportMetadata provides contextual report headers for PDF and Excel downloads.
@@ -61,7 +61,7 @@ func ReportExportFilename(rt dto.ReportType, format dto.ReportFormat, generatedA
 	if format == dto.ReportFormatXLSX {
 		ext = "xlsx"
 	}
-	return fmt.Sprintf("daftech-%s-%s.%s", cleanSlug, generatedAt.UTC().Format("2006-01-02"), ext)
+	return fmt.Sprintf("crowdline-%s-%s.%s", cleanSlug, generatedAt.UTC().Format("2006-01-02"), ext)
 }
 
 func formatDateRangeLabel(meta ExportMetadata) string {
@@ -198,7 +198,7 @@ func RenderReportXLSX(report *dto.ReportResponse, meta ExportMetadata) ([]byte, 
 		scope = "Platform"
 	}
 
-	_ = f.SetCellValue(sheet, "A1", SanitizeSpreadsheetCellValue("DAFTECH — "+report.Title))
+	_ = f.SetCellValue(sheet, "A1", SanitizeSpreadsheetCellValue("CROWDLINE — "+report.Title))
 	_ = f.SetCellStyle(sheet, "A1", "A1", titleStyle)
 	_ = f.SetCellValue(sheet, "A2", SanitizeSpreadsheetCellValue("Scope: "+scope))
 	_ = f.SetCellValue(sheet, "B2", SanitizeSpreadsheetCellValue("Date Range: "+formatDateRangeLabel(meta)))
@@ -335,7 +335,7 @@ func RenderReportPDF(report *dto.ReportResponse, meta ExportMetadata) ([]byte, e
 		pdf.SetY(-10)
 		pdf.SetFont(fontFamily, "", 8)
 		pdf.SetTextColor(100, 116, 139)
-		pdf.CellFormat(0, 6, fmt.Sprintf("DAFTECH Event Ticketing Management System · Currency: %s · Page %d/{nb}", report.Currency, pdf.PageNo()), "", 0, "C", false, 0, "")
+		pdf.CellFormat(0, 6, fmt.Sprintf("Crowdline Event Ticketing Management System · Currency: %s · Page %d/{nb}", report.Currency, pdf.PageNo()), "", 0, "C", false, 0, "")
 	})
 
 	pdf.AddPage()
@@ -347,7 +347,7 @@ func RenderReportPDF(report *dto.ReportResponse, meta ExportMetadata) ([]byte, e
 	pdf.SetTextColor(255, 255, 255)
 	pdf.SetFont(fontFamily, "", 14)
 	pdf.SetXY(16, 15)
-	pdf.CellFormat(200, 7, "DAFTECH · "+report.Title, "", 0, "L", false, 0, "")
+	pdf.CellFormat(200, 7, "CROWDLINE · "+report.Title, "", 0, "L", false, 0, "")
 
 	scope := strings.TrimSpace(meta.ScopeLabel)
 	if scope == "" {

@@ -12,11 +12,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 type stubUserRepo struct {
@@ -92,21 +92,21 @@ func TestJWTAuthAndRequireRole(t *testing.T) {
 
 	adminUser := models.User{
 		ID:           uuid.New(),
-		Email:        "admin@daftech.et",
+		Email:        "admin@crowdline.et",
 		Role:         models.RoleAdmin,
 		IsActive:     true,
 		TokenVersion: 1,
 	}
 	customerUser := models.User{
 		ID:           uuid.New(),
-		Email:        "cust@daftech.et",
+		Email:        "cust@crowdline.et",
 		Role:         models.RoleCustomer,
 		IsActive:     true,
 		TokenVersion: 2,
 	}
 	deactivatedUser := models.User{
 		ID:           uuid.New(),
-		Email:        "inactive@daftech.et",
+		Email:        "inactive@crowdline.et",
 		Role:         models.RoleOrganizer,
 		IsActive:     false,
 		TokenVersion: 1,
@@ -240,7 +240,7 @@ func TestOptionalJWTAuth(t *testing.T) {
 
 	user := models.User{
 		ID:           uuid.New(),
-		Email:        "opt@daftech.et",
+		Email:        "opt@crowdline.et",
 		Role:         models.RoleCustomer,
 		IsActive:     true,
 		TokenVersion: 1,

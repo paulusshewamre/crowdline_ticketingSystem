@@ -12,9 +12,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
 )
 
 type stubTicketService struct {

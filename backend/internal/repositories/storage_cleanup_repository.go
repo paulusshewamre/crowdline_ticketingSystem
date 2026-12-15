@@ -7,7 +7,7 @@ import (
 
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
+	"crowdline/backend/internal/database"
 )
 
 type GORMStorageKeyLookupRepository struct {

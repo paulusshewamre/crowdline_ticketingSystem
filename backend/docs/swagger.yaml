@@ -1538,9 +1538,9 @@ definitions:
 info:
   contact: {}
   description: |-
-    REST API for the DAFTECH Event Ticketing Management System.
+    REST API for the Crowdline Event Ticketing Management System.
     Provides endpoints for event ticketing, reservations, payments, and administration.
-  title: DAFTECH Event Ticketing Management System API
+  title: Crowdline Event Ticketing Management System API
   version: "1.0"
 paths:
   /api/v1/admin/audit-logs:

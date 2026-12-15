@@ -8,7 +8,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 const MaxCommissionRulesPage = 100000

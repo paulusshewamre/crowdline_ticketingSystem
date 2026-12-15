@@ -42,7 +42,7 @@ export class SystemHealth {
       const message =
         apiError?.message ??
         (error.status === 0
-          ? 'Unable to connect to the DAFTECH backend.'
+          ? 'Unable to connect to the Crowdline backend.'
           : 'The request could not be completed.');
 
       return throwError(

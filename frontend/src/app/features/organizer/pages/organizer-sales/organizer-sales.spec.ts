@@ -47,7 +47,7 @@ describe('OrganizerSalesPage', () => {
   const downloadReport = vi.fn().mockReturnValue(
     of({
       blob: new Blob(['%PDF-'], { type: 'application/pdf' }),
-      filename: 'daftech-transactions-2026-12-11.pdf',
+      filename: 'crowdline-transactions-2026-12-11.pdf',
       contentType: 'application/pdf',
     }),
   );

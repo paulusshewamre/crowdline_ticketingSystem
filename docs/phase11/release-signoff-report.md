@@ -1,4 +1,4 @@
-# DAFTECH Release Verification & Sign-Off Report
+# Crowdline Release Verification & Sign-Off Report
 
 **Target Stack:** Go/Gin (`backend/`, PostgreSQL 16 + GORM, `ETB`) + Angular 18+ (`frontend/`) + Nginx reverse proxy (`docker-compose.yml`)  
 **Verification Date:** 2026-12-11  
@@ -34,15 +34,15 @@ All Stage R1 release blockers, Stage V1 operations/backup runbooks, and Stage V2
 
 ## 3. Stage V1 — Operations Documentation Delivered
 
-- Created [deployment-and-backup-runbook.md](file:///home/blart/Documents/Daftech/docs/operations/deployment-and-backup-runbook.md) covering:
+- Created [deployment-and-backup-runbook.md](../operations/deployment-and-backup-runbook.md) covering:
   - `docker compose --profile app` startup and `COOKIE_SECURE` TLS vs. HTTP rule
   - Idempotent `seed-admin` bootstrap (`docker compose --profile seed run --rm seed-admin`)
-  - `golang-migrate` `up` / `version` / `down 1` procedures under the `daftech` owner role
-  - `pg_dump -Fc --no-owner` / `pg_restore --no-owner` backup and restore verification (preserving `daftech_app` `GRANT`/`REVOKE` permissions and `audit_logs` immutability trigger)
+  - `golang-migrate` `up` / `version` / `down 1` procedures under the `crowdline` owner role
+  - `pg_dump -Fc --no-owner` / `pg_restore --no-owner` backup and restore verification (preserving `crowdline_app` `GRANT`/`REVOKE` permissions and `audit_logs` immutability trigger)
   - Zero-downtime `QR_HMAC_SECRETS` key rotation (`v2:<new>,v1:<old>`)
   - Reservation expiry & orphan storage reconciliation sweeper monitoring via `slog` JSON logs
   - `UR-01` SkyPay live cutover checklist and `UR-02`, `UR-05`, `UR-07`, `UR-09` stakeholder sign-off gates
-- Updated [README.md](file:///home/blart/Documents/Daftech/README.md) with sequential `-p 1` PostgreSQL test commands, `--profile app` / `--profile seed` quickstart, `./e2e/run-e2e.sh`, and runbook links.
+- Updated [README.md](../../README.md) with sequential `-p 1` PostgreSQL test commands, `--profile app` / `--profile seed` quickstart, `./e2e/run-e2e.sh`, and runbook links.
 
 ---
 
@@ -54,9 +54,9 @@ All Stage R1 release blockers, Stage V1 operations/backup runbooks, and Stage V2
 | Go vulnerability scan | `govulncheck ./...` | Exit `0` — `No vulnerabilities found.` |
 | Migration lifecycle | `TEST_MIGRATION_LIFECYCLE=1 go test -v -count=1 -run TestMigrationsLifecycle ./tests/` | **PASS** (`0.14s`) |
 | Full Go unit + race + live PostgreSQL suite | `go test -v -count=1 -race -p 1 ./...` (against `postgres-test`) | **PASS** — all 15 packages passed (`cmd/api` `20.864s`, `cmd/seed-admin` `16.383s`, `internal/config` `1.029s`, `internal/database` `1.183s`, `internal/dto` `1.024s`, `internal/handlers` `1.121s`, `internal/integrations/skypay` `1.099s`, `internal/integrations/storage` `1.163s`, `internal/jobs` `1.024s`, `internal/middleware` `1.038s`, `internal/models` `1.011s`, `internal/repositories` `1.774s`, `internal/services` `57.674s`, `internal/utils` `12.000s`, `tests` `2.044s`) |
-| Angular unit tests & production bundle | `cd frontend && npx ng test --watch=false && npm run build` | **PASS** — `48` test files (`48 passed`), `142` tests (`142 passed`); production build clean (`dist/daftech-frontend`, `0` CommonJS/budget warnings) |
-| Docker image builds | `docker build -t daftech-backend:verify ./backend && docker build -t daftech-frontend:verify ./frontend` | Exit `0` (`daftech-backend:verify` & `daftech-frontend:verify`) |
+| Angular unit tests & production bundle | `cd frontend && npx ng test --watch=false && npm run build` | **PASS** — `48` test files (`48 passed`), `142` tests (`142 passed`); production build clean (`dist/crowdline-frontend`, `0` CommonJS/budget warnings) |
+| Docker image builds | `docker build -t crowdline-backend:verify ./backend && docker build -t crowdline-frontend:verify ./frontend` | Exit `0` (`crowdline-backend:verify` & `crowdline-frontend:verify`) |
 | Ephemeral E2E suite | `./e2e/run-e2e.sh` | **PASS** — `1 passed (22.6s)` |
-| Containerized full-stack E2E (`--profile app` + `--profile seed`) | `APP_ENV=development COOKIE_SECURE=false SKYPAY_MODE=mock docker compose -p daftech-verify --profile app up -d --build --wait`, `seed-admin`, `E2E_BASE_URL=http://127.0.0.1:8081 npx playwright test` | **PASS** — `/nginx-health` (`ok`), `/health` (`{"data":{"status":"ok"}}`), `/events` SPA (`200 OK` with `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`), Playwright `1 passed (26.6s)` |
-| Containerized API non-root UID & `APP_ENV=production` healthcheck | `docker compose exec -T api id`; `APP_ENV=production COOKIE_SECURE=true ENABLE_SWAGGER=false SKYPAY_MODE=live ... up -d --wait api` | `uid=100(daftech) gid=101(daftech)`; `api` reached `Healthy`, `/health` returned `{"data":{"status":"ok"}}` |
-| PostgreSQL `pg_dump -Fc` / `pg_restore` drill | Dump `daftech_dev` -> restore `daftech_restore_verify` (`--no-owner`, preserving privileges) | **PASS** — `schema_migrations` (`version=4`, `dirty=f`), `users=3`, `events=1`, `orders=1`, `tickets=2`, `audit_logs=19`; `UPDATE audit_logs` rejected (`ERROR: audit_logs is append-only`); `daftech_app` `SELECT` succeeded (`19`) and `DELETE FROM audit_logs` denied (`ERROR: permission denied for table audit_logs`) |
+| Containerized full-stack E2E (`--profile app` + `--profile seed`) | `APP_ENV=development COOKIE_SECURE=false SKYPAY_MODE=mock docker compose -p crowdline-verify --profile app up -d --build --wait`, `seed-admin`, `E2E_BASE_URL=http://127.0.0.1:8081 npx playwright test` | **PASS** — `/nginx-health` (`ok`), `/health` (`{"data":{"status":"ok"}}`), `/events` SPA (`200 OK` with `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`), Playwright `1 passed (26.6s)` |
+| Containerized API non-root UID & `APP_ENV=production` healthcheck | `docker compose exec -T api id`; `APP_ENV=production COOKIE_SECURE=true ENABLE_SWAGGER=false SKYPAY_MODE=live ... up -d --wait api` | `uid=100(crowdline) gid=101(crowdline)`; `api` reached `Healthy`, `/health` returned `{"data":{"status":"ok"}}` |
+| PostgreSQL `pg_dump -Fc` / `pg_restore` drill | Dump `crowdline_dev` -> restore `crowdline_restore_verify` (`--no-owner`, preserving privileges) | **PASS** — `schema_migrations` (`version=4`, `dirty=f`), `users=3`, `events=1`, `orders=1`, `tickets=2`, `audit_logs=19`; `UPDATE audit_logs` rejected (`ERROR: audit_logs is append-only`); `crowdline_app` `SELECT` succeeded (`19`) and `DELETE FROM audit_logs` denied (`ERROR: permission denied for table audit_logs`) |

@@ -12,11 +12,11 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 type authTestHarness struct {

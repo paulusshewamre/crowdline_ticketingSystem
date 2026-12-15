@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
 )
 
 type stubReportService struct {
@@ -37,14 +37,14 @@ func (s *stubReportService) ExportOrganizerReport(ctx context.Context, organizer
 	if s.exportOrgFn != nil {
 		return s.exportOrgFn(ctx, organizerUserID, reportTypeRaw, q)
 	}
-	return []byte("%PDF-1.4\n"), "application/pdf", "daftech-transactions-2026-12-11.pdf", nil
+	return []byte("%PDF-1.4\n"), "application/pdf", "crowdline-transactions-2026-12-11.pdf", nil
 }
 
 func (s *stubReportService) ExportAdminReport(ctx context.Context, reportTypeRaw string, q dto.ReportQuery) ([]byte, string, string, error) {
 	if s.exportAdmFn != nil {
 		return s.exportAdmFn(ctx, reportTypeRaw, q)
 	}
-	return []byte("PK\x03\x04"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "daftech-organizers-2026-12-11.xlsx", nil
+	return []byte("PK\x03\x04"), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "crowdline-organizers-2026-12-11.xlsx", nil
 }
 
 func TestReportHandlersJSONAndPermissions(t *testing.T) {
@@ -120,7 +120,7 @@ func TestReportHandlersJSONAndPermissions(t *testing.T) {
 	r.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Equal(t, "application/pdf", rec.Header().Get("Content-Type"))
-	require.Contains(t, rec.Header().Get("Content-Disposition"), "daftech-transactions-2026-12-11.pdf")
+	require.Contains(t, rec.Header().Get("Content-Disposition"), "crowdline-transactions-2026-12-11.pdf")
 
 	// Admin XLSX download -> 200 xlsx MIME + attachment header
 	req = httptest.NewRequest(http.MethodGet, "/api/v1/admin/reports/organizers?format=xlsx", nil)
@@ -128,5 +128,5 @@ func TestReportHandlersJSONAndPermissions(t *testing.T) {
 	r.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Equal(t, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", rec.Header().Get("Content-Type"))
-	require.Contains(t, rec.Header().Get("Content-Disposition"), "daftech-organizers-2026-12-11.xlsx")
+	require.Contains(t, rec.Header().Get("Content-Disposition"), "crowdline-organizers-2026-12-11.xlsx")
 }

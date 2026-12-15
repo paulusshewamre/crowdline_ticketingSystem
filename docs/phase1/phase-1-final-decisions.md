@@ -1,10 +1,10 @@
 # Phase 1 Final Decisions Register
-## DAFTech Event Ticketing Management System
+## Crowdline Event Ticketing Management System
 
-**Baseline Document:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md)  
-**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
-**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
-**Prior Evaluation Inputs:** [phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md) *(historical initial-draft review; superseded)*
+**Baseline Document:** [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md)  
+**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
+**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
+**Prior Evaluation Inputs:** [phase-1-review-report.md](phase-1-review-report.md) *(historical initial-draft review; superseded)*
 
 This register records every architectural, database, requirement, and scope decision made to resolve all actionable issues from the Phase 1 review and finalize an implementation-ready baseline.
 
@@ -238,7 +238,7 @@ This register records every architectural, database, requirement, and scope deci
 
 ### DEC-32: Append-Only `audit_logs` Role/Trigger Protection & Storage Compensation Protocol
 - **Problem Identified:** Audit log immutability lacked DB-level enforcement, and `StorageService` lacked compensating cleanup rules when DB transactions and file writes diverge.
-- **Final Decision:** Restrict `daftech_app` DB role to `SELECT, INSERT` on `audit_logs` plus a `BEFORE UPDATE OR DELETE` trigger (noting honestly that DBA superusers retain override capability), and enforce compensating `StorageService.Delete` on failed upload transactions, post-commit deletion on metadata removal, and 24h+ orphan cleanup.
+- **Final Decision:** Restrict `crowdline_app` DB role to `SELECT, INSERT` on `audit_logs` plus a `BEFORE UPDATE OR DELETE` trigger (noting honestly that DBA superusers retain override capability), and enforce compensating `StorageService.Delete` on failed upload transactions, post-commit deletion on metadata removal, and 24h+ orphan cleanup.
 - **Classification:** Engineering Judgment.
 
 ### DEC-33: Administrative Manual Refund Resolution (`REFUND_REQUIRED -> REFUNDED`) & Open Questions

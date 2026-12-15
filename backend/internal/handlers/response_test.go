@@ -9,8 +9,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
 )
 
 func TestRespondDomainError(t *testing.T) {

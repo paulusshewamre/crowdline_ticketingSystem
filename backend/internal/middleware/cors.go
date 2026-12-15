@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/utils"
 )
 
 // CORS enforces an explicit origin allowlist with credential support (§9.4, §16).

@@ -13,7 +13,7 @@ describe('AdminAuditLogsPage', () => {
           id: 'audit-1',
           user_id: 'admin-1',
           actor_name: 'Zerabruk Assefa',
-          actor_email: 'admin@daftech-events.et',
+          actor_email: 'admin@crowdline-events.et',
           actor_role: 'ADMIN',
           action: 'COMMISSION_RULE_CREATED',
           entity_type: 'commission_rule',

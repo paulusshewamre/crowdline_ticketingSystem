@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TMP_DIR="$(mktemp -d /tmp/daftech-e2e.XXXXXX)"
+TMP_DIR="$(mktemp -d /tmp/crowdline-e2e.XXXXXX)"
 API_PID=""
 FE_PID=""
 
@@ -25,7 +25,7 @@ trap cleanup EXIT
 cd "${ROOT_DIR}"
 docker compose --profile test up -d --wait postgres-test
 
-DB_URL="postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
+DB_URL="postgres://crowdline_test:crowdline_test_local@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable"
 migrate -path "${ROOT_DIR}/backend/migrations" -database "${DB_URL}" up
 
 (
@@ -47,9 +47,9 @@ export SKYPAY_MODE=mock
 export SKYPAY_CALLBACK_SECRET="e2e-skypay-callback-secret"
 export DEFAULT_GLOBAL_COMMISSION_RATE="5.00"
 export DEFAULT_CURRENCY="ETB"
-export SEED_ADMIN_FULL_NAME="DAFTECH System Admin"
-export SEED_ADMIN_EMAIL="${E2E_ADMIN_EMAIL:-admin@daftech.et}"
-export SEED_ADMIN_PASSWORD="${E2E_ADMIN_PASSWORD:-DaftechAdmin#2026!}"
+export SEED_ADMIN_FULL_NAME="Crowdline System Admin"
+export SEED_ADMIN_EMAIL="${E2E_ADMIN_EMAIL:-admin@crowdline.et}"
+export SEED_ADMIN_PASSWORD="${E2E_ADMIN_PASSWORD:-CrowdlineAdmin#2026!}"
 
 "${TMP_DIR}/seed-admin"
 

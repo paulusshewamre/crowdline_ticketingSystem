@@ -29,7 +29,7 @@ describe('Stage C5 Admin User Management (/admin/users)', () => {
   const adminUser: User = {
     id: '10000000-0000-0000-0000-000000000001',
     full_name: 'Zerabruk Assefa',
-    email: 'admin@daftech.et',
+    email: 'admin@crowdline.et',
     phone: '+251911000001',
     role: 'ADMIN',
     is_active: true,

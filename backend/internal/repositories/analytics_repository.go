@@ -8,8 +8,8 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/models"
 )
 
 type GORMAnalyticsRepository struct {

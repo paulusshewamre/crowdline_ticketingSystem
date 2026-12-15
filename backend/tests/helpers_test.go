@@ -43,8 +43,8 @@ func validateSafeTestDSN(rawDSN string) (string, error) {
 	}
 
 	dbName := strings.TrimPrefix(parsedURL.Path, "/")
-	if dbName != "daftech_isolated_test" {
-		return "", fmt.Errorf("TEST_DATABASE_URL database must be daftech_isolated_test, got %q", dbName)
+	if dbName != "crowdline_isolated_test" {
+		return "", fmt.Errorf("TEST_DATABASE_URL database must be crowdline_isolated_test, got %q", dbName)
 	}
 
 	return parsedURL.String(), nil
@@ -162,20 +162,20 @@ func assertPgErrorCode(t *testing.T, err error, expectedCode string) {
 }
 
 func TestSafeTestDSNAllowlist(t *testing.T) {
-	valid := "postgres://daftech:pass@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
+	valid := "postgres://crowdline:pass@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable"
 	if _, err := validateSafeTestDSN(valid); err != nil {
 		t.Fatalf("expected valid isolated DSN to pass, got %v", err)
 	}
 
 	rejected := []string{
 		"",
-		"postgres://daftech:pass@localhost:5432/daftech_dev?sslmode=disable",
-		"postgres://daftech:pass@127.0.0.1:5432/daftech_isolated_test?sslmode=disable",
-		"postgres://daftech:pass@localhost:15432/daftech_isolated_test?sslmode=disable",
-		"postgres://daftech:pass@127.0.0.1:15432/daftech_dev?sslmode=disable",
-		"postgres://daftech:pass@127.0.0.1:15432/daftech_test?sslmode=disable",
-		"postgres://daftech:pass@127.0.0.1:15432/daftech_migration_verify?sslmode=disable",
-		"postgres://daftech:pass@127.0.0.1:15432/postgres?sslmode=disable",
+		"postgres://crowdline:pass@localhost:5432/crowdline_dev?sslmode=disable",
+		"postgres://crowdline:pass@127.0.0.1:5432/crowdline_isolated_test?sslmode=disable",
+		"postgres://crowdline:pass@localhost:15432/crowdline_isolated_test?sslmode=disable",
+		"postgres://crowdline:pass@127.0.0.1:15432/crowdline_dev?sslmode=disable",
+		"postgres://crowdline:pass@127.0.0.1:15432/crowdline_test?sslmode=disable",
+		"postgres://crowdline:pass@127.0.0.1:15432/crowdline_migration_verify?sslmode=disable",
+		"postgres://crowdline:pass@127.0.0.1:15432/postgres?sslmode=disable",
 	}
 
 	for _, dsn := range rejected {

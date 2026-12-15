@@ -11,10 +11,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/models"
 )
 
 // MaxEventImages enforces the maximum number of promotional images per event (FR-05).

@@ -32,7 +32,7 @@ describe('errorInterceptor & parseRetryAfterSeconds', () => {
   const mockUser: User = {
     id: '33333333-3333-3333-3333-333333333333',
     full_name: 'Dawit Mekonnen',
-    email: 'dawit@daftech.et',
+    email: 'dawit@crowdline.et',
     phone: null,
     role: 'CUSTOMER',
     is_active: true,

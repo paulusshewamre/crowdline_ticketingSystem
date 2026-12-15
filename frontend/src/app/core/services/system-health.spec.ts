@@ -102,7 +102,7 @@ describe('SystemHealth', () => {
     await expect(responsePromise).rejects.toMatchObject({
       name: 'SystemHealthError',
       code: 'NETWORK_ERROR',
-      message: 'Unable to connect to the DAFTECH backend.',
+      message: 'Unable to connect to the Crowdline backend.',
       status: 0,
     });
   });

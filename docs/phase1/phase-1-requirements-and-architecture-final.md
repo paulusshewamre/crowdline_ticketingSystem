@@ -1,23 +1,23 @@
-# DAFTECH EVENT TICKETING MANAGEMENT SYSTEM
+# Crowdline EVENT TICKETING MANAGEMENT SYSTEM
 ## Phase 1: Final Requirements Specification, System Architecture & Database Design
 
 **Document Status:** FROZEN — Authoritative Implementation-Ready Phase 1 Baseline  
 **Version:** 4.0 (Final Phase 1 Freeze)  
-**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
+**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
 **Technology Stack (Locked):** **Golang** (Backend REST API) · **Angular** (Frontend SPA) · **PostgreSQL** (Relational Database) · **SkyPay** (Payment Gateway)
 
 **Companion Phase 1 Records:**
-- Issue Resolution & Freeze Report: [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)
-- Decisions & Open Questions Register: [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md)
-- Final Consistency Validation: [phase-1-final-validation.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-validation.md)
-- Historical Evaluation & Traceability: [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md), [phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md) *(historical initial-draft review; superseded by v4.0 baseline)*
+- Issue Resolution & Freeze Report: [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)
+- Decisions & Open Questions Register: [phase-1-final-decisions.md](phase-1-final-decisions.md)
+- Final Consistency Validation: [phase-1-final-validation.md](phase-1-final-validation.md)
+- Historical Evaluation & Traceability: [requirements-coverage-matrix.md](requirements-coverage-matrix.md), [phase-1-review-report.md](phase-1-review-report.md) *(historical initial-draft review; superseded by v4.0 baseline)*
 
 > **Authority & Traceability Legend:**
-> - **`[SRS]`** — Requirement directly mandated by the original DAFTech SRS.
+> - **`[SRS]`** — Requirement directly mandated by the original Crowdline SRS.
 > - **`[Tech-Decision]`** — Approved technical implementation decision for Golang, Angular, and PostgreSQL.
 > - **`[Assumption]`** — Conservative, configurable proposed behavior where the SRS is silent (not yet confirmed as a business mandate).
 > - **`[External-Dep]`** — Behavior or contract dependent on an external service (SkyPay).
-> - **`[Open-Question]`** — Business policy or external detail requiring confirmation from DAFTech / project stakeholder before or during the target implementation phase.
+> - **`[Open-Question]`** — Business policy or external detail requiring confirmation from Crowdline / project stakeholder before or during the target implementation phase.
 
 ---
 
@@ -48,10 +48,10 @@
 
 ## 1. PROJECT OVERVIEW
 
-**[SRS]** DAFTech Social requires a secure, reliable, and scalable **Event Ticketing Management System**. The platform connects **Event Organizers** and **Customers** under the supervision of **System Administrators**:
+**[SRS]** Crowdline Social requires a secure, reliable, and scalable **Event Ticketing Management System**. The platform connects **Event Organizers** and **Customers** under the supervision of **System Administrators**:
 
 - **Event Organizers** register, submit organization and contact details, await administrative approval, register and manage events, upload legal permits and promotional images, configure ticket categories and package benefits, sell tickets online, monitor sales and transactions on an isolated dashboard, verify attendee tickets at event entrances, and export financial/operational reports.
-- **Customers** browse approved events, search and filter by category, date, and location, select ticket categories and quantities, temporarily reserve inventory during checkout, pay online through the **SkyPay Payment Gateway** (a DAFTech payment product), receive unique electronic tickets with QR codes upon verified payment confirmation, and view and download their purchased tickets as PDFs.
+- **Customers** browse approved events, search and filter by category, date, and location, select ticket categories and quantities, temporarily reserve inventory during checkout, pay online through the **SkyPay Payment Gateway** (a Crowdline payment product), receive unique electronic tickets with QR codes upon verified payment confirmation, and view and download their purchased tickets as PDFs.
 - **System Administrators** manage platform users, review and approve/reject organizer registrations, review/approve/reject/request corrections for/suspend events, configure global/organizer/event commission percentages, monitor transactions and system KPIs, audit critical actions, and generate/export all 8 platform reports.
 
 **Approved Implementation Stack:**
@@ -405,7 +405,7 @@ Customer selects categories/qty (Event must be APPROVED and start_date > NOW())
 | **Ticket** | `USED` / `CANCELLED` | *(Terminal)* | Never restored or reused |
 
 **Refund Lifecycle Distinction (`[Assumption]` / `[Open-Question]`):**
-Automated gateway refunds (`SkyPay` refund APIs) and customer self-service refund requests are out of scope (`DEC-21`). Conceptually, refund handling distinguishes five non-interchangeable stages: **(1) Required** (`orders.status = 'REFUND_REQUIRED'` flagged automatically on unfulfillable `SUCCESS` payments or by Admin), **(2) Requested**, **(3) Approved**, **(4) Processed** (executed externally via SkyPay merchant portal/bank), and **(5) Confirmed** (recorded by Admin via `POST /admin/orders/:id/resolve-refund` -> `orders.status = 'REFUNDED'`, `tickets.status = 'CANCELLED'`, and `audit_logs`). Multi-step customer refund request/approval workflows (`UR-09`) remain an `[Open-Question]` requiring DAFTech business policy confirmation.
+Automated gateway refunds (`SkyPay` refund APIs) and customer self-service refund requests are out of scope (`DEC-21`). Conceptually, refund handling distinguishes five non-interchangeable stages: **(1) Required** (`orders.status = 'REFUND_REQUIRED'` flagged automatically on unfulfillable `SUCCESS` payments or by Admin), **(2) Requested**, **(3) Approved**, **(4) Processed** (executed externally via SkyPay merchant portal/bank), and **(5) Confirmed** (recorded by Admin via `POST /admin/orders/:id/resolve-refund` -> `orders.status = 'REFUNDED'`, `tickets.status = 'CANCELLED'`, and `audit_logs`). Multi-step customer refund request/approval workflows (`UR-09`) remain an `[Open-Question]` requiring Crowdline business policy confirmation.
 
 ---
 
@@ -907,7 +907,7 @@ Constraint: `CHECK (commission_amount + organizer_net_amount = gross_amount)`
        $$ LANGUAGE plpgsql;
        ```
        *(Attached as `AFTER INSERT OR UPDATE OF total_quantity, event_id` on `ticket_categories` and `AFTER UPDATE OF capacity` on `events`.)*
-  2. **Append-Only Audit Log Protection:** Application DB role (`daftech_app`) is granted `SELECT, INSERT` only on `audit_logs` (`REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM daftech_app`), reinforced by a `BEFORE UPDATE OR DELETE ON audit_logs` trigger raising an exception (`audit_logs is append-only`). *(Honest limitation: database superusers/DBAs retain infrastructure-level override privileges.)*
+  2. **Append-Only Audit Log Protection:** Application DB role (`crowdline_app`) is granted `SELECT, INSERT` only on `audit_logs` (`REVOKE UPDATE, DELETE, TRUNCATE ON audit_logs FROM crowdline_app`), reinforced by a `BEFORE UPDATE OR DELETE ON audit_logs` trigger raising an exception (`audit_logs is append-only`). *(Honest limitation: database superusers/DBAs retain infrastructure-level override privileges.)*
   3. **`set_updated_at` Trigger:** Automatically maintains `updated_at = NOW()` on mutable tables (`users`, `organizer_profiles`, `events`, `ticket_categories`, `reservations`, `orders`, `payments`, `commission_rules`).
 
 ---
@@ -1101,7 +1101,7 @@ Base URL: `/api/v1` · Swagger UI: `/swagger/index.html` · Content-Type: `appli
   - **Reuse Detection:** On `POST /auth/refresh`, if a previously rotated (`used_at IS NOT NULL` / `revoke_reason = 'ROTATED'`) token is replayed, the backend revokes the entire `family_id`, logs `REFRESH_TOKEN_REUSE_DETECTED`, clears the cookie, and returns `401`. Angular's `authInterceptor` serializes concurrent `401` refreshes into a single in-flight request to avoid false-positive family revocation across concurrent API calls.
 - **Authorization & Isolation:** Middleware checks JWT + role; services verify ownership (`organizer_id` / `customer_id`) on every read/write, including private legal document downloads.
 - **Input, Upload & Download Security:** `go-playground/validator` on all DTOs; `http.MaxBytesReader` body size caps + `http.Server` timeouts; parameterized SQL only; magic-byte verification (`http.DetectContentType` / PDF `%PDF-` header check) + max size caps (`10 MB` docs, `5 MB` images) + UUID storage keys outside webroot (`filepath.IsLocal`/safe path join); private legal document downloads stream with `Content-Disposition: attachment` and `X-Content-Type-Options: nosniff`.
-- **Web, Audit & Logging Security:** Production HTTPS with HSTS; strict CORS allowlist; `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP headers; per-IP/route rate limiting on login, registration, reservation, payment, and webhook routes; `audit_logs` protected by `daftech_app` `INSERT`/`SELECT`-only grants + `BEFORE UPDATE OR DELETE` trigger; `slog` and `audit_logs.details` exclude passwords, tokens, `qr_payload`, and secrets; generic client error messages without stack traces or SQL details.
+- **Web, Audit & Logging Security:** Production HTTPS with HSTS; strict CORS allowlist; `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, CSP headers; per-IP/route rate limiting on login, registration, reservation, payment, and webhook routes; `audit_logs` protected by `crowdline_app` `INSERT`/`SELECT`-only grants + `BEFORE UPDATE OR DELETE` trigger; `slog` and `audit_logs.details` exclude passwords, tokens, `qr_payload`, and secrets; generic client error messages without stack traces or SQL details.
 - **Payment & QR Integrity:** Server-side SkyPay verification; constant-time webhook signature verification (`hmac.Equal`); amount/currency matching; idempotency keys + partial unique indexes (`uq_payments_one_pending_per_order`, `uq_payments_one_success_per_order`, `uq_payments_provider_ref`).
   - **HMAC vs. Encryption & Digital Signatures:** `HMAC-SHA256` is a symmetric message authentication code providing **integrity and authenticity** using server-only secret keys (`QR_HMAC_SECRETS`), **not** encryption (confidentiality) or asymmetric PKI digital signatures. Consequently, `qr_payload` (`v1.<ticket_number>.<hmac>`) embeds only non-sensitive identifiers (`ticket_number` generated via `crypto/rand`), includes a key-version prefix (`v1`) so secrets can rotate without invalidating issued `VALID` tickets, never exposes signing secrets to Angular, and is verified server-side via `hmac.Equal` alongside `events.status == 'APPROVED'`, event ownership, and atomic `WHERE status = 'VALID'` update.
 
@@ -1154,7 +1154,7 @@ Abstracted behind `StorageService` (`Save`, `Open`, `Delete`). Phase 2 uses a lo
 
 ## 19. IMPORTANT TECHNICAL DECISIONS, ASSUMPTIONS & OPEN QUESTIONS
 
-*(Detailed rationale for all decisions is recorded in [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md) and [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md).)*
+*(Detailed rationale for all decisions is recorded in [phase-1-final-decisions.md](phase-1-final-decisions.md) and [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md).)*
 
 - **Technical Decisions (`[Tech-Decision]`):** Go + Gin + GORM + `golang-migrate` + `TransactionManager`; repository interfaces for unit testability; canonical lock hierarchy (`events -> orders -> payments -> reservations -> ticket_categories ASC UUID`); single `events.status` column; 18-table schema with `users.token_version`, `refresh_tokens.family_id` reuse detection, `audit_logs` DB append-only trigger + restricted app role, `payments` `INITIATING`/`INITIATION_UNKNOWN` states, `POST /payments/:id/verify` + `GET /payments/:id`, versioned `v1` HMAC QR codes (`qr_payload` + `qr_token_hash`), `currency` on categories/orders/payments/commissions, and `StorageService` compensating cleanup.
 - **Explicit Implementation Assumptions (`[Assumption]` — configurable defaults pending stakeholder confirmation):**

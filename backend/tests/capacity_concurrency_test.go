@@ -38,8 +38,8 @@ func TestEventCapacityTriggerSequential(t *testing.T) {
 	defer func() { _ = tx.Rollback(ctx) }()
 
 	var userID, orgID, ev1ID, ev2ID, cat1ID string
-	_ = tx.QueryRow(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('SeqOrg', 'seq-org@daftech.et', 'h', 'ORGANIZER') RETURNING id`).Scan(&userID)
-	_ = tx.QueryRow(ctx, `INSERT INTO organizer_profiles (user_id, organization_name, contact_email, contact_phone, approval_status) VALUES ($1, 'Seq Co', 'seq-org@daftech.et', '+251911000010', 'APPROVED') RETURNING id`, userID).Scan(&orgID)
+	_ = tx.QueryRow(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('SeqOrg', 'seq-org@crowdline.et', 'h', 'ORGANIZER') RETURNING id`).Scan(&userID)
+	_ = tx.QueryRow(ctx, `INSERT INTO organizer_profiles (user_id, organization_name, contact_email, contact_phone, approval_status) VALUES ($1, 'Seq Co', 'seq-org@crowdline.et', '+251911000010', 'APPROVED') RETURNING id`, userID).Scan(&orgID)
 	_ = tx.QueryRow(ctx, `INSERT INTO events (organizer_id, name, category, description, start_date, location, capacity, status) VALUES ($1, 'SeqEv1', 'CONCERT', 'd', NOW() + interval '5 days', 'Addis', 100, 'APPROVED') RETURNING id`, orgID).Scan(&ev1ID)
 	_ = tx.QueryRow(ctx, `INSERT INTO events (organizer_id, name, category, description, start_date, location, capacity, status) VALUES ($1, 'SeqEv2', 'CONCERT', 'd', NOW() + interval '6 days', 'Addis', 50, 'APPROVED') RETURNING id`, orgID).Scan(&ev2ID)
 

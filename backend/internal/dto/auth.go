@@ -1,7 +1,7 @@
 package dto
 
 import (
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // RegisterRequest represents the payload for POST /api/v1/auth/register (§15.1).

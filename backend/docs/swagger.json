@@ -1,8 +1,8 @@
 {
     "swagger": "2.0",
     "info": {
-        "description": "REST API for the DAFTECH Event Ticketing Management System.\nProvides endpoints for event ticketing, reservations, payments, and administration.",
-        "title": "DAFTECH Event Ticketing Management System API",
+        "description": "REST API for the Crowdline Event Ticketing Management System.\nProvides endpoints for event ticketing, reservations, payments, and administration.",
+        "title": "Crowdline Event Ticketing Management System API",
         "contact": {},
         "version": "1.0"
     },

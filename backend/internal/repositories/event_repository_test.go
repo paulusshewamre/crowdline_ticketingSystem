@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 func setupEventRepoTestDB(t *testing.T) *gorm.DB {
@@ -30,7 +30,7 @@ func setupEventRepoTestDB(t *testing.T) *gorm.DB {
 	require.NoError(t, err)
 	require.Equal(t, "127.0.0.1", parsed.Hostname())
 	require.Equal(t, "15432", parsed.Port())
-	require.Equal(t, "daftech_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
+	require.Equal(t, "crowdline_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
 
 	db, err := database.Connect(context.Background(), parsed.String(), database.PoolConfig{
 		MaxOpenConns:           5,
@@ -82,7 +82,7 @@ func seedApprovedOrganizer(t *testing.T, db *gorm.DB, suffix string) (uuid.UUID,
 		 VALUES (?, ?, ?, 'hash', 'ORGANIZER', TRUE)`,
 		userID,
 		"Organizer "+suffix,
-		"org-"+suffix+"@daftech.et",
+		"org-"+suffix+"@crowdline.et",
 	).Error)
 
 	orgID := uuid.New()
@@ -92,7 +92,7 @@ func seedApprovedOrganizer(t *testing.T, db *gorm.DB, suffix string) (uuid.UUID,
 		orgID,
 		userID,
 		"Events PLC "+suffix,
-		"contact-"+suffix+"@daftech.et",
+		"contact-"+suffix+"@crowdline.et",
 	).Error)
 
 	return userID, orgID
@@ -218,7 +218,7 @@ func TestEventAndCategoryRepositories_PostgreSQL(t *testing.T) {
 			 VALUES (?, ?, ?, 'hash', 'CUSTOMER', TRUE)`,
 			cid,
 			"Customer",
-			uuid.NewString()+"-"+string(rune('a'+idx))+"@daftech.et",
+			uuid.NewString()+"-"+string(rune('a'+idx))+"@crowdline.et",
 		).Error)
 	}
 
@@ -297,7 +297,7 @@ func TestEventAndCategoryRepositories_PostgreSQL(t *testing.T) {
 	adminID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO users (id, full_name, email, password_hash, role, is_active)
-		 VALUES (?, 'Admin', 'admin-repo@daftech.et', 'hash', 'ADMIN', TRUE)`,
+		 VALUES (?, 'Admin', 'admin-repo@crowdline.et', 'hash', 'ADMIN', TRUE)`,
 		adminID,
 	).Error)
 

@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "daftech-frontend": {
+    "crowdline-frontend": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -74,10 +74,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "daftech-frontend:build:production"
+              "buildTarget": "crowdline-frontend:build:production"
             },
             "development": {
-              "buildTarget": "daftech-frontend:build:development"
+              "buildTarget": "crowdline-frontend:build:development"
             }
           },
           "defaultConfiguration": "development",

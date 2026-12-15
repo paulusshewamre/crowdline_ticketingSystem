@@ -21,7 +21,7 @@ describe('OrganizerContextService', () => {
   const orgUserA: User = {
     id: '11111111-1111-1111-1111-111111111111',
     full_name: 'Organizer A',
-    email: 'orga@daftech.et',
+    email: 'orga@crowdline.et',
     phone: null,
     role: 'ORGANIZER',
     is_active: true,
@@ -31,7 +31,7 @@ describe('OrganizerContextService', () => {
   const orgUserB: User = {
     ...orgUserA,
     id: '22222222-2222-2222-2222-222222222222',
-    email: 'orgb@daftech.et',
+    email: 'orgb@crowdline.et',
   };
 
   beforeEach(() => {

@@ -42,7 +42,7 @@ describe('NotificationsPage (/*/notifications — Stage C5)', () => {
 
   const readNotif: UserNotification = {
     id: 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb',
-    title: 'Welcome to DAFTECH',
+    title: 'Welcome to Crowdline',
     message: 'Complete your organization profile to get started.',
     type: 'SYSTEM',
     is_read: true,
@@ -110,7 +110,7 @@ describe('NotificationsPage (/*/notifications — Stage C5)', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Organizer Studio');
     expect(host.textContent).toContain('Organizer Application Approved');
-    expect(host.textContent).toContain('Welcome to DAFTECH');
+    expect(host.textContent).toContain('Welcome to Crowdline');
     expect(
       host.querySelector('[data-testid="notifications-unread-pill"]')?.textContent,
     ).toContain('1 unread');
@@ -322,7 +322,7 @@ describe('NotificationsPage (/*/notifications — Stage C5)', () => {
       role: 'CUSTOMER',
     };
     const custLogin = firstValueFrom(
-      authService.login({ email: 'cust@daftech.et', password: 'Password123!' }),
+      authService.login({ email: 'cust@crowdline.et', password: 'Password123!' }),
     );
     httpMock.expectOne(`${apiBase}/auth/login`).flush({
       data: { access_token: 'jwt-cust', user: customerUser },

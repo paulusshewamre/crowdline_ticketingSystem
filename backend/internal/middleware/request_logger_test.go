@@ -31,7 +31,7 @@ func TestRequestLogger(t *testing.T) {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "invalid"})
 		})
 
-		reqBody := `{"email":"user@daftech.et","password":"super-secret-password"}`
+		reqBody := `{"email":"user@crowdline.et","password":"super-secret-password"}`
 		req := httptest.NewRequest(
 			http.MethodPost,
 			"/api/v1/auth/login?token=query-secret-token",

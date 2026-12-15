@@ -1,5 +1,5 @@
 -- Migration: 000002_indexes
--- DAFTECH Event Ticketing Management System
+-- Crowdline Event Ticketing Management System
 -- Authoritative design: Phase 1 Version 4.0 (§13.3)
 
 -- ============================================================================

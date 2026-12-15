@@ -23,16 +23,16 @@ RUN apk add --no-cache \
       font-noto \
       font-noto-ethiopic \
       font-dejavu && \
-    addgroup -S daftech && \
-    adduser -S -G daftech daftech && \
+    addgroup -S crowdline && \
+    adduser -S -G crowdline crowdline && \
     mkdir -p /app/uploads && \
-    chown -R daftech:daftech /app && \
+    chown -R crowdline:crowdline /app && \
     chmod 0700 /app/uploads
 
 WORKDIR /app
 
-COPY --from=builder --chown=daftech:daftech /out/api /app/api
-COPY --from=builder --chown=daftech:daftech /out/seed-admin /app/seed-admin
+COPY --from=builder --chown=crowdline:crowdline /out/api /app/api
+COPY --from=builder --chown=crowdline:crowdline /out/seed-admin /app/seed-admin
 
 ENV APP_ENV=production \
     APP_PORT=8080 \
@@ -40,7 +40,7 @@ ENV APP_ENV=production \
     ENABLE_SWAGGER=false \
     COOKIE_SECURE=true
 
-USER daftech:daftech
+USER crowdline:crowdline
 
 EXPOSE 8080
 

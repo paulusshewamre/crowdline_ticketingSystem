@@ -50,7 +50,7 @@ import { PublicEventsService } from '../../services/public-events.service';
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div class="space-y-1.5">
             <p class="dt-eyebrow">
-              DAFTECH Event Discovery
+              Crowdline Event Discovery
             </p>
             <h1 class="font-headline text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
               Upcoming Events in Ethiopia

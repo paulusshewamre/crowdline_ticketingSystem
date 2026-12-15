@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 // StorageService abstracts private binary file storage outside the webroot (§18.2, DEC-24).

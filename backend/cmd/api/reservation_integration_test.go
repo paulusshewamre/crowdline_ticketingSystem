@@ -22,12 +22,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/jobs"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/jobs"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 func setupReservationIntegrationEnv(t *testing.T, rateLimitPerMin int) (*gin.Engine, *gorm.DB, *utils.JWTManager) {
@@ -43,7 +43,7 @@ func setupReservationIntegrationEnv(t *testing.T, rateLimitPerMin int) (*gin.Eng
 	require.NoError(t, err)
 	require.Equal(t, "127.0.0.1", parsed.Hostname())
 	require.Equal(t, "15432", parsed.Port())
-	require.Equal(t, "daftech_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
+	require.Equal(t, "crowdline_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
 
 	db, err := database.Connect(context.Background(), parsed.String(), database.PoolConfig{
 		MaxOpenConns:           25,
@@ -109,16 +109,16 @@ func setupReservationIntegrationEnv(t *testing.T, rateLimitPerMin int) (*gin.Eng
 func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	router, db, jwtMgr := setupReservationIntegrationEnv(t, 500)
 
-	_, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "res-org@daftech.et", models.RoleOrganizer)
+	_, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "res-org@crowdline.et", models.RoleOrganizer)
 	_ = orgToken
 	var orgUserIDStr string
-	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'res-org@daftech.et'`).Scan(&orgUserIDStr).Error)
+	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'res-org@crowdline.et'`).Scan(&orgUserIDStr).Error)
 	orgUserID := uuid.MustParse(orgUserIDStr)
 
 	orgID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Addis Events PLC', 'contact@daftech.et', '+251911000001', 'APPROVED')`,
+		 VALUES (?, ?, 'Addis Events PLC', 'contact@crowdline.et', '+251911000001', 'APPROVED')`,
 		orgID, orgUserID,
 	).Error)
 
@@ -149,7 +149,7 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	const workers = 50
 	tokens := make([]string, workers)
 	for i := 0; i < workers; i++ {
-		_, tok := evIntSeedUserAndToken(t, db, jwtMgr, fmt.Sprintf("race-cust-%d@daftech.et", i), models.RoleCustomer)
+		_, tok := evIntSeedUserAndToken(t, db, jwtMgr, fmt.Sprintf("race-cust-%d@crowdline.et", i), models.RoleCustomer)
 		tokens[i] = tok
 	}
 
@@ -203,7 +203,7 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	const multiWorkers = 16
 	multiTokens := make([]string, multiWorkers)
 	for i := 0; i < multiWorkers; i++ {
-		_, tok := evIntSeedUserAndToken(t, db, jwtMgr, fmt.Sprintf("multi-cust-%d@daftech.et", i), models.RoleCustomer)
+		_, tok := evIntSeedUserAndToken(t, db, jwtMgr, fmt.Sprintf("multi-cust-%d@crowdline.et", i), models.RoleCustomer)
 		multiTokens[i] = tok
 	}
 
@@ -252,8 +252,8 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	require.NoError(t, db.Exec(`DELETE FROM reservations WHERE event_id = ?`, eventID).Error)
 	require.NoError(t, db.Exec(`UPDATE ticket_categories SET reserved_quantity = 0 WHERE event_id = ?`, eventID).Error)
 
-	_, cust1Token := evIntSeedUserAndToken(t, db, jwtMgr, "owner-cust@daftech.et", models.RoleCustomer)
-	_, cust2Token := evIntSeedUserAndToken(t, db, jwtMgr, "other-cust@daftech.et", models.RoleCustomer)
+	_, cust1Token := evIntSeedUserAndToken(t, db, jwtMgr, "owner-cust@crowdline.et", models.RoleCustomer)
+	_, cust2Token := evIntSeedUserAndToken(t, db, jwtMgr, "other-cust@crowdline.et", models.RoleCustomer)
 
 	// Organizer role rejected with 403
 	wOrg := httptest.NewRecorder()
@@ -322,7 +322,7 @@ func TestReservationLifecycleAndConcurrency_PostgreSQL(t *testing.T) {
 	res2ID := env.Data.ID
 
 	var cust1IDStr string
-	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'owner-cust@daftech.et'`).Scan(&cust1IDStr).Error)
+	require.NoError(t, db.Raw(`SELECT id::text FROM users WHERE email = 'owner-cust@crowdline.et'`).Scan(&cust1IDStr).Error)
 	cust1ID := uuid.MustParse(cust1IDStr)
 
 	require.NoError(t, db.Exec(

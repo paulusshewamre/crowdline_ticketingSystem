@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 func TestValidatePasswordLength(t *testing.T) {

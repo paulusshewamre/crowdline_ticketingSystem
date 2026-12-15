@@ -9,7 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 type stubTxManager struct {

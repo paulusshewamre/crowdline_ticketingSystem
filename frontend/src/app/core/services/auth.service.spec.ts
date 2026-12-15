@@ -18,7 +18,7 @@ describe('AuthService', () => {
   const mockUser: User = {
     id: '11111111-1111-1111-1111-111111111111',
     full_name: 'Birtukan Bekele',
-    email: 'birtukan@daftech.et',
+    email: 'birtukan@crowdline.et',
     phone: '+251911234567',
     role: 'CUSTOMER',
     is_active: true,

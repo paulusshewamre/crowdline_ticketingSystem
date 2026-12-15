@@ -12,10 +12,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 type userTestHarness struct {
@@ -111,15 +111,15 @@ func TestUserServiceListUsers(t *testing.T) {
 	h := newUserTestHarness(t)
 
 	seed := []models.User{
-		{FullName: "Admin One", Email: "admin@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleAdmin, IsActive: true, TokenVersion: 1},
-		{FullName: "Organizer Active", Email: "org1@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleOrganizer, IsActive: true, TokenVersion: 1},
-		{FullName: "Organizer Suspended", Email: "org2@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleOrganizer, IsActive: false, TokenVersion: 2},
-		{FullName: "Customer Alpha", Email: "alpha@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
-		{FullName: "Customer Beta", Email: "beta@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
-		{FullName: "Customer Gamma", Email: "gamma@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
-		{FullName: "Customer Delta", Email: "delta@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
-		{FullName: "Customer Epsilon", Email: "epsilon@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
-		{FullName: "Customer Inactive", Email: "inactive-cust@daftech.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: false, TokenVersion: 1},
+		{FullName: "Admin One", Email: "admin@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleAdmin, IsActive: true, TokenVersion: 1},
+		{FullName: "Organizer Active", Email: "org1@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleOrganizer, IsActive: true, TokenVersion: 1},
+		{FullName: "Organizer Suspended", Email: "org2@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleOrganizer, IsActive: false, TokenVersion: 2},
+		{FullName: "Customer Alpha", Email: "alpha@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
+		{FullName: "Customer Beta", Email: "beta@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
+		{FullName: "Customer Gamma", Email: "gamma@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
+		{FullName: "Customer Delta", Email: "delta@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
+		{FullName: "Customer Epsilon", Email: "epsilon@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1},
+		{FullName: "Customer Inactive", Email: "inactive-cust@crowdline.et", PasswordHash: "$2a$12$secret", Role: models.RoleCustomer, IsActive: false, TokenVersion: 1},
 	}
 	for i := range seed {
 		h.advance(time.Second)
@@ -136,7 +136,7 @@ func TestUserServiceListUsers(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ListUsers role=admin: %v", err)
 		}
-		if len(admins) != 1 || page.Total != 1 || admins[0].Email != "admin@daftech.et" {
+		if len(admins) != 1 || page.Total != 1 || admins[0].Email != "admin@crowdline.et" {
 			t.Fatalf("unexpected admin filter result: items=%+v page=%+v", admins, page)
 		}
 
@@ -154,7 +154,7 @@ func TestUserServiceListUsers(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ListUsers query=Gamma: %v", err)
 		}
-		if len(byName) != 1 || page.Total != 1 || byName[0].Email != "gamma@daftech.et" {
+		if len(byName) != 1 || page.Total != 1 || byName[0].Email != "gamma@crowdline.et" {
 			t.Fatalf("unexpected name search result: items=%+v page=%+v", byName, page)
 		}
 
@@ -169,7 +169,7 @@ func TestUserServiceListUsers(t *testing.T) {
 		if err != nil {
 			t.Fatalf("ListUsers combined: %v", err)
 		}
-		if len(combined) != 1 || combined[0].Email != "org2@daftech.et" || page.Total != 1 || page.TotalPages != 1 {
+		if len(combined) != 1 || combined[0].Email != "org2@crowdline.et" || page.Total != 1 || page.TotalPages != 1 {
 			t.Fatalf("unexpected combined filter result: items=%+v page=%+v", combined, page)
 		}
 
@@ -290,7 +290,7 @@ func TestUserServiceUpdateUserStatus(t *testing.T) {
 
 	admin := &models.User{
 		FullName:     "System Admin",
-		Email:        "admin@daftech.et",
+		Email:        "admin@crowdline.et",
 		PasswordHash: "hash",
 		Role:         models.RoleAdmin,
 		IsActive:     true,
@@ -298,7 +298,7 @@ func TestUserServiceUpdateUserStatus(t *testing.T) {
 	}
 	target := &models.User{
 		FullName:     "Target Customer",
-		Email:        "customer@daftech.et",
+		Email:        "customer@crowdline.et",
 		PasswordHash: "hash",
 		Role:         models.RoleCustomer,
 		IsActive:     true,
@@ -306,7 +306,7 @@ func TestUserServiceUpdateUserStatus(t *testing.T) {
 	}
 	unrelated := &models.User{
 		FullName:     "Unrelated Customer",
-		Email:        "unrelated@daftech.et",
+		Email:        "unrelated@crowdline.et",
 		PasswordHash: "hash",
 		Role:         models.RoleCustomer,
 		IsActive:     true,

@@ -1,11 +1,11 @@
 # Requirements Coverage Matrix
-## DAFTech Event Ticketing Management System — Final Phase 1 Verification
+## Crowdline Event Ticketing Management System — Final Phase 1 Verification
 
-**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
+**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
 **Initial Draft Reviewed:** `phase-1-requirements-and-architecture.md` *(superseded & removed)*  
-**Final Approved Baseline:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md) *(v4.0 Frozen)*  
-**Final Decisions Register:** [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md)  
-**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
+**Final Approved Baseline:** [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md) *(v4.0 Frozen)*  
+**Final Decisions Register:** [phase-1-final-decisions.md](phase-1-final-decisions.md)  
+**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
 **Technology Stack Note:** Per project mandate, the backend is intentionally changed from ASP.NET Core 9 / C# / Entity Framework Core to **Golang**, while retaining **Angular** and **PostgreSQL**. This technology change is final and valid.
 
 ---
@@ -87,7 +87,7 @@
 | **SRS-6.1.1** | RBAC authentication, strong password hashing, JWT token management, backend input validation (SRS §6.1) | Covered | **Covered** | `FR-01`, `FR-02`, §5, §9.4, §13.2 (`users.token_version`, `refresh_tokens.family_id`), §16 (`bcrypt`, `HS256` pinning, `HttpOnly` refresh rotation + reuse revocation, `go-playground/validator`; `DEC-23`, `DEC-29`) |
 | **SRS-6.1.2** | Protect against SQL injection, XSS, CSRF, and other common vulnerabilities (SRS §6.1) | Partially Covered | **Covered** | §5, §9.4, §16 (parameterized SQL, CSP, Angular sanitization, `SameSite=Lax` + `Origin` check, `http.MaxBytesReader`, timeouts) |
 | **SRS-6.1.3** | Use HTTPS for all production communications (SRS §6.1) | Missing | **Covered** | §5, §16 (mandatory production TLS + HSTS) |
-| **SRS-6.1.4** | Secure API endpoints, payment credentials, SkyPay callback validation, server-side verification, audit logs, organizer isolation (SRS §6.1) | Covered | **Covered** | `FR-11`, `FR-18`, §5, §13.3 (`audit_logs` append-only trigger & `daftech_app` role), §16, §18.1 (`DEC-32`) |
+| **SRS-6.1.4** | Secure API endpoints, payment credentials, SkyPay callback validation, server-side verification, audit logs, organizer isolation (SRS §6.1) | Covered | **Covered** | `FR-11`, `FR-18`, §5, §13.3 (`audit_logs` append-only trigger & `crowdline_app` role), §16, §18.1 (`DEC-32`) |
 | **SRS-6.1.5** | Secure document/image uploads and rate limiting for sensitive endpoints (SRS §6.1) | Partially Covered | **Covered** | `FR-03`, `FR-05`, §9.4, §16, §18.2 (magic-byte checks, size caps, private webroot, `Content-Disposition`, rate-limit targets; `DEC-24`) |
 | **SRS-6.2.1** | Fast response times, query optimization, DB indexes, pagination, Angular loading optimization (SRS §6.2) | Partially Covered | **Covered** | §5, §9.3, §10, §13.3 (complete FK/query/partial indexes, standard pagination envelope, Angular lazy routes) |
 | **SRS-6.2.2** | Prevent duplicate ticket sales during simultaneous purchases; DB transactions for payment & inventory (SRS §6.2) | Covered | **Covered** | §5, §9.2 (`TransactionManager`), §9.1 (global lock hierarchy), §13.3, §17 (`go test -race` + 50-goroutine gate; `DEC-02`, `DEC-06`, `DEC-25`) |

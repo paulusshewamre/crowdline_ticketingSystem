@@ -1,6 +1,6 @@
-// @title DAFTECH Event Ticketing Management System API
+// @title Crowdline Event Ticketing Management System API
 // @version 1.0
-// @description REST API for the DAFTECH Event Ticketing Management System.
+// @description REST API for the Crowdline Event Ticketing Management System.
 // @description Provides endpoints for event ticketing, reservations, payments, and administration.
 // @BasePath /
 // @securityDefinitions.apikey BearerAuth
@@ -28,19 +28,19 @@ import (
 	"github.com/joho/godotenv"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/config"
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/handlers"
-	"daftech/backend/internal/integrations/skypay"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/jobs"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/services"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/config"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/handlers"
+	"crowdline/backend/internal/integrations/skypay"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/jobs"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/services"
+	"crowdline/backend/internal/utils"
 
-	_ "daftech/backend/docs"
+	_ "crowdline/backend/docs"
 
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
@@ -318,7 +318,7 @@ func newRouter(
 		RefreshTokenTTLDays:         7,
 		CORSAllowedOrigins:          []string{"http://localhost:4200"},
 		AuthRateLimitPerMin:         defaultAuthRateLimitPerMinute,
-		UploadDir:                   filepath.Join(os.TempDir(), "daftech-test-uploads-"+newRequestID()),
+		UploadDir:                   filepath.Join(os.TempDir(), "crowdline-test-uploads-"+newRequestID()),
 		DefaultCurrency:             "ETB",
 		DefaultGlobalCommissionRate: "0.00",
 		ReservationTTLMinutes:       defaultReservationTTLMinutes,

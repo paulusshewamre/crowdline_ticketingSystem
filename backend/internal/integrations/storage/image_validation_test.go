@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 func TestValidateImageUpload(t *testing.T) {

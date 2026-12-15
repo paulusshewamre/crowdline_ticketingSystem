@@ -151,7 +151,7 @@ describe('Stage C4 Auth & Account Profile Pages', () => {
 
     for (const testCase of cases) {
       comp['form'].setValue({
-        email: 'user@daftech.et',
+        email: 'user@crowdline.et',
         password: 'WrongPassword123!',
       });
       comp['onSubmit']();
@@ -186,7 +186,7 @@ describe('Stage C4 Auth & Account Profile Pages', () => {
     // 19 emojis = 76 UTF-8 bytes -> fails passwordMaxBytes
     comp['form'].patchValue({
       full_name: 'Dawit Mekonnen',
-      email: 'dawit@daftech-events.et',
+      email: 'dawit@crowdline-events.et',
       phone: '',
       password: '😀'.repeat(19),
     });
@@ -206,7 +206,7 @@ describe('Stage C4 Auth & Account Profile Pages', () => {
     expect(req.request.body).toEqual({
       role: 'ORGANIZER',
       full_name: 'Dawit Mekonnen',
-      email: 'dawit@daftech-events.et',
+      email: 'dawit@crowdline-events.et',
       phone: null,
       password: '😀😀',
     });
@@ -214,13 +214,13 @@ describe('Stage C4 Auth & Account Profile Pages', () => {
       data: {
         ...mockCustomer,
         role: 'ORGANIZER',
-        email: 'dawit@daftech-events.et',
+        email: 'dawit@crowdline-events.et',
       },
     });
 
     await Promise.resolve();
     expect(navSpy).toHaveBeenCalledWith(['/auth/login'], {
-      queryParams: { registered: '1', email: 'dawit@daftech-events.et' },
+      queryParams: { registered: '1', email: 'dawit@crowdline-events.et' },
     });
   });
 

@@ -8,10 +8,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 type stubAuditQueryRepo struct {
@@ -32,7 +32,7 @@ func TestAuditLogServiceListAndSecretScrubbing(t *testing.T) {
 	actorID := uuid.New()
 	entityID := uuid.New()
 	actorName := "Zerabruk Assefa"
-	actorEmail := "admin@daftech-events.et"
+	actorEmail := "admin@crowdline-events.et"
 	actorRole := "ADMIN"
 	ip := "127.0.0.1"
 

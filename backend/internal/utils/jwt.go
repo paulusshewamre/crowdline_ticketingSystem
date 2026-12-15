@@ -9,13 +9,13 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 const MinJWTSecretBytes = 32
 
-// AccessTokenClaims represents the signed payload of a DAFTECH access JWT (FR-01, §16).
+// AccessTokenClaims represents the signed payload of a Crowdline access JWT (FR-01, §16).
 type AccessTokenClaims struct {
 	UserID       uuid.UUID       `json:"-"`
 	Role         models.UserRole `json:"role"`

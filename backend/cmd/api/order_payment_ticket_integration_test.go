@@ -22,13 +22,13 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/skypay"
-	"daftech/backend/internal/jobs"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/skypay"
+	"crowdline/backend/internal/jobs"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 func TestPhase7RouterWiringAndAuthGuards(t *testing.T) {
@@ -81,7 +81,7 @@ func setupPhase7IntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTM
 	require.NoError(t, err)
 	require.Equal(t, "127.0.0.1", parsed.Hostname())
 	require.Equal(t, "15432", parsed.Port())
-	require.Equal(t, "daftech_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
+	require.Equal(t, "crowdline_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
 
 	db, err := database.Connect(context.Background(), parsed.String(), database.PoolConfig{
 		MaxOpenConns:           30,
@@ -176,14 +176,14 @@ func p7IntReq(t *testing.T, router *gin.Engine, method, path, token string, body
 func TestPhase7EndToEndAndConcurrency_PostgreSQL(t *testing.T) {
 	router, db, jwtMgr, mockGW := setupPhase7IntegrationEnv(t)
 
-	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-org@daftech.et", models.RoleOrganizer)
-	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-cust@daftech.et", models.RoleCustomer)
-	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-admin@daftech.et", models.RoleAdmin)
+	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-org@crowdline.et", models.RoleOrganizer)
+	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-cust@crowdline.et", models.RoleCustomer)
+	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p7-admin@crowdline.et", models.RoleAdmin)
 
 	orgID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Addis Events PLC', 'contact@daftech.et', '+251911000001', 'APPROVED')`,
+		 VALUES (?, ?, 'Addis Events PLC', 'contact@crowdline.et', '+251911000001', 'APPROVED')`,
 		orgID, orgUserID,
 	).Error)
 

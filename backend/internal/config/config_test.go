@@ -58,7 +58,7 @@ func isolateConfigEnv(t *testing.T, overrides map[string]string) {
 
 func validEnvBase() map[string]string {
 	return map[string]string{
-		"DATABASE_URL":    "postgres://daftech_app:secret@localhost:5432/daftech_dev?sslmode=disable",
+		"DATABASE_URL":    "postgres://crowdline_app:secret@localhost:5432/crowdline_dev?sslmode=disable",
 		"JWT_SECRET":      "0123456789abcdef0123456789abcdef",
 		"QR_HMAC_SECRETS": "v1:0123456789abcdef0123456789abcdef",
 	}
@@ -110,7 +110,7 @@ func TestLoadValidConfigWithDefaults(t *testing.T) {
 
 func TestLoadMultipleCORSOrigins(t *testing.T) {
 	envMap := validEnvBase()
-	envMap["CORS_ALLOWED_ORIGINS"] = "http://localhost:4200, https://app.daftech.et"
+	envMap["CORS_ALLOWED_ORIGINS"] = "http://localhost:4200, https://app.crowdline.et"
 	isolateConfigEnv(t, envMap)
 
 	cfg, err := Load()
@@ -119,7 +119,7 @@ func TestLoadMultipleCORSOrigins(t *testing.T) {
 	}
 	if len(cfg.CORSAllowedOrigins) != 2 ||
 		cfg.CORSAllowedOrigins[0] != "http://localhost:4200" ||
-		cfg.CORSAllowedOrigins[1] != "https://app.daftech.et" {
+		cfg.CORSAllowedOrigins[1] != "https://app.crowdline.et" {
 		t.Fatalf("unexpected parsed CORS origins: %v", cfg.CORSAllowedOrigins)
 	}
 }
@@ -158,7 +158,7 @@ func TestLoadValidationErrors(t *testing.T) {
 		},
 		{
 			name:      "missing DATABASE_URL host",
-			overrides: map[string]string{"DATABASE_URL": "postgres:///daftech_dev"},
+			overrides: map[string]string{"DATABASE_URL": "postgres:///crowdline_dev"},
 			wantSub:   "DATABASE_URL must include a database host",
 		},
 		{

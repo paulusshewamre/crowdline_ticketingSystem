@@ -10,22 +10,22 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/skypay"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/skypay"
+	"crowdline/backend/internal/models"
 )
 
 func TestPhase8EndpointsAndReportsEndToEnd_PostgreSQL(t *testing.T) {
 	router, db, jwtMgr, mockGW := setupPhase7IntegrationEnv(t)
 
-	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-org-"+uuid.NewString()[:8]+"@daftech.et", models.RoleOrganizer)
-	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-cust-"+uuid.NewString()[:8]+"@daftech.et", models.RoleCustomer)
-	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-admin-"+uuid.NewString()[:8]+"@daftech.et", models.RoleAdmin)
+	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-org-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleOrganizer)
+	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-cust-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleCustomer)
+	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-http-admin-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleAdmin)
 
 	orgID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Ethio Stage PLC', 'stage@daftech.et', '+251911223300', 'APPROVED')`,
+		 VALUES (?, ?, 'Ethio Stage PLC', 'stage@crowdline.et', '+251911223300', 'APPROVED')`,
 		orgID, orgUserID,
 	).Error)
 
@@ -146,9 +146,9 @@ func TestPhase8EndpointsAndReportsEndToEnd_PostgreSQL(t *testing.T) {
 func TestPhase8CommissionGuardAndSuspendedEventRefund_PostgreSQL(t *testing.T) {
 	router, db, jwtMgr, mockGW := setupPhase7IntegrationEnv(t)
 
-	orgUserID, _ := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-org-"+uuid.NewString()[:8]+"@daftech.et", models.RoleOrganizer)
-	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-cust-"+uuid.NewString()[:8]+"@daftech.et", models.RoleCustomer)
-	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-admin-"+uuid.NewString()[:8]+"@daftech.et", models.RoleAdmin)
+	orgUserID, _ := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-org-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleOrganizer)
+	_, custToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-cust-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleCustomer)
+	_, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "p8-susp-admin-"+uuid.NewString()[:8]+"@crowdline.et", models.RoleAdmin)
 
 	// 1. Deactivating the sole active GLOBAL commission rule returns 409 LAST_ACTIVE_GLOBAL_COMMISSION_RULE
 	wListGlobal := p7IntReq(t, router, http.MethodGet, "/api/v1/admin/commission-rules?scope_type=GLOBAL&is_active=true", adminToken, nil)
@@ -174,7 +174,7 @@ func TestPhase8CommissionGuardAndSuspendedEventRefund_PostgreSQL(t *testing.T) {
 	orgID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Abay Live PLC', 'abay@daftech.et', '+251911224400', 'APPROVED')`,
+		 VALUES (?, ?, 'Abay Live PLC', 'abay@crowdline.et', '+251911224400', 'APPROVED')`,
 		orgID, orgUserID,
 	).Error)
 

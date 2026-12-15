@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // NotificationResponse is the client-safe representation of an in-app notification (§15.5).

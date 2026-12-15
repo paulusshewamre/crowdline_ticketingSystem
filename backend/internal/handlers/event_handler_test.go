@@ -16,11 +16,11 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/services"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/services"
 )
 
 // Compile-time check that *services.EventService satisfies handlers.EventService.

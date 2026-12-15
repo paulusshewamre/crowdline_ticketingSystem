@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"daftech/backend/internal/domain"
+	"crowdline/backend/internal/domain"
 )
 
 // MaxDocumentBytes enforces the 10 MiB maximum size for legal documents (§4.2, §18.2).

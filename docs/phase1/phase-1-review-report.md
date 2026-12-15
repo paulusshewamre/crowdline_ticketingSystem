@@ -1,19 +1,19 @@
 # Phase 1 Architecture, Database, and Requirements Review Report
-## DAFTech Event Ticketing Management System
+## Crowdline Event Ticketing Management System
 
-**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
-**Reviewed Document:** [phase-1-requirements-and-architecture.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture.md)  
-**Coverage Matrix:** [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/requirements-coverage-matrix.md)  
-**Corrected Baseline:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture-final.md)  
-**Unresolved Items:** [unresolved-requirements-and-decisions.md](file:///home/blart/Documents/Daftech/docs/unresolved-requirements-and-decisions.md)
+**Authoritative Business Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](../DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
+**Reviewed Document:** [phase-1-requirements-and-architecture.md](../phase-1-requirements-and-architecture.md)  
+**Coverage Matrix:** [requirements-coverage-matrix.md](../requirements-coverage-matrix.md)  
+**Corrected Baseline:** [phase-1-requirements-and-architecture-final.md](../phase-1-requirements-and-architecture-final.md)  
+**Unresolved Items:** [unresolved-requirements-and-decisions.md](../unresolved-requirements-and-decisions.md)
 
-> **Technology Stack Policy:** The intentional change from ASP.NET Core 9 / C# / Entity Framework Core (in the original SRS) to **Golang + Angular + PostgreSQL** is an approved project constraint and is **not** treated as a defect or inconsistency. All technical reviews evaluate the proposed design strictly against Golang, Angular, and PostgreSQL best practices while preserving all original DAFTech functional, business, and non-functional requirements.
+> **Technology Stack Policy:** The intentional change from ASP.NET Core 9 / C# / Entity Framework Core (in the original SRS) to **Golang + Angular + PostgreSQL** is an approved project constraint and is **not** treated as a defect or inconsistency. All technical reviews evaluate the proposed design strictly against Golang, Angular, and PostgreSQL best practices while preserving all original Crowdline functional, business, and non-functional requirements.
 
 ---
 
 ## 1. Executive Summary
 
-The original Phase 1 document ([phase-1-requirements-and-architecture.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture.md)) provides a **strong, well-structured starting foundation** for a Go + Angular + PostgreSQL modular monolith. Its core domain decomposition (users, organizer profiles, events, ticket categories, reservations, orders, payments, tickets, commissions, notifications, audit logs) and awareness of concurrency risks (atomic conditional inventory updates, server-side SkyPay verification, idempotency) are sound for an internship/university-scale production-grade system.
+The original Phase 1 document ([phase-1-requirements-and-architecture.md](../phase-1-requirements-and-architecture.md)) provides a **strong, well-structured starting foundation** for a Go + Angular + PostgreSQL modular monolith. Its core domain decomposition (users, organizer profiles, events, ticket categories, reservations, orders, payments, tickets, commissions, notifications, audit logs) and awareness of concurrency risks (atomic conditional inventory updates, server-side SkyPay verification, idempotency) are sound for an internship/university-scale production-grade system.
 
 However, the Phase 1 document **cannot be approved for Phase 2 implementation without revisions**. Across **65 tracked SRS requirements**, **28 are Covered**, **19 are Partially Covered**, **13 are Missing**, **3 are Incorrect**, and **2 Require Clarification**.
 
@@ -231,7 +231,7 @@ The **three-tier modular monolith** (Angular SPA + Go REST API + PostgreSQL) is 
 | Entrance QR verification endpoint/UI scope (admin/organizer scanner vs out of scope) | **4. Not specified and requires clarification** | Needed to resolve §3.3 vs SRS §4.4 / §5 attendance report |
 | Supported currency (e.g., ETB only vs multi-currency) | **4. Not specified and requires clarification** | SRS does not specify currency; Phase 1 example uses ETB |
 | Document/image upload limits, allowed formats, and mandatory organizer fields | **4. Not specified and requires clarification** | SRS requires legal documents & promotional images without format/size rules |
-| Official SkyPay API endpoints, auth, callback signatures, and verification contract | **4. Not specified and requires clarification** | Must be obtained from DAFTech / SkyPay documentation |
+| Official SkyPay API endpoints, auth, callback signatures, and verification contract | **4. Not specified and requires clarification** | Must be obtained from Crowdline / SkyPay documentation |
 
 ---
 
@@ -248,12 +248,12 @@ The **three-tier modular monolith** (Angular SPA + Go REST API + PostgreSQL) is 
    - Add `TransactionManager` for atomic cross-repository transactions.
    - Add XSS, CSRF, HTTPS/TLS, rate-limiting targets, magic-byte upload validation, private document authorization, Swagger/OpenAPI integration, and Angular lazy loading.
 4. **Update Phase 1 Baseline & Resolve Open Questions:**
-   - All technical corrections are incorporated into [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture-final.md).
-   - Business/external uncertainties are tracked in [unresolved-requirements-and-decisions.md](file:///home/blart/Documents/Daftech/docs/unresolved-requirements-and-decisions.md).
+   - All technical corrections are incorporated into [phase-1-requirements-and-architecture-final.md](../phase-1-requirements-and-architecture-final.md).
+   - Business/external uncertainties are tracked in [unresolved-requirements-and-decisions.md](../unresolved-requirements-and-decisions.md).
 
 ---
 
 ## 11. Final Assessment
 
-- **Verdict on Original Phase 1 Document ([phase-1-requirements-and-architecture.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture.md)):** **NOT APPROVED AS-IS (Approved With Mandatory Revisions).** While the overall Go + Angular + PostgreSQL modular monolith direction is sound, implementing the original Phase 1 draft directly would introduce critical QR-code rendering and event-capacity bugs, omit 13 explicit SRS requirements (notably the 8 reports, PDF/Excel exports, and ticket downloads), and leave inventory/payment edge cases unsafe.
-- **Readiness After Applying Corrected Baseline ([phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase-1-requirements-and-architecture-final.md)):** Ready to begin **Phase 2 (Go Project Setup, PostgreSQL Migrations, and Core Auth/User Foundation)** immediately, provided the blocking business/SkyPay clarifications in [unresolved-requirements-and-decisions.md](file:///home/blart/Documents/Daftech/docs/unresolved-requirements-and-decisions.md) are confirmed with DAFTech before implementing the respective downstream phases (Event Lifecycle, Reservation/Payment/SkyPay, Commission, and Entrance Verification).
+- **Verdict on Original Phase 1 Document ([phase-1-requirements-and-architecture.md](../phase-1-requirements-and-architecture.md)):** **NOT APPROVED AS-IS (Approved With Mandatory Revisions).** While the overall Go + Angular + PostgreSQL modular monolith direction is sound, implementing the original Phase 1 draft directly would introduce critical QR-code rendering and event-capacity bugs, omit 13 explicit SRS requirements (notably the 8 reports, PDF/Excel exports, and ticket downloads), and leave inventory/payment edge cases unsafe.
+- **Readiness After Applying Corrected Baseline ([phase-1-requirements-and-architecture-final.md](../phase-1-requirements-and-architecture-final.md)):** Ready to begin **Phase 2 (Go Project Setup, PostgreSQL Migrations, and Core Auth/User Foundation)** immediately, provided the blocking business/SkyPay clarifications in [unresolved-requirements-and-decisions.md](../unresolved-requirements-and-decisions.md) are confirmed with Crowdline before implementing the respective downstream phases (Event Lifecycle, Reservation/Payment/SkyPay, Commission, and Entrance Verification).

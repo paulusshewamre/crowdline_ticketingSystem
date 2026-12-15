@@ -12,9 +12,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 type memTxContextKey struct{}
@@ -647,7 +647,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 
 		var uid, tid uuid.UUID
 		err := txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
-			u := &models.User{FullName: "Commit User", Email: "commit@daftech.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}
+			u := &models.User{FullName: "Commit User", Email: "commit@crowdline.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}
 			if err := userRepo.Create(txCtx, u); err != nil {
 				return err
 			}
@@ -681,7 +681,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 		tokenRepo := &memRefreshTokenRepo{store: store}
 		auditRepo := &memAuditLogRepo{store: store}
 
-		seedUser := &models.User{FullName: "Seed User", Email: "seed@daftech.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}
+		seedUser := &models.User{FullName: "Seed User", Email: "seed@crowdline.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}
 		if err := userRepo.Create(ctx, seedUser); err != nil {
 			t.Fatalf("seed user: %v", err)
 		}
@@ -727,7 +727,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 				panicked = recover()
 			}()
 			_ = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
-				if err := userRepo.Create(txCtx, &models.User{FullName: "Panic User", Email: "panic@daftech.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}); err != nil {
+				if err := userRepo.Create(txCtx, &models.User{FullName: "Panic User", Email: "panic@crowdline.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1}); err != nil {
 					return err
 				}
 				panic("unexpected panic inside tx")
@@ -737,13 +737,13 @@ func TestInMemoryTransactionManager(t *testing.T) {
 		if panicked == nil {
 			t.Fatal("expected panic to propagate")
 		}
-		if _, err := userRepo.GetByEmail(ctx, "panic@daftech.et"); !errors.Is(err, domain.ErrNotFound) {
+		if _, err := userRepo.GetByEmail(ctx, "panic@crowdline.et"); !errors.Is(err, domain.ErrNotFound) {
 			t.Fatalf("expected panicked tx user to roll back, got err=%v", err)
 		}
 
 		// Subsequent transaction must not deadlock on txMu.
 		if err := txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
-			return userRepo.Create(txCtx, &models.User{FullName: "After Panic", Email: "after-panic@daftech.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1})
+			return userRepo.Create(txCtx, &models.User{FullName: "After Panic", Email: "after-panic@crowdline.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1})
 		}); err != nil {
 			t.Fatalf("subsequent transaction after panic failed: %v", err)
 		}
@@ -766,7 +766,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 				_ = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
 					return userRepo.Create(txCtx, &models.User{
 						FullName:     fmt.Sprintf("Winner %d", idx),
-						Email:        fmt.Sprintf("winner-%d@daftech.et", idx),
+						Email:        fmt.Sprintf("winner-%d@crowdline.et", idx),
 						PasswordHash: "h",
 						Role:         models.RoleCustomer,
 						IsActive:     true,
@@ -779,7 +779,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 				_ = txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
 					if err := userRepo.Create(txCtx, &models.User{
 						FullName:     fmt.Sprintf("Loser %d", idx),
-						Email:        fmt.Sprintf("loser-%d@daftech.et", idx),
+						Email:        fmt.Sprintf("loser-%d@crowdline.et", idx),
 						PasswordHash: "h",
 						Role:         models.RoleCustomer,
 						IsActive:     true,
@@ -810,7 +810,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 
 		err := txMgr.WithinTransaction(ctx, func(txCtx context.Context) error {
 			if err := txMgr.WithinTransaction(txCtx, func(innerCtx context.Context) error {
-				return userRepo.Create(innerCtx, &models.User{FullName: "Nested", Email: "nested@daftech.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1})
+				return userRepo.Create(innerCtx, &models.User{FullName: "Nested", Email: "nested@crowdline.et", PasswordHash: "h", Role: models.RoleCustomer, IsActive: true, TokenVersion: 1})
 			}); err != nil {
 				return err
 			}
@@ -819,7 +819,7 @@ func TestInMemoryTransactionManager(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected outer error")
 		}
-		if _, err := userRepo.GetByEmail(ctx, "nested@daftech.et"); !errors.Is(err, domain.ErrNotFound) {
+		if _, err := userRepo.GetByEmail(ctx, "nested@crowdline.et"); !errors.Is(err, domain.ErrNotFound) {
 			t.Fatalf("expected nested write rolled back with outer tx, got %v", err)
 		}
 	})

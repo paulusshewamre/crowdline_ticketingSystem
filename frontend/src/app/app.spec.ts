@@ -44,7 +44,7 @@ describe('App Navigation Shell', () => {
     fixture.detectChanges();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
-    expect(text).toContain('DAFTECH');
+    expect(text).toContain('Crowdline');
     expect(text).toContain('Browse Events');
     expect(text).toContain('Sign In');
     expect(text).toContain('Create Account');
@@ -57,7 +57,7 @@ describe('App Navigation Shell', () => {
     const customer: User = {
       id: '55555555-5555-5555-5555-555555555555',
       full_name: 'Selamawit Tadesse',
-      email: 'selamawit@daftech.et',
+      email: 'selamawit@crowdline.et',
       phone: null,
       role: 'CUSTOMER',
       is_active: true,

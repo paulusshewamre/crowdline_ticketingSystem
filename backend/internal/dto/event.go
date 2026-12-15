@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // MaxNumeric12_2Cents is the largest integer-cent value representable by PostgreSQL NUMERIC(12,2) (9,999,999,999.99).

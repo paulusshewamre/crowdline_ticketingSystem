@@ -13,7 +13,7 @@ import (
 func seedOrganizerFixture(t *testing.T, ctx context.Context, conn *pgx.Conn, suffix string) (userID string, orgID string) {
 	t.Helper()
 
-	email := fmt.Sprintf("org-%s@daftech.et", suffix)
+	email := fmt.Sprintf("org-%s@crowdline.et", suffix)
 	if err := conn.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
 		VALUES ('Organizer User', $1, 'hash', 'ORGANIZER')
@@ -69,15 +69,15 @@ func TestCoreCheckAndForeignKeyConstraints(t *testing.T) {
 	if _, err := tx.Exec(ctx, `SAVEPOINT sp_users`); err != nil {
 		t.Fatal(err)
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('U', 'Upper@Daftech.ET', 'h', 'CUSTOMER')`)
+	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('U', 'Upper@Crowdline.ET', 'h', 'CUSTOMER')`)
 	assertPgErrorCode(t, err, "23514")
 	_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_users`)
 
-	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('U', 'role@daftech.et', 'h', 'SUPERADMIN')`)
+	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('U', 'role@crowdline.et', 'h', 'SUPERADMIN')`)
 	assertPgErrorCode(t, err, "23514")
 	_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_users`)
 
-	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role, token_version) VALUES ('U', 'tv@daftech.et', 'h', 'CUSTOMER', 0)`)
+	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role, token_version) VALUES ('U', 'tv@crowdline.et', 'h', 'CUSTOMER', 0)`)
 	assertPgErrorCode(t, err, "23514")
 	_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_users`)
 
@@ -85,19 +85,19 @@ func TestCoreCheckAndForeignKeyConstraints(t *testing.T) {
 	var custID, orgUserID, orgID, eventID string
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
-		VALUES ('Customer', 'chk-cust@daftech.et', 'h', 'CUSTOMER') RETURNING id
+		VALUES ('Customer', 'chk-cust@crowdline.et', 'h', 'CUSTOMER') RETURNING id
 	`).Scan(&custID); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
-		VALUES ('Org', 'chk-org@daftech.et', 'h', 'ORGANIZER') RETURNING id
+		VALUES ('Org', 'chk-org@crowdline.et', 'h', 'ORGANIZER') RETURNING id
 	`).Scan(&orgUserID); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO organizer_profiles (user_id, organization_name, contact_email, contact_phone, approval_status)
-		VALUES ($1, 'Check Org', 'chk-org@daftech.et', '+251911000001', 'APPROVED') RETURNING id
+		VALUES ($1, 'Check Org', 'chk-org@crowdline.et', '+251911000001', 'APPROVED') RETURNING id
 	`, orgUserID).Scan(&orgID); err != nil {
 		t.Fatal(err)
 	}
@@ -253,24 +253,24 @@ func TestPartialAndExpressionUniqueIndexes(t *testing.T) {
 	var custID, orgUserID, orgID, event1ID, event2ID string
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
-		VALUES ('Dup', 'dup@daftech.et', 'h', 'CUSTOMER') RETURNING id
+		VALUES ('Dup', 'dup@crowdline.et', 'h', 'CUSTOMER') RETURNING id
 	`).Scan(&custID); err != nil {
 		t.Fatal(err)
 	}
 	_, _ = tx.Exec(ctx, `SAVEPOINT sp_email`)
-	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('Dup2', 'dup@daftech.et', 'h', 'CUSTOMER')`)
+	_, err = tx.Exec(ctx, `INSERT INTO users (full_name, email, password_hash, role) VALUES ('Dup2', 'dup@crowdline.et', 'h', 'CUSTOMER')`)
 	assertPgErrorCode(t, err, "23505")
 	_, _ = tx.Exec(ctx, `ROLLBACK TO SAVEPOINT sp_email`)
 
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
-		VALUES ('Org', 'idx-org@daftech.et', 'h', 'ORGANIZER') RETURNING id
+		VALUES ('Org', 'idx-org@crowdline.et', 'h', 'ORGANIZER') RETURNING id
 	`).Scan(&orgUserID); err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.QueryRow(ctx, `
 		INSERT INTO organizer_profiles (user_id, organization_name, contact_email, contact_phone, approval_status)
-		VALUES ($1, 'Idx Org', 'idx-org@daftech.et', '+251911000002', 'APPROVED') RETURNING id
+		VALUES ($1, 'Idx Org', 'idx-org@crowdline.et', '+251911000002', 'APPROVED') RETURNING id
 	`, orgUserID).Scan(&orgID); err != nil {
 		t.Fatal(err)
 	}
@@ -398,7 +398,7 @@ func TestSetUpdatedAtTrigger(t *testing.T) {
 	var userID string
 	var before, after time.Time
 
-	email := fmt.Sprintf("updated-at-%d@daftech.et", time.Now().UnixNano())
+	email := fmt.Sprintf("updated-at-%d@crowdline.et", time.Now().UnixNano())
 	if err := conn.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
 		VALUES ('Before', $1, 'h', 'CUSTOMER')
@@ -430,7 +430,7 @@ func TestAuditLogAppendOnlyAndUserDeactivation(t *testing.T) {
 	conn := openTestPGXConn(t, dsn)
 
 	var userID, auditID string
-	email := fmt.Sprintf("audit-%d@daftech.et", time.Now().UnixNano())
+	email := fmt.Sprintf("audit-%d@crowdline.et", time.Now().UnixNano())
 	if err := conn.QueryRow(ctx, `
 		INSERT INTO users (full_name, email, password_hash, role)
 		VALUES ('Audit User', $1, 'h', 'CUSTOMER')
@@ -490,16 +490,16 @@ func TestRuntimeRolePrivileges(t *testing.T) {
 	ctx := context.Background()
 	conn := openTestPGXConn(t, dsn)
 
-	// 1. Verify daftech_app role attributes from 000004
+	// 1. Verify crowdline_app role attributes from 000004
 	var rolSuper, rolInherit, rolCreateRole, rolCreateDB, rolCanLogin bool
 	if err := conn.QueryRow(ctx, `
 		SELECT rolsuper, rolinherit, rolcreaterole, rolcreatedb, rolcanlogin
-		FROM pg_roles WHERE rolname = 'daftech_app'
+		FROM pg_roles WHERE rolname = 'crowdline_app'
 	`).Scan(&rolSuper, &rolInherit, &rolCreateRole, &rolCreateDB, &rolCanLogin); err != nil {
-		t.Fatalf("query pg_roles for daftech_app: %v", err)
+		t.Fatalf("query pg_roles for crowdline_app: %v", err)
 	}
 	if rolSuper || rolCreateRole || rolCreateDB || rolCanLogin {
-		t.Fatalf("unexpected daftech_app attributes: super=%v createrole=%v createdb=%v canlogin=%v", rolSuper, rolCreateRole, rolCreateDB, rolCanLogin)
+		t.Fatalf("unexpected crowdline_app attributes: super=%v createrole=%v createdb=%v canlogin=%v", rolSuper, rolCreateRole, rolCreateDB, rolCanLogin)
 	}
 
 	// 2. Verify PUBLIC has zero table grants on application tables
@@ -515,9 +515,9 @@ func TestRuntimeRolePrivileges(t *testing.T) {
 		t.Fatalf("expected 0 PUBLIC table grants, got %d", publicGrants)
 	}
 
-	// 3. Test runtime privileges under SET ROLE daftech_app
-	if _, err := conn.Exec(ctx, `SET ROLE daftech_app`); err != nil {
-		t.Fatalf("SET ROLE daftech_app: %v", err)
+	// 3. Test runtime privileges under SET ROLE crowdline_app
+	if _, err := conn.Exec(ctx, `SET ROLE crowdline_app`); err != nil {
+		t.Fatalf("SET ROLE crowdline_app: %v", err)
 	}
 	defer func() { _, _ = conn.Exec(context.Background(), `RESET ROLE`) }()
 
@@ -525,12 +525,12 @@ func TestRuntimeRolePrivileges(t *testing.T) {
 	if err := conn.QueryRow(ctx, `
 		INSERT INTO audit_logs (action, entity_type) VALUES ('APP_PRIV_TEST', 'SYSTEM') RETURNING id
 	`).Scan(&appAuditID); err != nil {
-		t.Fatalf("expected daftech_app INSERT on audit_logs to succeed: %v", err)
+		t.Fatalf("expected crowdline_app INSERT on audit_logs to succeed: %v", err)
 	}
 
 	var seen int
 	if err := conn.QueryRow(ctx, `SELECT count(*) FROM audit_logs WHERE id = $1`, appAuditID).Scan(&seen); err != nil || seen != 1 {
-		t.Fatalf("expected daftech_app SELECT on audit_logs to succeed, seen=%d err=%v", seen, err)
+		t.Fatalf("expected crowdline_app SELECT on audit_logs to succeed, seen=%d err=%v", seen, err)
 	}
 
 	_, err := conn.Exec(ctx, `UPDATE audit_logs SET action = 'HACK' WHERE id = $1`, appAuditID)
@@ -545,7 +545,7 @@ func TestRuntimeRolePrivileges(t *testing.T) {
 	_, err = conn.Exec(ctx, `SELECT count(*) FROM schema_migrations`)
 	assertPgErrorCode(t, err, "42501")
 
-	// Operational DML + triggers must work as daftech_app
+	// Operational DML + triggers must work as crowdline_app
 	suffix := fmt.Sprintf("app-%d", time.Now().UnixNano())
 	userID, orgID := seedOrganizerFixture(t, ctx, conn, suffix)
 	eventID := seedEventFixture(t, ctx, conn, orgID, "App Role Event", 20)
@@ -553,7 +553,7 @@ func TestRuntimeRolePrivileges(t *testing.T) {
 		INSERT INTO ticket_categories (event_id, name, description, price, currency, total_quantity, is_active)
 		VALUES ($1, 'General', 'Access', 100.00, 'ETB', 10, TRUE)
 	`, eventID); err != nil {
-		t.Fatalf("expected daftech_app DML + enforce_event_capacity trigger to succeed: %v", err)
+		t.Fatalf("expected crowdline_app DML + enforce_event_capacity trigger to succeed: %v", err)
 	}
 
 	_, _ = conn.Exec(ctx, `DELETE FROM ticket_categories WHERE event_id = $1`, eventID)

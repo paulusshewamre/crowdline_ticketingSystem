@@ -12,11 +12,11 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/services"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/services"
 )
 
 // Compile-time check that *services.UserService satisfies handlers.UserService.
@@ -54,7 +54,7 @@ func TestUserHandlerListUsers(t *testing.T) {
 			listUsersFn: func(_ context.Context, query dto.AdminUsersQuery) ([]dto.UserResponse, dto.Pagination, error) {
 				gotQuery = query
 				return []dto.UserResponse{
-						{ID: uID, FullName: "Organizer One", Email: "org@daftech.et", Role: models.RoleOrganizer, IsActive: false},
+						{ID: uID, FullName: "Organizer One", Email: "org@crowdline.et", Role: models.RoleOrganizer, IsActive: false},
 					}, dto.Pagination{
 						Page:       2,
 						Limit:      10,

@@ -1,8 +1,8 @@
-# DAFTECH Event Ticketing Management System — Shared Design System (`DESIGN.md`)
+# Crowdline Event Ticketing Management System — Shared Design System (`DESIGN.md`)
 
 **Document Status:** Proposed Design System Baseline (Pending Stakeholder & Team Approval)  
-**Authoritative Functional & Technical Baseline:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md) *(Phase 1 v4.0 — Frozen)*  
-**Target Deliverable Scope:** Shared visual language, tokens, component rules, domain UI patterns, portal navigation architecture, and screen inventory across all 4 DAFTECH portals prior to Stitch screen generation.
+**Authoritative Functional & Technical Baseline:** [phase-1-requirements-and-architecture-final.md](../../phase1/phase-1-requirements-and-architecture-final.md) *(Phase 1 v4.0 — Frozen)*  
+**Target Deliverable Scope:** Shared visual language, tokens, component rules, domain UI patterns, portal navigation architecture, and screen inventory across all 4 Crowdline portals prior to Stitch screen generation.
 
 > **Authority & Assumption Legend**
 > - **`[Phase 1 v4.0]`** — Derived directly from the frozen Phase 1 v4.0 specification, decisions register (`DEC-01`–`DEC-33`), or original SRS.
@@ -16,7 +16,7 @@
 
 ### 1.1 Phase 1 Authority & Resolved Conflicts
 
-Phase 1 v4.0 ([phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md)) is the **single authoritative specification**. Older or superseded documents—specifically the initial-draft review ([phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md)) and the original SRS's ASP.NET Core 9 / C# / Entity Framework Core stack entries—do not override v4.0:
+Phase 1 v4.0 ([phase-1-requirements-and-architecture-final.md](../../phase1/phase-1-requirements-and-architecture-final.md)) is the **single authoritative specification**. Older or superseded documents—specifically the initial-draft review ([phase-1-review-report.md](../../phase1/phase-1-review-report.md)) and the original SRS's ASP.NET Core 9 / C# / Entity Framework Core stack entries—do not override v4.0:
 
 1. **Backend Stack (`DEC-01`):** Golang (Gin + GORM + PostgreSQL) replaces ASP.NET Core 9 / C# while retaining Angular and PostgreSQL.
 2. **Single `events.status` Lifecycle (`DEC-03`):** Superseded initial drafts split event status into `review_status` and `publication_status`. Phase 1 v4.0 mandates a single `events.status` enum (`DRAFT`, `PENDING_REVIEW`, `CHANGES_REQUESTED`, `APPROVED`, `REJECTED`, `SUSPENDED`) where `APPROVED` immediately publishes the event for public browsing and sales.
@@ -27,14 +27,14 @@ Phase 1 v4.0 ([phase-1-requirements-and-architecture-final.md](file:///home/blar
 
 ### 1.2 Existing Angular Frontend Audit (`frontend/`) `[Frontend Audit]`
 
-Inspection of `/home/blart/Documents/Daftech/frontend/` establishes the exact Phase 2 baseline:
+Inspection of `/home/blart/Documents/Crowdline/frontend/` establishes the exact Phase 2 baseline:
 
 | Aspect | Observed State in `frontend/` | Design System Implication |
 |---|---|---|
 | **Angular Version** | `^22.3.0` (`@angular/core`, `@angular/common`, `@angular/forms`, `@angular/router`, `@angular/platform-browser`, `@angular/build`, `@angular/cli`, `@angular/compiler-cli`); TypeScript `~6.0.2`; Vitest `^5.0.0`. | Use standalone components, `inject()`, Signals (`input()`, `output()`, `signal()`, `computed()`), and Angular built-in control flow (`@if`, `@for`, `@switch`). |
 | **Styling Approach** | **Tailwind CSS v4** (`tailwindcss` `^4.3.5`, `@tailwindcss/postcss` `^4.3.5` in `devDependencies`), configured in `.postcssrc.json` and imported in `src/styles.css` via `@import "tailwindcss";`. | Custom design tokens should be expressed using Tailwind v4 CSS-first `@theme` variables in `src/styles.css` (no legacy `tailwind.config.js` exists). |
 | **Installed UI Libraries** | **None.** No Angular Material, PrimeNG, Spartan, DaisyUI, icon library, Chart.js, or QR library is installed in `package.json`. | Stitch screens and future Angular components must rely on clean Tailwind CSS v4 primitives + custom/SVG icons rather than assuming Material/PrimeNG components. |
-| **Existing Global Styles** | `src/styles.css` contains only `@import "tailwindcss";`. `app.css` and all component `.css` files are empty. `src/index.html` sets `<title>DAFTECH Event Ticketing</title>` with no external font links. | Typography tokens and `@theme` color variables will be introduced during Phase 3+/Phase 10 styling implementation. |
+| **Existing Global Styles** | `src/styles.css` contains only `@import "tailwindcss";`. `app.css` and all component `.css` files are empty. `src/index.html` sets `<title>Crowdline Event Ticketing</title>` with no external font links. | Typography tokens and `@theme` color variables will be introduced during Phase 3+/Phase 10 styling implementation. |
 | **Existing Color & Typography Usage** | Existing Phase 2 shared components (`loading-state`, `error-state`, `empty-state`) use Tailwind defaults: `gray-50/200/300/500/600/900`, `blue-600`, `red-50/100/200/500/600/700`, `font-mono`, `rounded-xl`, `rounded-lg`, `rounded-full`. | Design tokens align with `slate-*` neutral surfaces, cobalt/navy brand accents, red error containers, and `font-mono` for `requestId` and reference IDs. Phase 2 shared components (`gray-*`) will be aligned to `slate-*` in Phase 10. |
 | **Design-Related Dependencies** | `tailwindcss`, `@tailwindcss/postcss`, `postcss`. Phase 1 v4.0 (§10, §11) plans `Chart.js` for dashboards and `qrcode` for client-side QR rendering, neither of which is installed yet. | Do not assume `chart.js` or `qrcode` exist in `node_modules` today; design Chart.js visualizations and QR canvases cleanly for later installation. |
 | **Existing Routing Scaffold** | `src/app/app.routes.ts` defines lazy feature groups: `'' -> redirectTo 'events'`, `'auth'`, `'events'`, `'customer'`, `'organizer'`, `'admin'`, `'**' -> redirectTo 'events'`. Each feature `*.routes.ts` currently has one placeholder child (`path: ''`). | Portal map preserves these 5 lazy feature roots (`auth`, `events`, `customer`, `organizer`, `admin`) and documents exact Phase 1 §10 child routes vs. pending sub-routes. |
@@ -44,7 +44,7 @@ Inspection of `/home/blart/Documents/Daftech/frontend/` establishes the exact Ph
 ## 2. Section A — Design Direction
 
 ### A.1 Visual Identity & Design Philosophy `[Proposed Visual Assumption]`
-- **Identity Rooted in DAFTech Social:** Inspired by the official DAFTech SRS visual palette (deep navy `#0F2A4A`, authoritative cobalt `#1B5583`, and crisp cyan-teal `#0D9488` / `#0891B2` accents on clean white surfaces), the platform communicates **institutional financial trustworthiness** (for SkyPay checkout, commissions, and audit logs) paired with **approachable event vibrancy** (for public event discovery).
+- **Identity Rooted in Crowdline Social:** Inspired by the official Crowdline SRS visual palette (deep navy `#0F2A4A`, authoritative cobalt `#1B5583`, and crisp cyan-teal `#0D9488` / `#0891B2` accents on clean white surfaces), the platform communicates **institutional financial trustworthiness** (for SkyPay checkout, commissions, and audit logs) paired with **approachable event vibrancy** (for public event discovery).
 - **Philosophy — "Operational Clarity Meets Effortless Discovery":**
   - **Zero Visual Clutter:** High signal-to-noise ratio across data tables, checkout flows, and verification screens.
   - **Honest State Transparency:** Every lifecycle state (organizer approval, event review, reservation countdown, payment verification, ticket validity, manual refund resolution) is surfaced unambiguously without hiding rules or inventing automated actions that do not exist.
@@ -65,7 +65,7 @@ All tokens below are designed for Tailwind CSS v4 (`@theme` in `src/styles.css`)
 
 | Token | Hex | Tailwind Nearest / Role | Usage |
 |---|---|---|---|
-| `--color-brand-primary` | `#0F2A4A` | Deep DAFTech Navy | Primary brand header accents, sidebar brand mark, primary headings emphasis, dark ticket header strip |
+| `--color-brand-primary` | `#0F2A4A` | Deep Crowdline Navy | Primary brand header accents, sidebar brand mark, primary headings emphasis, dark ticket header strip |
 | `--color-brand-primary-hover` | `#163A66` | Navy Hover | Hover state on navy interactive surfaces |
 | `--color-brand-action` | `#1D4ED8` | Cobalt Action Blue | Primary CTA buttons (`Reserve`, `Submit`, `Approve`, `Pay with SkyPay`), active nav indicator, focus rings (`#2563EB`) |
 | `--color-brand-action-hover` | `#1E40AF` | Cobalt Hover | Hover state for primary action buttons and links |
@@ -231,12 +231,12 @@ Because the Angular workspace uses Tailwind CSS v4 (`@tailwindcss/postcss`), des
 ### D.1 Portal Shells & Navigation Patterns
 
 #### 1. Authentication Portal (`/auth/*`)
-- **Shell:** Minimal centered layout (`min-h-screen bg-slate-100`) with DAFTECH wordmark header link back to `/events`, centered card (`max-w-md` / `440px`, `p-6 sm:p-8`, `rounded-xl border border-slate-200 bg-white shadow-sm`), and no sidebar.
+- **Shell:** Minimal centered layout (`min-h-screen bg-slate-100`) with Crowdline wordmark header link back to `/events`, centered card (`max-w-md` / `440px`, `p-6 sm:p-8`, `rounded-xl border border-slate-200 bg-white shadow-sm`), and no sidebar.
 - **Navigation:** Simple tab/link toggle between **Sign In** and **Create Account** (allowing `CUSTOMER` or `ORGANIZER` role selection only—never `ADMIN`, per `FR-01`), plus link back to Browse Events (`/events`).
 
 #### 2. Public & Customer Portal (`/events/*`, `/customer/*`)
 - **Top Navigation (`64px` fixed/sticky, `bg-white border-b border-slate-200`):**
-  - Left: DAFTECH brand mark + **Browse Events** (`/events`).
+  - Left: Crowdline brand mark + **Browse Events** (`/events`).
   - Center/Right (Desktop `>= 1024px`):
     - Public/Unauthenticated: **Sign In** (`/auth/login`) + **Create Account** (`/auth/register`).
     - Authenticated `CUSTOMER`: **My Orders** (`/customer/orders`), **My Tickets** (`/customer/tickets`), **Notification Bell** with unread count badge (`/customer/notifications`, `FR-16`), and **Profile Dropdown** (`/customer/profile` + Logout).
@@ -337,7 +337,7 @@ All domain components strictly reflect Phase 1 v4.0 entities, rules, and constra
    - Displays `order_number`, order status badge (`PENDING`, `CONFIRMED`, `FAILED`, `CANCELLED`, `EXPIRED`, `REFUND_REQUIRED`, `REFUNDED`), event summary, line items (`category`, `quantity`, `unit_price`, `line_total`), `total_amount` in `ETB`, and expandable/tabular **Payment Attempts** (`payment_reference`, `provider_reference`, `amount`, `currency`, `status`, `verified_at`, `failure_reason`).
    - Orders in `REFUND_REQUIRED` display a clear advisory banner noting the payment was captured (`SUCCESS`) but could not be fulfilled (due to event suspension or late expiry sell-out) and is queued for administrative refund settlement.
 7. **QR Ticket Display (`FR-12`, `DEC-07`):**
-   - Card layout styled like a crisp digital pass: Top navy header (`DAFTECH` + Event Name + Ticket Status Badge `VALID` / `USED` / `SUSPENDED` / `CANCELLED`), Event Date/Time & Venue, Ticket Category (`VIP`, etc.), monospace `ticket_number`, and a **high-contrast pure `#FFFFFF` quiet-zone QR container** (`padding >= 16px`, dark `#0F172A` modules rendered from `qr_payload`) so phone scanners read reliably even if surrounding UI uses tinted backgrounds.
+   - Card layout styled like a crisp digital pass: Top navy header (`Crowdline` + Event Name + Ticket Status Badge `VALID` / `USED` / `SUSPENDED` / `CANCELLED`), Event Date/Time & Venue, Ticket Category (`VIP`, etc.), monospace `ticket_number`, and a **high-contrast pure `#FFFFFF` quiet-zone QR container** (`padding >= 16px`, dark `#0F172A` modules rendered from `qr_payload`) so phone scanners read reliably even if surrounding UI uses tinted backgrounds.
    - Primary action: **Download PDF Ticket** (`GET /my-tickets/:id/download` blob download). `SUSPENDED` / `CANCELLED` tickets dim the QR area and overlay a clear status banner so attendees do not attempt gate entry unknowingly.
 8. **Ticket Verification Interface (`FR-12`, `DEC-15`):**
    - Located at `/organizer/verify-tickets` (mobile/tablet-first):
@@ -428,7 +428,7 @@ Routes explicitly defined in **Phase 1 v4.0 §10** are cited verbatim. Sub-views
 ### 11.1 Navigation Hierarchy Overview
 
 ```text
-DAFTECH SPA
+Crowdline SPA
 ├── Authentication (/auth/*)
 │   ├── Login
 │   └── Register (Customer | Organizer)
@@ -557,7 +557,7 @@ To avoid duplicating shared layouts while maintaining 100% functional coverage o
 
 ## 12. Design Consistency Rules for Future Stitch Screens
 
-Every screen generated in Google Stitch for DAFTECH **must** obey the following invariants:
+Every screen generated in Google Stitch for Crowdline **must** obey the following invariants:
 
 1. **Shared Token Adherence:** Use only the Section B color palette and Section C typography scale; never introduce arbitrary brand hues, gradients, or unapproved fonts.
 2. **Unified Component Anatomy:** All primary/secondary/danger buttons, form inputs, validation messages, cards, tables, pagination bars, and modals must share identical padding, border radius (`rounded-lg` for controls, `rounded-xl` for cards/containers, `rounded-full` for badges), and focus rings.
@@ -573,4 +573,4 @@ All Stitch screens must use realistic Ethiopian / Addis Ababa domain data matchi
 - **Venues & Locations:** *Millennium Hall (Addis Ababa)*, *Ethiopian Skylight Hotel*, *Addis Ababa Exhibition Center*, *Ghion Hotel Grounds*, *Science Museum Hall*.
 - **Currency & Pricing:** Always `ETB` (`ETB 1,500.00`, `ETB 3,000.00`, `ETB 500.00`, `ETB 45,000.00`), never `$`.
 - **Spec-Accurate Identifiers (`font-mono`):** Orders `ORD-2026-00412`, Payments `PAY-2026-9F2A`, Tickets `TKT-8F3A-92C1`, Request IDs `req-7c1e9b0a`.
-- **Sample Organizations & Actors:** *Abebe Events PLC*, *Selamawit Tadesse* (Customer), *Dawit Mekonnen* (Organizer), *Zerabruk Assefa* (Admin), emails `@daftech-events.et` / `@example.et`.
+- **Sample Organizations & Actors:** *Abebe Events PLC*, *Selamawit Tadesse* (Customer), *Dawit Mekonnen* (Organizer), *Zerabruk Assefa* (Admin), emails `@crowdline-events.et` / `@example.et`.

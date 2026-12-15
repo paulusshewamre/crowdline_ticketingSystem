@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 func TestReservationRepository_PostgreSQL(t *testing.T) {
@@ -28,7 +28,7 @@ func TestReservationRepository_PostgreSQL(t *testing.T) {
 	customerID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO users (id, full_name, email, password_hash, role, is_active)
-		 VALUES (?, 'Customer One', 'cust-res@daftech.et', 'hash', 'CUSTOMER', TRUE)`,
+		 VALUES (?, 'Customer One', 'cust-res@crowdline.et', 'hash', 'CUSTOMER', TRUE)`,
 		customerID,
 	).Error)
 

@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/models"
 )
 
 // UserResponse is the public/authenticated representation of a user (§15.1).

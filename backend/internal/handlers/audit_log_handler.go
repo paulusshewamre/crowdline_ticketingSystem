@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/dto"
 )
 
 // AuditLogService defines read-only administrative audit log queries (FR-18, DEC-32).

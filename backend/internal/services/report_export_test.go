@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/xuri/excelize/v2"
 
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/dto"
 )
 
 func TestSanitizeSpreadsheetCellValue(t *testing.T) {
@@ -102,7 +102,7 @@ func TestReportExportFilenameSanitized(t *testing.T) {
 	t.Parallel()
 	ts := time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)
 
-	require.Equal(t, "daftech-ticket-sales-2026-12-11.pdf", ReportExportFilename(dto.ReportTypeTicketSales, dto.ReportFormatPDF, ts))
-	require.Equal(t, "daftech-commissions-2026-12-11.xlsx", ReportExportFilename(dto.ReportTypeCommissions, dto.ReportFormatXLSX, ts))
-	require.Equal(t, "daftech-report-2026-12-11.pdf", ReportExportFilename(dto.ReportType("../.."), dto.ReportFormatPDF, ts))
+	require.Equal(t, "crowdline-ticket-sales-2026-12-11.pdf", ReportExportFilename(dto.ReportTypeTicketSales, dto.ReportFormatPDF, ts))
+	require.Equal(t, "crowdline-commissions-2026-12-11.xlsx", ReportExportFilename(dto.ReportTypeCommissions, dto.ReportFormatXLSX, ts))
+	require.Equal(t, "crowdline-report-2026-12-11.pdf", ReportExportFilename(dto.ReportType("../.."), dto.ReportFormatPDF, ts))
 }

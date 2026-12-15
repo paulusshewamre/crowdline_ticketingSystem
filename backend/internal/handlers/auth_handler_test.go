@@ -14,12 +14,12 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/services"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/services"
+	"crowdline/backend/internal/utils"
 )
 
 // Compile-time check that *services.AuthService satisfies handlers.AuthService.
@@ -104,35 +104,35 @@ func TestNormalizeOriginValue(t *testing.T) {
 		wantOK bool
 	}{
 		{name: "standard http origin", input: "http://localhost:4200", want: "http://localhost:4200", wantOK: true},
-		{name: "standard https origin", input: "https://app.daftech.et", want: "https://app.daftech.et", wantOK: true},
-		{name: "hostname casing normalized", input: "HTTPS://App.DAFTech.ET", want: "https://app.daftech.et", wantOK: true},
-		{name: "trailing slash normalized", input: "https://app.daftech.et/", want: "https://app.daftech.et", wantOK: true},
+		{name: "standard https origin", input: "https://app.crowdline.et", want: "https://app.crowdline.et", wantOK: true},
+		{name: "hostname casing normalized", input: "HTTPS://App.Crowdline.ET", want: "https://app.crowdline.et", wantOK: true},
+		{name: "trailing slash normalized", input: "https://app.crowdline.et/", want: "https://app.crowdline.et", wantOK: true},
 		{name: "explicit default http port 80 stripped", input: "http://localhost:80", want: "http://localhost", wantOK: true},
-		{name: "explicit default https port 443 stripped", input: "https://app.daftech.et:443/", want: "https://app.daftech.et", wantOK: true},
+		{name: "explicit default https port 443 stripped", input: "https://app.crowdline.et:443/", want: "https://app.crowdline.et", wantOK: true},
 		{name: "leading zero default port 080 normalized", input: "http://localhost:080", want: "http://localhost", wantOK: true},
 		{name: "non-default http port preserved", input: "http://localhost:4201", want: "http://localhost:4201", wantOK: true},
-		{name: "non-default https port 8443 preserved", input: "https://app.daftech.et:8443", want: "https://app.daftech.et:8443", wantOK: true},
-		{name: "port 443 on http is non-default and preserved", input: "http://app.daftech.et:443", want: "http://app.daftech.et:443", wantOK: true},
-		{name: "port 80 on https is non-default and preserved", input: "https://app.daftech.et:80", want: "https://app.daftech.et:80", wantOK: true},
+		{name: "non-default https port 8443 preserved", input: "https://app.crowdline.et:8443", want: "https://app.crowdline.et:8443", wantOK: true},
+		{name: "port 443 on http is non-default and preserved", input: "http://app.crowdline.et:443", want: "http://app.crowdline.et:443", wantOK: true},
+		{name: "port 80 on https is non-default and preserved", input: "https://app.crowdline.et:80", want: "https://app.crowdline.et:80", wantOK: true},
 		{name: "ipv6 non-default port", input: "http://[::1]:4200", want: "http://[::1]:4200", wantOK: true},
 		{name: "ipv6 default https port stripped", input: "https://[::1]:443", want: "https://[::1]", wantOK: true},
 		{name: "empty string rejected", input: "   ", wantOK: false},
 		{name: "wildcard rejected", input: "*", wantOK: false},
 		{name: "null origin rejected", input: "null", wantOK: false},
-		{name: "invalid scheme ftp rejected", input: "ftp://app.daftech.et", wantOK: false},
+		{name: "invalid scheme ftp rejected", input: "ftp://app.crowdline.et", wantOK: false},
 		{name: "invalid scheme javascript rejected", input: "javascript:alert(1)", wantOK: false},
 		{name: "missing host rejected", input: "https://", wantOK: false},
-		{name: "path other than root rejected", input: "https://app.daftech.et/api", wantOK: false},
-		{name: "query string rejected", input: "https://app.daftech.et?foo=bar", wantOK: false},
-		{name: "bare question mark rejected", input: "https://app.daftech.et?", wantOK: false},
-		{name: "fragment rejected", input: "https://app.daftech.et#section", wantOK: false},
-		{name: "bare hash rejected", input: "https://app.daftech.et#", wantOK: false},
-		{name: "userinfo rejected", input: "https://user:pass@app.daftech.et", wantOK: false},
-		{name: "empty userinfo rejected", input: "https://@app.daftech.et", wantOK: false},
-		{name: "trailing colon rejected", input: "https://app.daftech.et:", wantOK: false},
-		{name: "non-numeric port rejected", input: "https://app.daftech.et:abc", wantOK: false},
-		{name: "out of range port rejected", input: "https://app.daftech.et:70000", wantOK: false},
-		{name: "zero port rejected", input: "https://app.daftech.et:0", wantOK: false},
+		{name: "path other than root rejected", input: "https://app.crowdline.et/api", wantOK: false},
+		{name: "query string rejected", input: "https://app.crowdline.et?foo=bar", wantOK: false},
+		{name: "bare question mark rejected", input: "https://app.crowdline.et?", wantOK: false},
+		{name: "fragment rejected", input: "https://app.crowdline.et#section", wantOK: false},
+		{name: "bare hash rejected", input: "https://app.crowdline.et#", wantOK: false},
+		{name: "userinfo rejected", input: "https://user:pass@app.crowdline.et", wantOK: false},
+		{name: "empty userinfo rejected", input: "https://@app.crowdline.et", wantOK: false},
+		{name: "trailing colon rejected", input: "https://app.crowdline.et:", wantOK: false},
+		{name: "non-numeric port rejected", input: "https://app.crowdline.et:abc", wantOK: false},
+		{name: "out of range port rejected", input: "https://app.crowdline.et:70000", wantOK: false},
+		{name: "zero port rejected", input: "https://app.crowdline.et:0", wantOK: false},
 		{name: "malformed URL rejected", input: "://bad", wantOK: false},
 	}
 
@@ -245,13 +245,13 @@ func TestAuthHandlerLogin(t *testing.T) {
 					RawRefreshToken: rawRefresh,
 				}, nil
 			},
-		}, true, ttl, []string{"https://app.daftech.et"})
+		}, true, ttl, []string{"https://app.crowdline.et"})
 
 		r := gin.New()
 		r.POST("/api/v1/auth/login", h.Login)
 
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{
-			"email":"customer@daftech.et",
+			"email":"customer@crowdline.et",
 			"password":"StrongPassword123!"
 		}`))
 		req.Header.Set("Content-Type", "application/json")
@@ -287,7 +287,7 @@ func TestAuthHandlerLogin(t *testing.T) {
 		r.POST("/api/v1/auth/login", h.Login)
 
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{
-			"email":"customer@daftech.et",
+			"email":"customer@crowdline.et",
 			"password":"WrongPassword!"
 		}`))
 		req.Header.Set("Content-Type", "application/json")
@@ -615,7 +615,7 @@ func TestAuthHandlerCSRFOriginValidation(t *testing.T) {
 
 	allowedOrigins := []string{
 		"HTTP://Localhost:4200/",
-		"https://app.daftech.et:443",
+		"https://app.crowdline.et:443",
 	}
 
 	cases := []struct {
@@ -626,11 +626,11 @@ func TestAuthHandlerCSRFOriginValidation(t *testing.T) {
 		wantEndpoint string
 	}{
 		{name: "allowed Origin matches normalized allowlist", origin: "http://localhost:4200", wantAllowed: true},
-		{name: "allowed https Origin with explicit default port 443", origin: "https://APP.DAFTECH.ET:443", wantAllowed: true},
+		{name: "allowed https Origin with explicit default port 443", origin: "https://APP.CROWDLINE.ET:443", wantAllowed: true},
 		{name: "disallowed Origin host rejected", origin: "https://evil.example.com", wantAllowed: false},
 		{name: "disallowed Origin different port rejected", origin: "http://localhost:4201", wantAllowed: false},
 		{name: "missing Origin and Referer rejected", wantAllowed: false},
-		{name: "allowed Referer used when Origin is absent", referer: "https://app.daftech.et/events/123?tab=tickets", wantAllowed: true},
+		{name: "allowed Referer used when Origin is absent", referer: "https://app.crowdline.et/events/123?tab=tickets", wantAllowed: true},
 		{name: "disallowed Referer rejected when Origin is absent", referer: "https://evil.example.com/phish", wantAllowed: false},
 		{name: "malformed Referer rejected when Origin is absent", referer: "not-a-valid-url", wantAllowed: false},
 		{name: "invalid Origin does NOT fall back to allowed Referer", origin: "https://evil.example.com", referer: "http://localhost:4200/auth/refresh", wantAllowed: false},
@@ -732,7 +732,7 @@ func TestAuthHandlerGetMeAndUpdateMe(t *testing.T) {
 		h := NewAuthHandler(&stubAuthService{
 			getMeFn: func(_ context.Context, id uuid.UUID) (dto.UserResponse, error) {
 				gotID = id
-				return dto.UserResponse{ID: id, Email: "me@daftech.et", Role: models.RoleCustomer, IsActive: true}, nil
+				return dto.UserResponse{ID: id, Email: "me@crowdline.et", Role: models.RoleCustomer, IsActive: true}, nil
 			},
 		}, false, 7*24*time.Hour, nil)
 

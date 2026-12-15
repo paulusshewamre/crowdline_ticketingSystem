@@ -6,9 +6,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 // RequireApprovedOrganizer enforces BR-01 by verifying that the authenticated ORGANIZER

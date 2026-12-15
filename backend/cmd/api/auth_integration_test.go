@@ -17,11 +17,11 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/handlers"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/handlers"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/utils"
 )
 
 func validateSafeTestDSN(rawDSN string) (string, error) {
@@ -47,8 +47,8 @@ func validateSafeTestDSN(rawDSN string) (string, error) {
 	}
 
 	dbName := strings.TrimPrefix(parsedURL.Path, "/")
-	if dbName != "daftech_isolated_test" {
-		return "", fmt.Errorf("TEST_DATABASE_URL database must be daftech_isolated_test, got %q", dbName)
+	if dbName != "crowdline_isolated_test" {
+		return "", fmt.Errorf("TEST_DATABASE_URL database must be crowdline_isolated_test, got %q", dbName)
 	}
 
 	return parsedURL.String(), nil
@@ -248,8 +248,8 @@ func TestAuthAndAdminUsersEndToEndIntegration(t *testing.T) {
 	}
 
 	runSuffix := fmt.Sprintf("%d", time.Now().UnixNano())
-	custEmail := "birtukan-" + runSuffix + "@daftech.et"
-	adminEmail := "admin-" + runSuffix + "@daftech.et"
+	custEmail := "birtukan-" + runSuffix + "@crowdline.et"
+	adminEmail := "admin-" + runSuffix + "@crowdline.et"
 
 	// 1. Register CUSTOMER succeeds (201) and excludes password_hash
 	regCust := doJSON(http.MethodPost, "/api/v1/auth/register", map[string]any{
@@ -269,7 +269,7 @@ func TestAuthAndAdminUsersEndToEndIntegration(t *testing.T) {
 	// 2. Register ADMIN is rejected (403)
 	regAdmin := doJSON(http.MethodPost, "/api/v1/auth/register", map[string]any{
 		"full_name": "Fake Admin",
-		"email":     "fake-admin-" + runSuffix + "@daftech.et",
+		"email":     "fake-admin-" + runSuffix + "@crowdline.et",
 		"password":  "SecurePass123!",
 		"role":      "ADMIN",
 	}, "", nil, "")

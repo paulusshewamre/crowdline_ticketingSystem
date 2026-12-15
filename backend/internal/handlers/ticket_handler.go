@@ -9,10 +9,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/middleware"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/middleware"
+	"crowdline/backend/internal/models"
 )
 
 // TicketService defines customer ticket wallet, PDF pass download, and entrance QR check-in operations (FR-12, DEC-07, DEC-15).

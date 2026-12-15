@@ -6,7 +6,7 @@ import { OrganizerContextService } from '../services/organizer-context.service';
 import { getDefaultRouteForRole } from './auth.guard';
 
 /**
- * Enforces DAFTECH BR-01 / DEC-18: organizers must hold authoritative
+ * Enforces Crowdline BR-01 / DEC-18: organizers must hold authoritative
  * `approval_status === 'APPROVED'` from the backend before accessing event
  * creation/editing, sales, ticket verification, or organizer reports.
  */

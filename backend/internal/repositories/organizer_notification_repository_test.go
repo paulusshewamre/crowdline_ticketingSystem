@@ -12,9 +12,9 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
 )
 
 func openPhase4RepoTestDB(t *testing.T) *gorm.DB {
@@ -22,7 +22,7 @@ func openPhase4RepoTestDB(t *testing.T) *gorm.DB {
 
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
-		dsn = "postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
+		dsn = "postgres://crowdline_test:crowdline_test_local@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable"
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
@@ -95,7 +95,7 @@ func TestPhase4PostgresRepositories(t *testing.T) {
 	}
 	adminUser := &models.User{
 		FullName:     "Admin Reviewer " + suffix,
-		Email:        "admin-" + suffix + "@daftech.et",
+		Email:        "admin-" + suffix + "@crowdline.et",
 		PasswordHash: "$2a$10$7EqJtq98hPqEX7fNZaFWoO5l9r6h9x8x8x8x8x8x8x8x8x8x8x8x8",
 		Role:         models.RoleAdmin,
 		IsActive:     true,

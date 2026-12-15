@@ -11,10 +11,10 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 type stubTxKey struct{}
@@ -231,8 +231,8 @@ func TestSeedAdminIdempotentAndRoleSafe(t *testing.T) {
 	users := &stubUsers{store: store}
 	audits := &stubAudits{store: store}
 	cfg := seedConfig{
-		FullName: "DAFTECH Admin",
-		Email:    "admin@daftech.et",
+		FullName: "CROWDLINE Admin",
+		Email:    "admin@crowdline.et",
 		Password: "SuperSecretAdminPassword123!",
 	}
 
@@ -255,7 +255,7 @@ func TestSeedAdminIdempotentAndRoleSafe(t *testing.T) {
 		t.Fatalf("expected 1 ADMIN_SEEDED audit entry, got %+v", store.audits)
 	}
 	var auditDetails map[string]string
-	if err := json.Unmarshal(store.audits[0].Details, &auditDetails); err != nil || auditDetails["email"] != "admin@daftech.et" {
+	if err := json.Unmarshal(store.audits[0].Details, &auditDetails); err != nil || auditDetails["email"] != "admin@crowdline.et" {
 		t.Fatalf("unexpected audit details: %s err=%v", store.audits[0].Details, err)
 	}
 
@@ -273,8 +273,8 @@ func TestSeedAdminIdempotentAndRoleSafe(t *testing.T) {
 
 	// Existing CUSTOMER or ORGANIZER must never be escalated to ADMIN
 	for _, nonAdmin := range []models.User{
-		{ID: uuid.New(), Email: "customer@daftech.et", Role: models.RoleCustomer, IsActive: true},
-		{ID: uuid.New(), Email: "organizer@daftech.et", Role: models.RoleOrganizer, IsActive: true},
+		{ID: uuid.New(), Email: "customer@crowdline.et", Role: models.RoleCustomer, IsActive: true},
+		{ID: uuid.New(), Email: "organizer@crowdline.et", Role: models.RoleOrganizer, IsActive: true},
 	} {
 		store.byEmail[nonAdmin.Email] = nonAdmin
 		_, _, err = seedAdmin(ctx, tx, users, audits, seedConfig{
@@ -291,21 +291,21 @@ func TestSeedAdminIdempotentAndRoleSafe(t *testing.T) {
 	}
 
 	// Existing inactive ADMIN must fail clearly without modifying status or writing audit
-	store.byEmail["inactive-admin@daftech.et"] = models.User{
+	store.byEmail["inactive-admin@crowdline.et"] = models.User{
 		ID:       uuid.New(),
-		Email:    "inactive-admin@daftech.et",
+		Email:    "inactive-admin@crowdline.et",
 		Role:     models.RoleAdmin,
 		IsActive: false,
 	}
 	_, _, err = seedAdmin(ctx, tx, users, audits, seedConfig{
 		FullName: "Inactive Admin",
-		Email:    "inactive-admin@daftech.et",
+		Email:    "inactive-admin@crowdline.et",
 		Password: "SuperSecretAdminPassword123!",
 	})
 	if err == nil || !strings.Contains(err.Error(), "deactivated") {
 		t.Fatalf("expected deactivated admin error, got %v", err)
 	}
-	if store.byEmail["inactive-admin@daftech.et"].IsActive {
+	if store.byEmail["inactive-admin@crowdline.et"].IsActive {
 		t.Fatal("deactivated admin must not be silently reactivated")
 	}
 }
@@ -323,13 +323,13 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 
 		_, _, err := seedAdmin(ctx, tx, users, audits, seedConfig{
 			FullName: "Rollback Admin",
-			Email:    "rollback-admin@daftech.et",
+			Email:    "rollback-admin@crowdline.et",
 			Password: "SuperSecretAdminPassword123!",
 		})
 		if err == nil {
 			t.Fatal("expected error when audit logging fails")
 		}
-		if _, exists := store.byEmail["rollback-admin@daftech.et"]; exists {
+		if _, exists := store.byEmail["rollback-admin@crowdline.et"]; exists {
 			t.Fatal("expected user creation rolled back when audit logging fails")
 		}
 		if len(store.audits) != 0 {
@@ -351,10 +351,10 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 				// Simulate another seed-admin instance committing right after GetByEmail returned ErrNotFound.
 				injectOnce.Do(func() {
 					store.mu.Lock()
-					store.byEmail["race-admin@daftech.et"] = models.User{
+					store.byEmail["race-admin@crowdline.et"] = models.User{
 						ID:           winnerID,
 						FullName:     "Concurrent Winner",
-						Email:        "race-admin@daftech.et",
+						Email:        "race-admin@crowdline.et",
 						PasswordHash: "winner-hash",
 						Role:         models.RoleAdmin,
 						IsActive:     true,
@@ -367,7 +367,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 
 		existing, created, err := seedAdmin(ctx, tx, users, audits, seedConfig{
 			FullName: "Concurrent Loser",
-			Email:    "race-admin@daftech.et",
+			Email:    "race-admin@crowdline.et",
 			Password: "SuperSecretAdminPassword123!",
 		})
 		if err != nil {
@@ -392,7 +392,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 				name: "concurrent CUSTOMER",
 				winner: models.User{
 					ID:       uuid.New(),
-					Email:    "race-nonadmin@daftech.et",
+					Email:    "race-nonadmin@crowdline.et",
 					Role:     models.RoleCustomer,
 					IsActive: true,
 				},
@@ -402,7 +402,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 				name: "concurrent inactive ADMIN",
 				winner: models.User{
 					ID:       uuid.New(),
-					Email:    "race-inactive@daftech.et",
+					Email:    "race-inactive@crowdline.et",
 					Role:     models.RoleAdmin,
 					IsActive: false,
 				},
@@ -450,7 +450,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 		audits := &stubAudits{store: store}
 		cfg := seedConfig{
 			FullName: "Parallel Admin",
-			Email:    "parallel-admin@daftech.et",
+			Email:    "parallel-admin@crowdline.et",
 			Password: "SuperSecretAdminPassword123!",
 		}
 
@@ -502,7 +502,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 		usersGetFail := &stubUsers{store: store, getErr: dbErr}
 		if _, _, err := seedAdmin(ctx, tx, usersGetFail, audits, seedConfig{
 			FullName: "Admin",
-			Email:    "err@daftech.et",
+			Email:    "err@crowdline.et",
 			Password: "SuperSecretAdminPassword123!",
 		}); !errors.Is(err, dbErr) {
 			t.Fatalf("expected GetByEmail error propagated, got %v", err)
@@ -511,7 +511,7 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 		usersCreateFail := &stubUsers{store: store, createErr: dbErr}
 		if _, _, err := seedAdmin(ctx, tx, usersCreateFail, audits, seedConfig{
 			FullName: "Admin",
-			Email:    "err@daftech.et",
+			Email:    "err@crowdline.et",
 			Password: "SuperSecretAdminPassword123!",
 		}); !errors.Is(err, dbErr) {
 			t.Fatalf("expected Create error propagated, got %v", err)
@@ -520,8 +520,8 @@ func TestSeedAdminConcurrencyAndRollback(t *testing.T) {
 }
 
 func TestLoadSeedConfigValidation(t *testing.T) {
-	t.Setenv("DATABASE_URL", "postgres://daftech_app:pass@localhost:5432/daftech_dev?sslmode=disable")
-	t.Setenv("SEED_ADMIN_EMAIL", "admin@daftech.et")
+	t.Setenv("DATABASE_URL", "postgres://crowdline_app:pass@localhost:5432/crowdline_dev?sslmode=disable")
+	t.Setenv("SEED_ADMIN_EMAIL", "admin@crowdline.et")
 	t.Setenv("SEED_ADMIN_PASSWORD", "StrongAdminPassword123!")
 	t.Setenv("SEED_ADMIN_FULL_NAME", "")
 
@@ -529,7 +529,7 @@ func TestLoadSeedConfigValidation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected valid default config, got %v", err)
 	}
-	if cfg.FullName != "DAFTECH System Admin" {
+	if cfg.FullName != "Crowdline System Admin" {
 		t.Fatalf("expected default full name, got %q", cfg.FullName)
 	}
 
@@ -549,10 +549,10 @@ func TestLoadSeedConfigValidation(t *testing.T) {
 
 	for _, tc := range invalidCases {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("DATABASE_URL", "postgres://daftech_app:pass@localhost:5432/daftech_dev?sslmode=disable")
-			t.Setenv("SEED_ADMIN_EMAIL", "admin@daftech.et")
+			t.Setenv("DATABASE_URL", "postgres://crowdline_app:pass@localhost:5432/crowdline_dev?sslmode=disable")
+			t.Setenv("SEED_ADMIN_EMAIL", "admin@crowdline.et")
 			t.Setenv("SEED_ADMIN_PASSWORD", "StrongAdminPassword123!")
-			t.Setenv("SEED_ADMIN_FULL_NAME", "DAFTECH Admin")
+			t.Setenv("SEED_ADMIN_FULL_NAME", "CROWDLINE Admin")
 			for k, v := range tc.env {
 				t.Setenv(k, v)
 			}

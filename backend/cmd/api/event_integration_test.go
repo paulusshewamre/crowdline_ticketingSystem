@@ -23,10 +23,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/utils"
 )
 
 func setupEventIntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTManager) {
@@ -42,7 +42,7 @@ func setupEventIntegrationEnv(t *testing.T) (*gin.Engine, *gorm.DB, *utils.JWTMa
 	require.NoError(t, err)
 	require.Equal(t, "127.0.0.1", parsed.Hostname())
 	require.Equal(t, "15432", parsed.Port())
-	require.Equal(t, "daftech_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
+	require.Equal(t, "crowdline_isolated_test", strings.TrimPrefix(parsed.Path, "/"))
 
 	db, err := database.Connect(context.Background(), parsed.String(), database.PoolConfig{
 		MaxOpenConns:           15,
@@ -123,10 +123,10 @@ func evIntSeedUserAndToken(t *testing.T, db *gorm.DB, jwtMgr *utils.JWTManager, 
 func TestPhase5EndToEndLifecycleAndConcurrency(t *testing.T) {
 	router, db, jwtMgr := setupEventIntegrationEnv(t)
 
-	adminID, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "admin-p5@daftech.et", models.RoleAdmin)
-	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "org-p5@daftech.et", models.RoleOrganizer)
-	_, otherOrgToken := evIntSeedUserAndToken(t, db, jwtMgr, "other-org-p5@daftech.et", models.RoleOrganizer)
-	customerID, _ := evIntSeedUserAndToken(t, db, jwtMgr, "cust-p5@daftech.et", models.RoleCustomer)
+	adminID, adminToken := evIntSeedUserAndToken(t, db, jwtMgr, "admin-p5@crowdline.et", models.RoleAdmin)
+	orgUserID, orgToken := evIntSeedUserAndToken(t, db, jwtMgr, "org-p5@crowdline.et", models.RoleOrganizer)
+	_, otherOrgToken := evIntSeedUserAndToken(t, db, jwtMgr, "other-org-p5@crowdline.et", models.RoleOrganizer)
+	customerID, _ := evIntSeedUserAndToken(t, db, jwtMgr, "cust-p5@crowdline.et", models.RoleCustomer)
 
 	// 1. BR-01: Organizer without APPROVED profile gets 403 on POST /api/v1/events
 	createEventBody := fmt.Sprintf(
@@ -144,7 +144,7 @@ func TestPhase5EndToEndLifecycleAndConcurrency(t *testing.T) {
 	orgProfileID := uuid.New()
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status, reviewed_by, reviewed_at)
-		 VALUES (?, ?, 'Addis Symphony PLC', 'symphony@daftech.et', '+251911334455', 'APPROVED', ?, NOW())`,
+		 VALUES (?, ?, 'Addis Symphony PLC', 'symphony@crowdline.et', '+251911334455', 'APPROVED', ?, NOW())`,
 		orgProfileID, orgUserID, adminID,
 	).Error)
 

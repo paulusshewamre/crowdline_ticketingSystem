@@ -11,9 +11,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
 )
 
 type failingRollbackTxManager struct{}
@@ -28,9 +28,9 @@ func TestEventMediaAdminAndPublicDiscovery(t *testing.T) {
 	svc, users, orgs, store := setupEventServiceFixture(t)
 
 	// Seed approved organizer + other organizer + admin
-	orgUser := &models.User{ID: uuid.New(), FullName: "Org One", Email: "org1@daftech.et", Role: models.RoleOrganizer, IsActive: true}
-	otherOrgUser := &models.User{ID: uuid.New(), FullName: "Org Two", Email: "org2@daftech.et", Role: models.RoleOrganizer, IsActive: true}
-	adminUser := &models.User{ID: uuid.New(), FullName: "Admin", Email: "admin@daftech.et", Role: models.RoleAdmin, IsActive: true}
+	orgUser := &models.User{ID: uuid.New(), FullName: "Org One", Email: "org1@crowdline.et", Role: models.RoleOrganizer, IsActive: true}
+	otherOrgUser := &models.User{ID: uuid.New(), FullName: "Org Two", Email: "org2@crowdline.et", Role: models.RoleOrganizer, IsActive: true}
+	adminUser := &models.User{ID: uuid.New(), FullName: "Admin", Email: "admin@crowdline.et", Role: models.RoleAdmin, IsActive: true}
 	require.NoError(t, users.Create(ctx, orgUser))
 	require.NoError(t, users.Create(ctx, otherOrgUser))
 	require.NoError(t, users.Create(ctx, adminUser))
@@ -234,7 +234,7 @@ func TestEventMediaAdminAndPublicDiscovery(t *testing.T) {
 	store.mu.RUnlock()
 
 	// 7. Customer cannot download private permit (403); owning organizer retains download access even if profile status changes
-	customerUser := &models.User{ID: uuid.New(), FullName: "Customer", Email: "cust@daftech.et", Role: models.RoleCustomer, IsActive: true}
+	customerUser := &models.User{ID: uuid.New(), FullName: "Customer", Email: "cust@crowdline.et", Role: models.RoleCustomer, IsActive: true}
 	require.NoError(t, users.Create(ctx, customerUser))
 	_, err = svc.DownloadEventDocument(ctx, customerUser.ID, models.RoleCustomer, created.ID, docResp.ID)
 	require.ErrorIs(t, err, domain.ErrForbidden)

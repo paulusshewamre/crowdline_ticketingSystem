@@ -1,12 +1,12 @@
 # Phase 1 Final Skills-Assisted Validation Report
-## DAFTech Event Ticketing Management System
+## Crowdline Event Ticketing Management System
 
-**Validated Final Baseline:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md) *(v4.0 — Frozen Authoritative Reference)*  
-**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
-**Final Decisions Register:** [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md)  
-**Requirements Coverage Matrix:** [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md)  
-**Authoritative SRS Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
-**Superseded Historical Review:** [phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md) *(initial-draft evaluation; retained for historical audit)*
+**Validated Final Baseline:** [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md) *(v4.0 — Frozen Authoritative Reference)*  
+**Issue Resolution Report:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)  
+**Final Decisions Register:** [phase-1-final-decisions.md](phase-1-final-decisions.md)  
+**Requirements Coverage Matrix:** [requirements-coverage-matrix.md](requirements-coverage-matrix.md)  
+**Authoritative SRS Reference:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf)  
+**Superseded Historical Review:** [phase-1-review-report.md](phase-1-review-report.md) *(initial-draft evaluation; retained for historical audit)*
 
 ---
 
@@ -26,42 +26,42 @@ Every skill below was read directly from its installed `SKILL.md` (and reference
 
 | Installed Skill | Path | Role in This Review |
 |---|---|---|
-| `architecture-patterns` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/architecture-patterns/SKILL.md) | Validated Clean/Layered boundaries (`Handler -> Service -> Repository`), inward dependency direction, and repository interface abstraction for unit testing without PostgreSQL. |
-| `golang-patterns` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/golang-patterns/SKILL.md) | Checked idiomatic Go interface acceptance (`Accept Interfaces, Return Structs`), error wrapping/sentinel mapping, `context.Context` propagation, and HTTP server graceful shutdown. |
-| `go-concurrency-patterns` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/go-concurrency-patterns/SKILL.md) | Audited reservation concurrency, `ReservationExpirySweeper` ticker/`context.Context`/`sync.WaitGroup` shutdown, and canonical lock acquisition hierarchy to prevent deadlocks and goroutine leaks. |
-| `golang-swagger` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/golang-swagger/SKILL.md) | Verified `swaggo/swag` + `gin-swagger` setup, Bearer JWT `@securityDefinitions`, and `ENABLE_SWAGGER` runtime gating. |
-| `angular-developer` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/angular-developer/SKILL.md) (+ `http-client.md`, `route-guards.md`) | Verified standalone components, functional `CanActivateFn` guards (`authGuard`, `roleGuard`, `approvedOrganizerGuard`), functional `HttpInterceptorFn` (`provideHttpClient(withInterceptors(...))`), Signals, lazy routes, `events` public feature separation, and `TestBed`/`RouterTestingHarness` testing. |
-| `postgresql-table-design` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/postgresql-table-design/SKILL.md) | Audited 18-table normalization, `UUID` PK opacity rationale, `TIMESTAMPTZ` / `NUMERIC` / `TEXT` types (eliminating `CHAR(3)`), `CHECK` & partial unique indexes, FK index coverage, and `enforce_event_capacity()` trigger concurrency. |
-| `api-design-principles` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/api-design-principles/SKILL.md) | Checked REST resource orientation, HTTP method semantics (`POST /payments/:id/verify` vs `GET /payments/:id`), pagination, `400` vs `422` status mapping, and delete/detail/refund endpoints. |
-| `auth-implementation-patterns` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/auth-implementation-patterns/SKILL.md) | Verified `bcrypt` hashing, short-lived in-memory JWTs (never `localStorage`), `HttpOnly; Secure; SameSite=Lax` refresh cookies with `family_id` rotation/reuse detection, `token_version` immediate deactivation, and RBAC enforcement. |
-| `golang-security` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/golang-security/SKILL.md) (+ `references/checklist.md`) | Audited `bcrypt` 72-byte limit, `jwt.WithValidMethods(["HS256"])` algorithm pinning, `http.Server` timeouts, `http.MaxBytesReader`, `hmac.Equal` constant-time checks, `v1` HMAC QR key rotation, `audit_logs` DB protection, and log secret redaction. |
-| `golang-testing` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/golang-testing/SKILL.md) | Verified table-driven tests (`t.Run`, `t.Parallel()`), in-memory repository adapters, `httptest`, real Postgres transaction tests, and `go test -race ./...` concurrency checks. |
-| `e2e-testing-patterns` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/e2e-testing-patterns/SKILL.md) | Verified Playwright/Cypress E2E testing strategy, `data-testid`/ARIA role selectors, and avoidance of fixed `sleep` waits. |
-| `test-driven-development` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/test-driven-development/SKILL.md) | Verified measurable acceptance criteria and mandatory full-suite regression gating before phase sign-off. |
-| `code-review-excellence` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/code-review-excellence/SKILL.md) | Guided systematic cross-document consistency, edge-case, and defect-resolution verification. |
-| `architecture-decision-records` | [SKILL.md](file:///home/blart/Documents/Daftech/.agents/skills/architecture-decision-records/SKILL.md) | Verified decision traceability (`DEC-01`–`DEC-33`) capturing context, decision, rationale, and classification. |
+| `architecture-patterns` | [SKILL.md](../../.agents/skills/architecture-patterns/SKILL.md) | Validated Clean/Layered boundaries (`Handler -> Service -> Repository`), inward dependency direction, and repository interface abstraction for unit testing without PostgreSQL. |
+| `golang-patterns` | [SKILL.md](../../.agents/skills/golang-patterns/SKILL.md) | Checked idiomatic Go interface acceptance (`Accept Interfaces, Return Structs`), error wrapping/sentinel mapping, `context.Context` propagation, and HTTP server graceful shutdown. |
+| `go-concurrency-patterns` | [SKILL.md](../../.agents/skills/go-concurrency-patterns/SKILL.md) | Audited reservation concurrency, `ReservationExpirySweeper` ticker/`context.Context`/`sync.WaitGroup` shutdown, and canonical lock acquisition hierarchy to prevent deadlocks and goroutine leaks. |
+| `golang-swagger` | [SKILL.md](../../.agents/skills/golang-swagger/SKILL.md) | Verified `swaggo/swag` + `gin-swagger` setup, Bearer JWT `@securityDefinitions`, and `ENABLE_SWAGGER` runtime gating. |
+| `angular-developer` | [SKILL.md](../../.agents/skills/angular-developer/SKILL.md) (+ `http-client.md`, `route-guards.md`) | Verified standalone components, functional `CanActivateFn` guards (`authGuard`, `roleGuard`, `approvedOrganizerGuard`), functional `HttpInterceptorFn` (`provideHttpClient(withInterceptors(...))`), Signals, lazy routes, `events` public feature separation, and `TestBed`/`RouterTestingHarness` testing. |
+| `postgresql-table-design` | [SKILL.md](../../.agents/skills/postgresql-table-design/SKILL.md) | Audited 18-table normalization, `UUID` PK opacity rationale, `TIMESTAMPTZ` / `NUMERIC` / `TEXT` types (eliminating `CHAR(3)`), `CHECK` & partial unique indexes, FK index coverage, and `enforce_event_capacity()` trigger concurrency. |
+| `api-design-principles` | [SKILL.md](../../.agents/skills/api-design-principles/SKILL.md) | Checked REST resource orientation, HTTP method semantics (`POST /payments/:id/verify` vs `GET /payments/:id`), pagination, `400` vs `422` status mapping, and delete/detail/refund endpoints. |
+| `auth-implementation-patterns` | [SKILL.md](../../.agents/skills/auth-implementation-patterns/SKILL.md) | Verified `bcrypt` hashing, short-lived in-memory JWTs (never `localStorage`), `HttpOnly; Secure; SameSite=Lax` refresh cookies with `family_id` rotation/reuse detection, `token_version` immediate deactivation, and RBAC enforcement. |
+| `golang-security` | [SKILL.md](../../.agents/skills/golang-security/SKILL.md) (+ `references/checklist.md`) | Audited `bcrypt` 72-byte limit, `jwt.WithValidMethods(["HS256"])` algorithm pinning, `http.Server` timeouts, `http.MaxBytesReader`, `hmac.Equal` constant-time checks, `v1` HMAC QR key rotation, `audit_logs` DB protection, and log secret redaction. |
+| `golang-testing` | [SKILL.md](../../.agents/skills/golang-testing/SKILL.md) | Verified table-driven tests (`t.Run`, `t.Parallel()`), in-memory repository adapters, `httptest`, real Postgres transaction tests, and `go test -race ./...` concurrency checks. |
+| `e2e-testing-patterns` | [SKILL.md](../../.agents/skills/e2e-testing-patterns/SKILL.md) | Verified Playwright/Cypress E2E testing strategy, `data-testid`/ARIA role selectors, and avoidance of fixed `sleep` waits. |
+| `test-driven-development` | [SKILL.md](../../.agents/skills/test-driven-development/SKILL.md) | Verified measurable acceptance criteria and mandatory full-suite regression gating before phase sign-off. |
+| `code-review-excellence` | [SKILL.md](../../.agents/skills/code-review-excellence/SKILL.md) | Guided systematic cross-document consistency, edge-case, and defect-resolution verification. |
+| `architecture-decision-records` | [SKILL.md](../../.agents/skills/architecture-decision-records/SKILL.md) | Verified decision traceability (`DEC-01`–`DEC-33`) capturing context, decision, rationale, and classification. |
 
-**Skill Availability Limitation:** No dedicated Business Analysis / Requirements Engineering skill is installed in `.agents/skills/`. Requirements completeness and business-rule fidelity were verified directly against all 8 pages of [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf) using systematic requirement-by-requirement traceability in [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md) alongside `code-review-excellence`, `api-design-principles`, and `test-driven-development`.
+**Skill Availability Limitation:** No dedicated Business Analysis / Requirements Engineering skill is installed in `.agents/skills/`. Requirements completeness and business-rule fidelity were verified directly against all 8 pages of [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf) using systematic requirement-by-requirement traceability in [requirements-coverage-matrix.md](requirements-coverage-matrix.md) alongside `code-review-excellence`, `api-design-principles`, and `test-driven-development`.
 
 ---
 
 ## 3. Documents Inspected
 
-1. [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf) — Authoritative original business & functional SRS (pages 1–8).
-2. [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md) — Authoritative frozen Phase 1 baseline (`v4.0`).
-3. [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md) — Decisions & assumptions register (`DEC-01`–`DEC-33`).
-4. [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md) — Final 10-issue + 10-area review and resolution matrix.
-5. [phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md) — Superseded initial-draft evaluation report.
-6. [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md) — 65-item SRS traceability matrix.
+1. [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf) — Authoritative original business & functional SRS (pages 1–8).
+2. [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md) — Authoritative frozen Phase 1 baseline (`v4.0`).
+3. [phase-1-final-decisions.md](phase-1-final-decisions.md) — Decisions & assumptions register (`DEC-01`–`DEC-33`).
+4. [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md) — Final 10-issue + 10-area review and resolution matrix.
+5. [phase-1-review-report.md](phase-1-review-report.md) — Superseded initial-draft evaluation report.
+6. [requirements-coverage-matrix.md](requirements-coverage-matrix.md) — 65-item SRS traceability matrix.
 
 ---
 
 ## 4. Phase 1 Freeze Summary (`v4.0`)
 
-All 4 critical issues (Issues 1–4), all 6 important technical issues (Issues 5–10), and all 10 verification areas (§5.1–§5.10) have been audited and resolved in [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md), [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md), and [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md):
+All 4 critical issues (Issues 1–4), all 6 important technical issues (Issues 5–10), and all 10 verification areas (§5.1–§5.10) have been audited and resolved in [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md), [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md), and [phase-1-final-decisions.md](phase-1-final-decisions.md):
 - **Critical 1 & 2:** `TX2` locks `events` and blocks fulfillment on non-`APPROVED` events (`orders.status = 'REFUND_REQUIRED'`); event reinstatement selectively restores only `SUSPENDED` tickets on `CONFIRMED` non-refunded orders.
 - **Critical 3 & 4:** `refresh_tokens` tracks `family_id`, `parent_token_id`, `used_at`, and `revoke_reason` for session-family reuse detection; `users.token_version` (`tv` claim) immediately invalidates active JWTs upon deactivation or password change.
-- **Issues 5–10:** Added `INITIATING` / `INITIATION_UNKNOWN` payment states, `POST /payments/:id/verify` + read-only `GET /payments/:id`, `READ COMMITTED` + `events`-first capacity locking + `enforce_event_capacity()` SQL + real Postgres concurrency test plan, historical-reference-safe category soft deactivation, `daftech_app` `INSERT`/`SELECT`-only grants + trigger on `audit_logs`, and `REFUND_REQUIRED -> REFUNDED` administrative resolution (`GET /admin/orders`, `POST /admin/orders/:id/resolve-refund`) with explicit 5-stage refund separation.
+- **Issues 5–10:** Added `INITIATING` / `INITIATION_UNKNOWN` payment states, `POST /payments/:id/verify` + read-only `GET /payments/:id`, `READ COMMITTED` + `events`-first capacity locking + `enforce_event_capacity()` SQL + real Postgres concurrency test plan, historical-reference-safe category soft deactivation, `crowdline_app` `INSERT`/`SELECT`-only grants + trigger on `audit_logs`, and `REFUND_REQUIRED -> REFUNDED` administrative resolution (`GET /admin/orders`, `POST /admin/orders/:id/resolve-refund`) with explicit 5-stage refund separation.
 - **Additional Verifications (§5.1–§5.10):** Added `currency` to `ticket_categories` and `commission_records`, `StorageService` compensating cleanup & 24h+ orphan sweep, supported version-selection criteria, and `v1` HMAC QR key-rotation support (`QR_HMAC_SECRETS`) distinguishing HMAC integrity from encryption/PKI.
 
 ---
@@ -70,7 +70,7 @@ All 4 critical issues (Issues 1–4), all 6 important technical issues (Issues 5
 
 | Verification Domain | Status | Evidence & Confirmation |
 |---|---|---|
-| **Original SRS Preservation** | **PASS** | All 65 tracked SRS requirements (`SRS-3.1`–`SRS-7.1`) are accounted for in [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md): 61 fully covered in spec, 4 SkyPay live-protocol items (`SRS-4.4.4`, `SRS-4.6.1`–`4.6.3`) covered architecturally behind `skypay.PaymentGateway` + `MockSkyPayGateway`. |
+| **Original SRS Preservation** | **PASS** | All 65 tracked SRS requirements (`SRS-3.1`–`SRS-7.1`) are accounted for in [requirements-coverage-matrix.md](requirements-coverage-matrix.md): 61 fully covered in spec, 4 SkyPay live-protocol items (`SRS-4.4.4`, `SRS-4.6.1`–`4.6.3`) covered architecturally behind `skypay.PaymentGateway` + `MockSkyPayGateway`. |
 | **Tech Stack Consistency** | **PASS** | Golang + Angular + PostgreSQL locked across overview, architecture, directory tree, version-selection criteria, schema, API, and tests. No ASP.NET Core, C#, or Entity Framework implementation recommendations remain. |
 | **Architecture & Concurrency** | **PASS** | Modular monolith (`Angular -> Gin/GORM -> PostgreSQL`), `TransactionManager`, repository interfaces, canonical lock hierarchy (`events -> orders -> payments -> reservations -> ticket_categories ASC`), `SKIP LOCKED` sweeper, `StorageService` compensation, and graceful shutdown verified. |
 | **PostgreSQL Schema & ER** | **PASS** | 18-table schema, `UUID` PKs, `TIMESTAMPTZ`, `NUMERIC`, regex-checked `TEXT` currency across categories/orders/payments/commissions, partial unique indexes, FK/query indexes, `ON DELETE RESTRICT` financial integrity, `audit_logs` DB protection, and `enforce_event_capacity()` verified. |
@@ -94,9 +94,9 @@ All 4 critical issues (Issues 1–4), all 6 important technical issues (Issues 5
 
 ## 7. Files Updated & Audit Confirmation
 
-- **Created:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](file:///home/blart/Documents/Daftech/docs/phase1/PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)
-- **Updated:** [phase-1-requirements-and-architecture-final.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-requirements-and-architecture-final.md) (`v4.0 Frozen`)
-- **Updated:** [phase-1-final-decisions.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-decisions.md) (`DEC-01`–`DEC-33`)
-- **Updated:** [requirements-coverage-matrix.md](file:///home/blart/Documents/Daftech/docs/phase1/requirements-coverage-matrix.md)
-- **Updated:** [phase-1-final-validation.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-final-validation.md)
-- **Preserved Unmodified:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](file:///home/blart/Documents/Daftech/docs/phase1/DAFTech_Event_Ticketing_System_Internship_SRS.pdf) and [phase-1-review-report.md](file:///home/blart/Documents/Daftech/docs/phase1/phase-1-review-report.md); zero Phase 2 implementation or application code was created.
+- **Created:** [PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md](PHASE1_FINAL_REVIEW_AND_ISSUE_RESOLUTION.md)
+- **Updated:** [phase-1-requirements-and-architecture-final.md](phase-1-requirements-and-architecture-final.md) (`v4.0 Frozen`)
+- **Updated:** [phase-1-final-decisions.md](phase-1-final-decisions.md) (`DEC-01`–`DEC-33`)
+- **Updated:** [requirements-coverage-matrix.md](requirements-coverage-matrix.md)
+- **Updated:** [phase-1-final-validation.md](phase-1-final-validation.md)
+- **Preserved Unmodified:** [DAFTech_Event_Ticketing_System_Internship_SRS.pdf](DAFTech_Event_Ticketing_System_Internship_SRS.pdf) and [phase-1-review-report.md](phase-1-review-report.md); zero Phase 2 implementation or application code was created.

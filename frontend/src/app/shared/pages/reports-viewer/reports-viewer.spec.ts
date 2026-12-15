@@ -52,7 +52,7 @@ describe('ReportsViewerPage', () => {
   const downloadReport = vi.fn().mockReturnValue(
     of({
       blob: new Blob(['xlsx'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
-      filename: 'daftech-organizers-2026-12-11.xlsx',
+      filename: 'crowdline-organizers-2026-12-11.xlsx',
       contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     }),
   );

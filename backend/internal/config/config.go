@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/dto"
 	"github.com/caarlos0/env/v11"
 )
 

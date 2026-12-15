@@ -38,7 +38,7 @@ describe('Route Guards & URL Boundary Checks', () => {
     return {
       id: `44444444-4444-4444-4444-${role.padEnd(12, '0').slice(0, 12)}`,
       full_name: `Test ${role}`,
-      email: `${role.toLowerCase()}@daftech.et`,
+      email: `${role.toLowerCase()}@crowdline.et`,
       phone: null,
       role,
       is_active: true,
@@ -101,20 +101,20 @@ describe('Route Guards & URL Boundary Checks', () => {
 
     expect(
       isApiRequest(
-        'https://api.daftech.et/api/v1/events',
-        'https://api.daftech.et/api/v1',
+        'https://api.crowdline.et/api/v1/events',
+        'https://api.crowdline.et/api/v1',
       ),
     ).toBe(true);
     expect(
       isApiRequest(
-        'https://api.daftech.et/api/v10/events',
-        'https://api.daftech.et/api/v1',
+        'https://api.crowdline.et/api/v10/events',
+        'https://api.crowdline.et/api/v1',
       ),
     ).toBe(false);
     expect(
       isApiRequest(
-        'https://api.daftech.et.attacker.com/api/v1/events',
-        'https://api.daftech.et/api/v1',
+        'https://api.crowdline.et.attacker.com/api/v1/events',
+        'https://api.crowdline.et/api/v1',
       ),
     ).toBe(false);
   });
@@ -213,7 +213,7 @@ describe('Real Application Route Configuration (app.routes.ts)', () => {
     return {
       id: `55555555-5555-5555-5555-${role.padEnd(12, '0').slice(0, 12)}`,
       full_name: `AppRoute ${role}`,
-      email: `${role.toLowerCase()}@daftech.et`,
+      email: `${role.toLowerCase()}@crowdline.et`,
       phone: null,
       role,
       is_active: true,

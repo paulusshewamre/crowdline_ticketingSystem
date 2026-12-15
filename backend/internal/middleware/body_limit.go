@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"daftech/backend/internal/dto"
+	"crowdline/backend/internal/dto"
 )
 
 // DefaultMaxRequestBodyBytes caps incoming HTTP request bodies at 12 MiB at

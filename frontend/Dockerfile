@@ -19,7 +19,7 @@ RUN sed -i 's|^user  nginx;|# non-root runtime|' /etc/nginx/nginx.conf && \
     chown nginx:nginx /tmp/nginx.pid
 
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder --chown=nginx:nginx /app/dist/daftech-frontend/browser /usr/share/nginx/html
+COPY --from=builder --chown=nginx:nginx /app/dist/crowdline-frontend/browser /usr/share/nginx/html
 
 USER nginx
 

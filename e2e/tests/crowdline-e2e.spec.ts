@@ -1,8 +1,8 @@
 import { expect, Page, test } from '@playwright/test';
 
-const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@daftech.et';
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@crowdline.et';
 const ADMIN_PASSWORD =
-  process.env.E2E_ADMIN_PASSWORD ?? 'DaftechAdmin#2026!';
+  process.env.E2E_ADMIN_PASSWORD ?? 'CrowdlineAdmin#2026!';
 
 const MINIMAL_PDF_BUFFER = Buffer.from(
   '%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n',
@@ -41,17 +41,17 @@ async function dismissToasts(page: Page): Promise<void> {
   }
 }
 
-test.describe('DAFTECH Full-Stack User Journeys', () => {
+test.describe('Crowdline Full-Stack User Journeys', () => {
   test('enforces route auth guards and completes organizer -> admin -> customer -> check-in -> reports lifecycle', async ({
     browser,
     page,
   }) => {
     const suffix = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const orgEmail = `e2e-org-${suffix}@daftech.et`;
+    const orgEmail = `e2e-org-${suffix}@crowdline.et`;
     const orgPassword = 'OrgPass#2026!';
     const orgName = `Addis Culture Events ${suffix}`;
 
-    const custEmail = `e2e-cust-${suffix}@daftech.et`;
+    const custEmail = `e2e-cust-${suffix}@crowdline.et`;
     const custPassword = 'CustPass#2026!';
 
     const eventName = `Addis Jazz Night ${suffix}`;
@@ -97,7 +97,7 @@ test.describe('DAFTECH Full-Stack User Journeys', () => {
     await orgPage.locator('#org-name').fill(orgName);
     await orgPage.locator('#org-type').fill('PLC');
     await orgPage.locator('#reg-number').fill(`ET-AA-CR-${suffix}`);
-    await orgPage.locator('#contact-email').fill(`contact-${suffix}@daftech.et`);
+    await orgPage.locator('#contact-email').fill(`contact-${suffix}@crowdline.et`);
     await orgPage.locator('#contact-phone').fill('+251911556677');
     await orgPage
       .locator('#business-address')

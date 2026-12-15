@@ -9,7 +9,7 @@ import {
 
 export type ThemeMode = 'light' | 'dark';
 
-export const THEME_STORAGE_KEY = 'daftech-theme';
+export const THEME_STORAGE_KEY = 'crowdline-theme';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {

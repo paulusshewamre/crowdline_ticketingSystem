@@ -10,8 +10,8 @@ import (
 	"github.com/go-pdf/fpdf"
 	"github.com/skip2/go-qrcode"
 
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
 )
 
 var unicodeFontCandidates = []string{
@@ -74,7 +74,7 @@ func RenderTicketPassPDF(rec *repositories.TicketSummaryRecord) ([]byte, error) 
 	pdf.SetTextColor(255, 255, 255)
 	pdf.SetFont(fontFamily, "", 15)
 	pdf.SetXY(24, 24)
-	pdf.CellFormat(160, 8, "DAFTECH ELECTRONIC TICKET PASS", "", 1, "L", false, 0, "")
+	pdf.CellFormat(160, 8, "CROWDLINE ELECTRONIC TICKET PASS", "", 1, "L", false, 0, "")
 
 	pdf.SetFont(fontFamily, "", 10)
 	pdf.SetXY(24, 33)

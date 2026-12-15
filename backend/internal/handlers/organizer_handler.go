@@ -15,10 +15,10 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 
-	"daftech/backend/internal/domain"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/integrations/storage"
-	"daftech/backend/internal/middleware"
+	"crowdline/backend/internal/domain"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/integrations/storage"
+	"crowdline/backend/internal/middleware"
 )
 
 // OrganizerService defines the organizer onboarding, document, and admin review operations required by OrganizerHandler.

@@ -21,11 +21,11 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/dto"
-	"daftech/backend/internal/models"
-	"daftech/backend/internal/repositories"
-	"daftech/backend/internal/utils"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/dto"
+	"crowdline/backend/internal/models"
+	"crowdline/backend/internal/repositories"
+	"crowdline/backend/internal/utils"
 )
 
 func createDisposableIntegrationDB(t *testing.T) *gorm.DB {
@@ -33,7 +33,7 @@ func createDisposableIntegrationDB(t *testing.T) *gorm.DB {
 
 	baseDSN := os.Getenv("TEST_DATABASE_URL")
 	if baseDSN == "" {
-		baseDSN = "postgres://daftech_test:daftech_test_local@127.0.0.1:15432/daftech_isolated_test?sslmode=disable"
+		baseDSN = "postgres://crowdline_test:crowdline_test_local@127.0.0.1:15432/crowdline_isolated_test?sslmode=disable"
 	}
 
 	parsedDSN, err := url.Parse(baseDSN)
@@ -68,7 +68,7 @@ func createDisposableIntegrationDB(t *testing.T) *gorm.DB {
 		t.Skipf("PostgreSQL test database unavailable (%v); skipping Phase 4 HTTP integration test", err)
 	}
 
-	disposableDBName := "daftech_p4_it_" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]
+	disposableDBName := "crowdline_p4_it_" + strings.ReplaceAll(uuid.NewString(), "-", "")[:16]
 	if err := adminDB.Exec(fmt.Sprintf(`CREATE DATABASE "%s"`, disposableDBName)).Error; err != nil {
 		sqlAdmin, _ := adminDB.DB()
 		if sqlAdmin != nil {
@@ -177,7 +177,7 @@ func TestPhase4OrganizerApprovalAndNotificationsHTTPFlow(t *testing.T) {
 	}
 	adminUser := &models.User{
 		FullName:     "Admin Zerabruk " + suffix,
-		Email:        "admin-" + suffix + "@daftech.et",
+		Email:        "admin-" + suffix + "@crowdline.et",
 		PasswordHash: "$2a$10$7EqJtq98hPqEX7fNZaFWoO5l9r6h9x8x8x8x8x8x8x8x8x8x8x8x8",
 		Role:         models.RoleAdmin,
 		IsActive:     true,

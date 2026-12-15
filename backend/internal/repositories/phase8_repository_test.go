@@ -12,8 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"daftech/backend/internal/database"
-	"daftech/backend/internal/models"
+	"crowdline/backend/internal/database"
+	"crowdline/backend/internal/models"
 )
 
 func TestPhase8Repositories_PostgreSQL(t *testing.T) {
@@ -58,9 +58,9 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 		email string
 		role  models.UserRole
 	}{
-		{userA, "p8-orga-" + userA.String()[:8] + "@daftech.et", models.RoleOrganizer},
-		{userB, "p8-orgb-" + userB.String()[:8] + "@daftech.et", models.RoleOrganizer},
-		{custID, "p8-cust-" + custID.String()[:8] + "@daftech.et", models.RoleCustomer},
+		{userA, "p8-orga-" + userA.String()[:8] + "@crowdline.et", models.RoleOrganizer},
+		{userB, "p8-orgb-" + userB.String()[:8] + "@crowdline.et", models.RoleOrganizer},
+		{custID, "p8-cust-" + custID.String()[:8] + "@crowdline.et", models.RoleCustomer},
 	} {
 		require.NoError(t, db.Exec(
 			`INSERT INTO users (id, full_name, email, password_hash, role, is_active, token_version)
@@ -71,8 +71,8 @@ func TestPhase8Repositories_PostgreSQL(t *testing.T) {
 
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Abebe Events PLC', 'a@daftech.et', '+251911000011', 'APPROVED'),
-		        (?, ?, 'Zema Events PLC', 'b@daftech.et', '+251911000022', 'PENDING')`,
+		 VALUES (?, ?, 'Abebe Events PLC', 'a@crowdline.et', '+251911000011', 'APPROVED'),
+		        (?, ?, 'Zema Events PLC', 'b@crowdline.et', '+251911000022', 'PENDING')`,
 		orgA, userA, orgB, userB,
 	).Error)
 
@@ -338,12 +338,12 @@ func TestCommissionLockRuleTargetConcurrency_PostgreSQL(t *testing.T) {
 		`INSERT INTO users (id, full_name, email, password_hash, role, is_active)
 		 VALUES (?, 'Lock Org', ?, 'hash', 'ORGANIZER', TRUE),
 		        (?, 'Lock Admin', ?, 'hash', 'ADMIN', TRUE)`,
-		userID, "lock-org-"+userID.String()[:8]+"@daftech.et",
-		adminID, "lock-admin-"+adminID.String()[:8]+"@daftech.et",
+		userID, "lock-org-"+userID.String()[:8]+"@crowdline.et",
+		adminID, "lock-admin-"+adminID.String()[:8]+"@crowdline.et",
 	).Error)
 	require.NoError(t, db.Exec(
 		`INSERT INTO organizer_profiles (id, user_id, organization_name, contact_email, contact_phone, approval_status)
-		 VALUES (?, ?, 'Lock Org PLC', 'lock@daftech.et', '+251911000010', 'APPROVED')`,
+		 VALUES (?, ?, 'Lock Org PLC', 'lock@crowdline.et', '+251911000010', 'APPROVED')`,
 		orgID, userID,
 	).Error)
 
