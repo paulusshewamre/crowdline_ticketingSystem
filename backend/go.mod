@@ -3,6 +3,12 @@ module crowdline/backend
 go 1.26.11
 
 require (
+	github.com/aws/aws-sdk-go-v2 v1.51.0
+	github.com/aws/aws-sdk-go-v2/config v1.34.1
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.1
+	github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager v0.6.8
+	github.com/aws/aws-sdk-go-v2/service/s3 v1.119.1
+	github.com/aws/smithy-go v1.31.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-pdf/fpdf v0.9.0
@@ -26,6 +32,19 @@ require (
 	github.com/KyleBanks/depth v1.2.1 // indirect
 	github.com/PuerkitoBio/purell v1.1.1 // indirect
 	github.com/PuerkitoBio/urlesc v0.0.0-20170810143723-de5bf2ad4578 // indirect
+	github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream v1.8.0 // indirect
+	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.15 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.18 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.18 // indirect
+	github.com/aws/aws-sdk-go-v2/internal/v4a v1.5.18 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding v1.13.30 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/checksum v1.11.19 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.18 // indirect
+	github.com/aws/aws-sdk-go-v2/service/internal/s3shared v1.21.0 // indirect
+	github.com/aws/aws-sdk-go-v2/service/signin v1.16.1 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sso v1.41.1 // indirect
+	github.com/aws/aws-sdk-go-v2/service/ssooidc v1.46.1 // indirect
+	github.com/aws/aws-sdk-go-v2/service/sts v1.57.1 // indirect
 	github.com/bytedance/gopkg v0.1.3 // indirect
 	github.com/bytedance/sonic v1.15.0 // indirect
 	github.com/bytedance/sonic/loader v0.5.0 // indirect

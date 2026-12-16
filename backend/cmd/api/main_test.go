@@ -147,3 +147,44 @@ func TestRouterEnforcesDefaultMaxRequestBodySize(t *testing.T) {
 		t.Fatalf("expected status 413 for oversized body, got %d", rec.Code)
 	}
 }
+
+func TestRouterInitializesWithR2WithoutTouchingLocalUploadsDir(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	router, err := newRouterWithOptions(RouterOptions{
+		AppEnv:            "production",
+		JWTSecret:         "test-only-fallback-secret-0123456789abcdef",
+		QRHMACSecrets:     "v1:test-only-qr-hmac-secret-0123456789abcdef",
+		StorageProvider:   "r2",
+		UploadDir:         "/var/task/uploads",
+		R2AccountID:       "test-account",
+		R2AccessKeyID:     "test-access-key",
+		R2SecretAccessKey: "test-secret-key",
+		R2BucketName:      "daftech-prod",
+		SkyPayMode:        "mock",
+	})
+	if err != nil {
+		t.Fatalf("expected R2 router initialization to succeed without creating /var/task/uploads, got: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code == 0 {
+		t.Fatal("expected HTTP response from router")
+	}
+
+	// Missing R2 credentials must fail cleanly.
+	_, err = newRouterWithOptions(RouterOptions{
+		AppEnv:          "production",
+		JWTSecret:       "test-only-fallback-secret-0123456789abcdef",
+		QRHMACSecrets:   "v1:test-only-qr-hmac-secret-0123456789abcdef",
+		StorageProvider: "r2",
+		UploadDir:       "/var/task/uploads",
+		R2BucketName:    "daftech-prod",
+		SkyPayMode:      "mock",
+	})
+	if err == nil {
+		t.Fatal("expected router initialization error when R2 credentials are missing")
+	}
+}

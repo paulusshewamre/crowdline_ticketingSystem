@@ -20,7 +20,14 @@ var managedEnvKeys = []string{
 	"DEFAULT_CURRENCY",
 	"COOKIE_SECURE",
 	"ENABLE_SWAGGER",
+	"STORAGE_PROVIDER",
 	"UPLOAD_DIR",
+	"R2_ACCOUNT_ID",
+	"R2_ACCESS_KEY_ID",
+	"R2_SECRET_ACCESS_KEY",
+	"R2_BUCKET_NAME",
+	"R2_ENDPOINT",
+	"R2_PUBLIC_BASE_URL",
 	"STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES",
 	"STORAGE_ORPHAN_MIN_AGE_HOURS",
 	"SKYPAY_MODE",
@@ -99,6 +106,9 @@ func TestLoadValidConfigWithDefaults(t *testing.T) {
 	}
 	if !cfg.EnableSwagger {
 		t.Fatal("expected default ENABLE_SWAGGER=true")
+	}
+	if cfg.StorageProvider != "local" {
+		t.Fatalf("expected default STORAGE_PROVIDER=local, got %q", cfg.StorageProvider)
 	}
 	if cfg.UploadDir != "./uploads" {
 		t.Fatalf("expected default UPLOAD_DIR=./uploads, got %q", cfg.UploadDir)
@@ -238,6 +248,68 @@ func TestLoadValidationErrors(t *testing.T) {
 			wantSub:   "APP_PORT",
 		},
 		{
+			name:      "invalid STORAGE_PROVIDER",
+			overrides: map[string]string{"STORAGE_PROVIDER": "s3"},
+			wantSub:   "STORAGE_PROVIDER must be 'local' or 'r2'",
+		},
+		{
+			name:      "r2 missing R2_ACCESS_KEY_ID",
+			overrides: map[string]string{"STORAGE_PROVIDER": "r2", "R2_SECRET_ACCESS_KEY": "sec", "R2_BUCKET_NAME": "bkt", "R2_ACCOUNT_ID": "acc"},
+			wantSub:   "R2_ACCESS_KEY_ID is required",
+		},
+		{
+			name:      "r2 missing R2_SECRET_ACCESS_KEY",
+			overrides: map[string]string{"STORAGE_PROVIDER": "r2", "R2_ACCESS_KEY_ID": "ak", "R2_BUCKET_NAME": "bkt", "R2_ACCOUNT_ID": "acc"},
+			wantSub:   "R2_SECRET_ACCESS_KEY is required",
+		},
+		{
+			name:      "r2 missing R2_BUCKET_NAME",
+			overrides: map[string]string{"STORAGE_PROVIDER": "r2", "R2_ACCESS_KEY_ID": "ak", "R2_SECRET_ACCESS_KEY": "sec", "R2_ACCOUNT_ID": "acc"},
+			wantSub:   "R2_BUCKET_NAME is required",
+		},
+		{
+			name:      "r2 missing R2_ACCOUNT_ID and R2_ENDPOINT",
+			overrides: map[string]string{"STORAGE_PROVIDER": "r2", "R2_ACCESS_KEY_ID": "ak", "R2_SECRET_ACCESS_KEY": "sec", "R2_BUCKET_NAME": "bkt"},
+			wantSub:   "R2_ACCOUNT_ID or R2_ENDPOINT is required",
+		},
+		{
+			name: "r2 production requires https endpoint",
+			overrides: map[string]string{
+				"APP_ENV":                "production",
+				"COOKIE_SECURE":          "true",
+				"ENABLE_SWAGGER":         "false",
+				"SKYPAY_BASE_URL":        "https://sandbox.skypay.et",
+				"SKYPAY_MERCHANT_ID":     "merch-1",
+				"SKYPAY_API_KEY":         "key-1",
+				"SKYPAY_CALLBACK_SECRET": "cb-secret-1",
+				"STORAGE_PROVIDER":       "r2",
+				"R2_ACCESS_KEY_ID":       "ak",
+				"R2_SECRET_ACCESS_KEY":   "sec",
+				"R2_BUCKET_NAME":         "bkt",
+				"R2_ENDPOINT":            "http://insecure.r2.local",
+			},
+			wantSub: "R2_ENDPOINT must use https",
+		},
+		{
+			name: "r2 production requires https public base URL",
+			overrides: map[string]string{
+				"APP_ENV":                "production",
+				"COOKIE_SECURE":          "true",
+				"ENABLE_SWAGGER":         "false",
+				"SKYPAY_BASE_URL":        "https://sandbox.skypay.et",
+				"SKYPAY_MERCHANT_ID":     "merch-1",
+				"SKYPAY_API_KEY":         "key-1",
+				"SKYPAY_CALLBACK_SECRET": "cb-secret-1",
+				"STORAGE_PROVIDER":       "r2",
+				"R2_ACCESS_KEY_ID":       "ak",
+				"R2_SECRET_ACCESS_KEY":   "sec",
+				"R2_BUCKET_NAME":         "bkt",
+				"R2_ACCOUNT_ID":          "acc-123",
+				"R2_PUBLIC_BASE_URL":     "http://cdn.example.com",
+			},
+			wantSub: "R2_PUBLIC_BASE_URL must use https",
+		},
+		{
 			name:      "empty upload dir",
 			overrides: map[string]string{"UPLOAD_DIR": "   "},
 			wantSub:   "UPLOAD_DIR",
@@ -343,6 +415,68 @@ func TestLoadValidProductionConfig(t *testing.T) {
 	if cfg.StorageOrphanSweeperIntervalMinutes != 60 || cfg.StorageOrphanMinAgeHours != 24 {
 		t.Fatalf("unexpected storage sweeper defaults: interval=%d age=%d", cfg.StorageOrphanSweeperIntervalMinutes, cfg.StorageOrphanMinAgeHours)
 	}
+}
+
+func TestLoadValidR2ProductionConfig(t *testing.T) {
+	t.Run("derives R2 endpoint from account ID and allows empty UPLOAD_DIR", func(t *testing.T) {
+		envMap := validEnvBase()
+		envMap["APP_ENV"] = "production"
+		envMap["COOKIE_SECURE"] = "true"
+		envMap["ENABLE_SWAGGER"] = "false"
+		envMap["SKYPAY_MODE"] = "live"
+		envMap["SKYPAY_BASE_URL"] = "https://api.skypay.et"
+		envMap["SKYPAY_MERCHANT_ID"] = "merch-live"
+		envMap["SKYPAY_API_KEY"] = "key-live"
+		envMap["SKYPAY_CALLBACK_SECRET"] = "cb-secret-live"
+		envMap["STORAGE_PROVIDER"] = "R2"
+		envMap["UPLOAD_DIR"] = ""
+		envMap["R2_ACCOUNT_ID"] = "acct123"
+		envMap["R2_ACCESS_KEY_ID"] = "r2-access-key"
+		envMap["R2_SECRET_ACCESS_KEY"] = "r2-secret-key"
+		envMap["R2_BUCKET_NAME"] = "daftech-prod"
+		envMap["R2_PUBLIC_BASE_URL"] = "https://media.daftech.et/"
+		isolateConfigEnv(t, envMap)
+
+		cfg, err := Load()
+		if err != nil {
+			t.Fatalf("expected valid R2 production config, got %v", err)
+		}
+		if cfg.StorageProvider != "r2" {
+			t.Fatalf("expected normalized StorageProvider=r2, got %q", cfg.StorageProvider)
+		}
+		if cfg.R2Endpoint != "https://acct123.r2.cloudflarestorage.com" {
+			t.Fatalf("expected derived R2 endpoint, got %q", cfg.R2Endpoint)
+		}
+		if cfg.R2PublicBaseURL != "https://media.daftech.et" {
+			t.Fatalf("expected trimmed R2_PUBLIC_BASE_URL, got %q", cfg.R2PublicBaseURL)
+		}
+	})
+
+	t.Run("accepts explicit R2_ENDPOINT without R2_ACCOUNT_ID", func(t *testing.T) {
+		envMap := validEnvBase()
+		envMap["APP_ENV"] = "production"
+		envMap["COOKIE_SECURE"] = "true"
+		envMap["ENABLE_SWAGGER"] = "false"
+		envMap["SKYPAY_MODE"] = "live"
+		envMap["SKYPAY_BASE_URL"] = "https://api.skypay.et"
+		envMap["SKYPAY_MERCHANT_ID"] = "merch-live"
+		envMap["SKYPAY_API_KEY"] = "key-live"
+		envMap["SKYPAY_CALLBACK_SECRET"] = "cb-secret-live"
+		envMap["STORAGE_PROVIDER"] = "r2"
+		envMap["R2_ACCESS_KEY_ID"] = "r2-access-key"
+		envMap["R2_SECRET_ACCESS_KEY"] = "r2-secret-key"
+		envMap["R2_BUCKET_NAME"] = "daftech-prod"
+		envMap["R2_ENDPOINT"] = "https://custom.r2.cloudflarestorage.com/"
+		isolateConfigEnv(t, envMap)
+
+		cfg, err := Load()
+		if err != nil {
+			t.Fatalf("expected valid R2 config with explicit endpoint, got %v", err)
+		}
+		if cfg.R2Endpoint != "https://custom.r2.cloudflarestorage.com" {
+			t.Fatalf("expected normalized endpoint, got %q", cfg.R2Endpoint)
+		}
+	})
 }
 
 func TestLoadPortFallbackAndPrecedence(t *testing.T) {

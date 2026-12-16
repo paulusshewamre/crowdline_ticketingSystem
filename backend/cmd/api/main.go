@@ -76,7 +76,15 @@ type RouterOptions struct {
 	AccessTokenTTLMinutes       int
 	RefreshTokenTTLDays         int
 	CORSAllowedOrigins          []string
+	StorageProvider             string
 	UploadDir                   string
+	R2AccountID                 string
+	R2AccessKeyID               string
+	R2SecretAccessKey           string
+	R2BucketName                string
+	R2Endpoint                  string
+	R2PublicBaseURL             string
+	Storage                     storage.StorageService
 	DefaultCurrency             string
 	DefaultGlobalCommissionRate string
 	AuthRateLimitPerMin         int
@@ -150,6 +158,25 @@ func run() error {
 
 	logger.Info("database connected successfully")
 
+	storageSvc, err := storage.NewManagedStorage(context.Background(), storage.ProviderConfig{
+		Provider: cfg.StorageProvider,
+		LocalDir: cfg.UploadDir,
+		R2: storage.R2Config{
+			AccountID:         cfg.R2AccountID,
+			AccessKeyID:       cfg.R2AccessKeyID,
+			SecretAccessKey:   cfg.R2SecretAccessKey,
+			BucketName:        cfg.R2BucketName,
+			Endpoint:          cfg.R2Endpoint,
+			PublicBaseURL:     cfg.R2PublicBaseURL,
+			AllowInsecureHTTP: !strings.EqualFold(strings.TrimSpace(cfg.AppEnv), "production"),
+		},
+	})
+	if err != nil {
+		logger.Error("storage initialization failed", "provider", cfg.StorageProvider, "error", err)
+		return err
+	}
+	logger.Info("storage service initialized", "provider", cfg.StorageProvider)
+
 	router, err := newRouterWithOptions(RouterOptions{
 		DB:                          db,
 		Logger:                      logger,
@@ -161,7 +188,15 @@ func run() error {
 		AccessTokenTTLMinutes:       cfg.AccessTokenTTLMinutes,
 		RefreshTokenTTLDays:         cfg.RefreshTokenTTLDays,
 		CORSAllowedOrigins:          cfg.CORSAllowedOrigins,
+		StorageProvider:             cfg.StorageProvider,
 		UploadDir:                   cfg.UploadDir,
+		R2AccountID:                 cfg.R2AccountID,
+		R2AccessKeyID:               cfg.R2AccessKeyID,
+		R2SecretAccessKey:           cfg.R2SecretAccessKey,
+		R2BucketName:                cfg.R2BucketName,
+		R2Endpoint:                  cfg.R2Endpoint,
+		R2PublicBaseURL:             cfg.R2PublicBaseURL,
+		Storage:                     storageSvc,
 		DefaultCurrency:             cfg.DefaultCurrency,
 		DefaultGlobalCommissionRate: cfg.DefaultGlobalCommissionRate,
 		AuthRateLimitPerMin:         defaultAuthRateLimitPerMinute,
@@ -205,13 +240,8 @@ func run() error {
 	}
 	sweeper.SetLogger(logger)
 
-	orphanStore, err := storage.NewLocalStorageService(cfg.UploadDir)
-	if err != nil {
-		logger.Error("storage orphan sweeper store initialization failed", "error", err)
-		return err
-	}
 	orphanSweeper, err := jobs.NewStorageOrphanSweeper(
-		orphanStore,
+		storageSvc,
 		repositories.NewStorageKeyLookupRepository(db),
 		time.Duration(cfg.StorageOrphanSweeperIntervalMinutes)*time.Minute,
 		time.Duration(cfg.StorageOrphanMinAgeHours)*time.Hour,
@@ -415,13 +445,25 @@ func newRouterWithOptions(opts RouterOptions) (*gin.Engine, error) {
 		refreshTTL,
 		opts.CORSAllowedOrigins,
 	)
-	uploadDir := strings.TrimSpace(opts.UploadDir)
-	if uploadDir == "" {
-		return nil, fmt.Errorf("upload directory cannot be empty")
-	}
-	storageSvc, err := storage.NewLocalStorageService(uploadDir)
-	if err != nil {
-		return nil, fmt.Errorf("initialize storage service: %w", err)
+	storageSvc := opts.Storage
+	if storageSvc == nil {
+		var storageErr error
+		storageSvc, storageErr = storage.NewManagedStorage(context.Background(), storage.ProviderConfig{
+			Provider: opts.StorageProvider,
+			LocalDir: opts.UploadDir,
+			R2: storage.R2Config{
+				AccountID:         opts.R2AccountID,
+				AccessKeyID:       opts.R2AccessKeyID,
+				SecretAccessKey:   opts.R2SecretAccessKey,
+				BucketName:        opts.R2BucketName,
+				Endpoint:          opts.R2Endpoint,
+				PublicBaseURL:     opts.R2PublicBaseURL,
+				AllowInsecureHTTP: !strings.EqualFold(strings.TrimSpace(opts.AppEnv), "production"),
+			},
+		})
+		if storageErr != nil {
+			return nil, fmt.Errorf("initialize storage service: %w", storageErr)
+		}
 	}
 
 	organizerRepo := repositories.NewOrganizerRepository(opts.DB)

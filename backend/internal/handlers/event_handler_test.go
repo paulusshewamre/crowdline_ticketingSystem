@@ -414,3 +414,108 @@ func TestEventHandler_MediaDocumentsCategoriesAndModeration(t *testing.T) {
 	require.NoError(t, json.Unmarshal(freeCatW.Body.Bytes(), &freeCatResp))
 	require.Equal(t, "0.00", freeCatResp.Data.Price)
 }
+
+type stubPublicURLStorage struct {
+	storage.StorageService
+	publicURLs map[string]string
+}
+
+func (s *stubPublicURLStorage) PublicURL(key string) (string, bool) {
+	u, ok := s.publicURLs[key]
+	return u, ok
+}
+
+func TestEventHandler_PublicVsPrivateImageAndDocumentDelivery(t *testing.T) {
+	t.Parallel()
+	gin.SetMode(gin.TestMode)
+
+	localStore, err := storage.NewLocalStorageService(t.TempDir())
+	require.NoError(t, err)
+
+	eventID := uuid.New()
+	publicImgID := uuid.New()
+	draftImgID := uuid.New()
+	docID := uuid.New()
+	adminID := uuid.New()
+
+	publicKey := "events/" + eventID.String() + "/images/public.png"
+	draftKey := "events/" + eventID.String() + "/images/draft.png"
+	docKey := "events/" + eventID.String() + "/documents/permit.pdf"
+
+	imgBytes := []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 1, 2, 3, 4}
+	pdfBytes := []byte("%PDF-1.7\n1 0 obj<<>>endobj\n")
+
+	_, err = localStore.Save(context.Background(), publicKey, bytes.NewReader(imgBytes))
+	require.NoError(t, err)
+	_, err = localStore.Save(context.Background(), draftKey, bytes.NewReader(imgBytes))
+	require.NoError(t, err)
+	_, err = localStore.Save(context.Background(), docKey, bytes.NewReader(pdfBytes))
+	require.NoError(t, err)
+
+	storeWithCDN := &stubPublicURLStorage{
+		StorageService: localStore,
+		publicURLs: map[string]string{
+			publicKey: "https://media.daftech.et/" + publicKey,
+			draftKey:  "https://media.daftech.et/" + draftKey,
+		},
+	}
+
+	stubSvc := &stubEventService{
+		openImgFn: func(_ context.Context, _ uuid.UUID, _ models.UserRole, _, imgID uuid.UUID) (dto.DocumentDownloadResult, error) {
+			if imgID == publicImgID {
+				return dto.DocumentDownloadResult{
+					FileName:   "public.png",
+					MimeType:   "image/png",
+					FileSize:   int64(len(imgBytes)),
+					StorageKey: publicKey,
+					IsPublic:   true,
+				}, nil
+			}
+			return dto.DocumentDownloadResult{
+				FileName:   "draft.png",
+				MimeType:   "image/png",
+				FileSize:   int64(len(imgBytes)),
+				StorageKey: draftKey,
+				IsPublic:   false,
+			}, nil
+		},
+		downloadDocFn: func(_ context.Context, _ uuid.UUID, _ models.UserRole, _, _ uuid.UUID) (dto.DocumentDownloadResult, error) {
+			return dto.DocumentDownloadResult{
+				FileName:   "permit.pdf",
+				MimeType:   "application/pdf",
+				FileSize:   int64(len(pdfBytes)),
+				StorageKey: docKey,
+				IsPublic:   false,
+			}, nil
+		},
+	}
+
+	h := NewEventHandler(stubSvc, storeWithCDN)
+	r := gin.New()
+	r.GET("/api/v1/events/:id/images/:imgId", h.GetEventImage)
+	r.GET("/api/v1/events/:id/documents/:docId", injectAuthContext(adminID, models.RoleAdmin), h.DownloadEventDocument)
+
+	// 1. Approved public event image redirects to R2_PUBLIC_BASE_URL CDN
+	pubReq := httptest.NewRequest(http.MethodGet, "/api/v1/events/"+eventID.String()+"/images/"+publicImgID.String(), nil)
+	pubW := httptest.NewRecorder()
+	r.ServeHTTP(pubW, pubReq)
+	require.Equal(t, http.StatusTemporaryRedirect, pubW.Code)
+	require.Equal(t, "https://media.daftech.et/"+publicKey, pubW.Header().Get("Location"))
+	require.Contains(t, pubW.Header().Get("Cache-Control"), "public")
+
+	// 2. Unapproved draft image NEVER redirects to CDN and streams privately
+	draftReq := httptest.NewRequest(http.MethodGet, "/api/v1/events/"+eventID.String()+"/images/"+draftImgID.String(), nil)
+	draftW := httptest.NewRecorder()
+	r.ServeHTTP(draftW, draftReq)
+	require.Equal(t, http.StatusOK, draftW.Code)
+	require.Contains(t, draftW.Header().Get("Cache-Control"), "private")
+	require.Equal(t, imgBytes, draftW.Body.Bytes())
+
+	// 3. Private legal permit document NEVER redirects and streams with no-store
+	docReq := httptest.NewRequest(http.MethodGet, "/api/v1/events/"+eventID.String()+"/documents/"+docID.String(), nil)
+	docW := httptest.NewRecorder()
+	r.ServeHTTP(docW, docReq)
+	require.Equal(t, http.StatusOK, docW.Code)
+	require.Contains(t, docW.Header().Get("Cache-Control"), "no-store")
+	require.Equal(t, pdfBytes, docW.Body.Bytes())
+}

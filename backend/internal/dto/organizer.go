@@ -158,4 +158,5 @@ type DocumentDownloadResult struct {
 	MimeType   string `json:"-"`
 	FileSize   int64  `json:"-"`
 	StorageKey string `json:"-"`
+	IsPublic   bool   `json:"-"`
 }

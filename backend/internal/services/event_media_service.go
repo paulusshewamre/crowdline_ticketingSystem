@@ -749,5 +749,6 @@ func (s *EventService) OpenEventImage(
 		MimeType:   img.MimeType,
 		FileSize:   img.FileSize,
 		StorageKey: img.StorageKey,
+		IsPublic:   ev.Status == models.EventStatusApproved,
 	}, nil
 }

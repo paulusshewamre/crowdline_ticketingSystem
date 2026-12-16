@@ -15,11 +15,23 @@ import (
 	"crowdline/backend/internal/domain"
 )
 
-// StorageService abstracts private binary file storage outside the webroot (§18.2, DEC-24).
+// StorageService abstracts binary file storage outside the webroot (§18.2, DEC-24).
 type StorageService interface {
 	Save(ctx context.Context, key string, r io.Reader) (int64, error)
 	Open(ctx context.Context, key string) (io.ReadCloser, error)
 	Delete(ctx context.Context, key string) error
+}
+
+// ManagedStorage extends StorageService with key enumeration for orphan reconciliation.
+type ManagedStorage interface {
+	StorageService
+	ListKeysOlderThan(ctx context.Context, minAge time.Duration) ([]string, error)
+}
+
+// PublicURLProvider is optionally implemented by storage backends that can expose
+// direct public CDN URLs for approved public assets (such as promotional event images).
+type PublicURLProvider interface {
+	PublicURL(key string) (string, bool)
 }
 
 // LocalStorageService stores private uploads on the local filesystem under a canonicalized root directory.
@@ -51,7 +63,9 @@ func NewLocalStorageService(rootDir string) (*LocalStorageService, error) {
 	return &LocalStorageService{rootDir: canonicalRoot}, nil
 }
 
-func (s *LocalStorageService) resolveSafePath(key string) (string, error) {
+// validateStorageKey normalizes and validates a slash-separated storage key against
+// path traversal, empty segments, null bytes, backslashes, and leading/trailing slashes.
+func validateStorageKey(key string) (string, error) {
 	if key == "" || strings.ContainsRune(key, '\x00') || strings.ContainsRune(key, '\\') {
 		return "", domain.NewError(domain.ErrValidation, "INVALID_STORAGE_KEY", "Invalid storage key", nil)
 	}
@@ -64,20 +78,34 @@ func (s *LocalStorageService) resolveSafePath(key string) (string, error) {
 		return "", domain.NewError(domain.ErrValidation, "INVALID_STORAGE_KEY", "Storage key escapes root directory", nil)
 	}
 
-	// Reject any symbolic link at any existing path segment under rootDir.
-	current := s.rootDir
 	for _, segment := range strings.Split(cleaned, string(os.PathSeparator)) {
 		if segment == "" || segment == "." || segment == ".." {
 			return "", domain.NewError(domain.ErrValidation, "INVALID_STORAGE_KEY", "Invalid storage key segment", nil)
 		}
+	}
+
+	return filepath.ToSlash(cleaned), nil
+}
+
+func (s *LocalStorageService) resolveSafePath(key string) (string, error) {
+	normalized, err := validateStorageKey(key)
+	if err != nil {
+		return "", err
+	}
+
+	cleaned := filepath.FromSlash(normalized)
+
+	// Reject any symbolic link at any existing path segment under rootDir.
+	current := s.rootDir
+	for _, segment := range strings.Split(cleaned, string(os.PathSeparator)) {
 		current = filepath.Join(current, segment)
-		info, err := os.Lstat(current)
-		if err == nil {
+		info, statErr := os.Lstat(current)
+		if statErr == nil {
 			if info.Mode()&os.ModeSymlink != 0 {
 				return "", domain.NewError(domain.ErrValidation, "SYMLINK_NOT_ALLOWED", "Symbolic links are not permitted in storage paths", nil)
 			}
-		} else if !errors.Is(err, os.ErrNotExist) {
-			return "", fmt.Errorf("stat storage path segment: %w", err)
+		} else if !errors.Is(statErr, os.ErrNotExist) {
+			return "", fmt.Errorf("stat storage path segment: %w", statErr)
 		}
 	}
 

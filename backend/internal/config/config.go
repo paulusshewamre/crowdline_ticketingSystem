@@ -35,7 +35,15 @@ type Config struct {
 	CookieSecure  bool `env:"COOKIE_SECURE" envDefault:"false"`
 	EnableSwagger bool `env:"ENABLE_SWAGGER" envDefault:"true"`
 
-	UploadDir string `env:"UPLOAD_DIR" envDefault:"./uploads"`
+	StorageProvider string `env:"STORAGE_PROVIDER" envDefault:"local"`
+	UploadDir       string `env:"UPLOAD_DIR" envDefault:"./uploads"`
+
+	R2AccountID       string `env:"R2_ACCOUNT_ID"`
+	R2AccessKeyID     string `env:"R2_ACCESS_KEY_ID"`
+	R2SecretAccessKey string `env:"R2_SECRET_ACCESS_KEY"`
+	R2BucketName      string `env:"R2_BUCKET_NAME"`
+	R2Endpoint        string `env:"R2_ENDPOINT"`
+	R2PublicBaseURL   string `env:"R2_PUBLIC_BASE_URL"`
 
 	StorageOrphanSweeperIntervalMinutes int `env:"STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES" envDefault:"60"`
 	StorageOrphanMinAgeHours            int `env:"STORAGE_ORPHAN_MIN_AGE_HOURS" envDefault:"24"`
@@ -226,8 +234,8 @@ func (c *Config) Validate() error {
 		return fmt.Errorf("APP_PORT must be between 1 and 65535")
 	}
 
-	if strings.TrimSpace(c.UploadDir) == "" {
-		return fmt.Errorf("UPLOAD_DIR cannot be empty")
+	if err := c.validateStorageConfig(); err != nil {
+		return err
 	}
 
 	if c.StorageOrphanSweeperIntervalMinutes == 0 {
@@ -260,4 +268,87 @@ func (c *Config) Validate() error {
 	}
 
 	return nil
+}
+
+func (c *Config) validateStorageConfig() error {
+	provider := strings.ToLower(strings.TrimSpace(c.StorageProvider))
+	if provider == "" {
+		provider = "local"
+	}
+	c.StorageProvider = provider
+
+	switch provider {
+	case "local":
+		if strings.TrimSpace(c.UploadDir) == "" {
+			return fmt.Errorf("UPLOAD_DIR cannot be empty when STORAGE_PROVIDER=local")
+		}
+		return nil
+
+	case "r2":
+		isProd := strings.EqualFold(strings.TrimSpace(c.AppEnv), "production")
+
+		c.R2AccountID = strings.TrimSpace(c.R2AccountID)
+		c.R2AccessKeyID = strings.TrimSpace(c.R2AccessKeyID)
+		c.R2SecretAccessKey = strings.TrimSpace(c.R2SecretAccessKey)
+		c.R2BucketName = strings.TrimSpace(c.R2BucketName)
+		c.R2Endpoint = strings.TrimSpace(c.R2Endpoint)
+		c.R2PublicBaseURL = strings.TrimSpace(c.R2PublicBaseURL)
+
+		if c.R2AccessKeyID == "" {
+			return fmt.Errorf("R2_ACCESS_KEY_ID is required when STORAGE_PROVIDER=r2")
+		}
+		if c.R2SecretAccessKey == "" {
+			return fmt.Errorf("R2_SECRET_ACCESS_KEY is required when STORAGE_PROVIDER=r2")
+		}
+		if c.R2BucketName == "" {
+			return fmt.Errorf("R2_BUCKET_NAME is required when STORAGE_PROVIDER=r2")
+		}
+		if strings.ContainsAny(c.R2BucketName, "/\\ \t\r\n") {
+			return fmt.Errorf("R2_BUCKET_NAME must be a valid bucket name without slashes or whitespace")
+		}
+
+		if c.R2Endpoint != "" {
+			normalized, err := validateBaseURL("R2_ENDPOINT", c.R2Endpoint, isProd)
+			if err != nil {
+				return err
+			}
+			c.R2Endpoint = normalized
+		} else {
+			if c.R2AccountID == "" {
+				return fmt.Errorf("R2_ACCOUNT_ID or R2_ENDPOINT is required when STORAGE_PROVIDER=r2")
+			}
+			if strings.ContainsAny(c.R2AccountID, "/\\ \t\r\n") {
+				return fmt.Errorf("R2_ACCOUNT_ID must not contain slashes or whitespace")
+			}
+			c.R2Endpoint = "https://" + c.R2AccountID + ".r2.cloudflarestorage.com"
+		}
+
+		if c.R2PublicBaseURL != "" {
+			normalized, err := validateBaseURL("R2_PUBLIC_BASE_URL", c.R2PublicBaseURL, isProd)
+			if err != nil {
+				return err
+			}
+			c.R2PublicBaseURL = normalized
+		}
+
+		return nil
+
+	default:
+		return fmt.Errorf("STORAGE_PROVIDER must be 'local' or 'r2'")
+	}
+}
+
+func validateBaseURL(envName, raw string, requireHTTPS bool) (string, error) {
+	parsed, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil || parsed.Host == "" || parsed.RawQuery != "" || parsed.Fragment != "" {
+		return "", fmt.Errorf("%s must be a valid URL without query or fragment", envName)
+	}
+	if requireHTTPS {
+		if parsed.Scheme != "https" {
+			return "", fmt.Errorf("%s must use https when APP_ENV=production", envName)
+		}
+	} else if parsed.Scheme != "http" && parsed.Scheme != "https" {
+		return "", fmt.Errorf("%s must use http or https", envName)
+	}
+	return strings.TrimRight(strings.TrimSpace(raw), "/"), nil
 }

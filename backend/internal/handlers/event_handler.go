@@ -1163,6 +1163,16 @@ func (h *EventHandler) streamInlineImage(c *gin.Context, meta dto.DocumentDownlo
 		return
 	}
 
+	if meta.IsPublic {
+		if provider, ok := h.storage.(storage.PublicURLProvider); ok {
+			if publicURL, hasPublicURL := provider.PublicURL(meta.StorageKey); hasPublicURL {
+				c.Header("Cache-Control", "public, max-age=3600")
+				c.Redirect(http.StatusTemporaryRedirect, publicURL)
+				return
+			}
+		}
+	}
+
 	rc, err := h.storage.Open(c.Request.Context(), meta.StorageKey)
 	if err != nil {
 		RespondDomainError(c, err)
@@ -1180,7 +1190,11 @@ func (h *EventHandler) streamInlineImage(c *gin.Context, meta dto.DocumentDownlo
 	c.Header("Content-Type", mimeType)
 	c.Header("Content-Disposition", buildInlineDisposition(meta.FileName))
 	c.Header("X-Content-Type-Options", "nosniff")
-	c.Header("Cache-Control", "private, no-cache")
+	if meta.IsPublic {
+		c.Header("Cache-Control", "public, max-age=3600")
+	} else {
+		c.Header("Cache-Control", "private, no-cache")
+	}
 	if meta.FileSize > 0 {
 		c.Header("Content-Length", strconv.FormatInt(meta.FileSize, 10))
 	}
