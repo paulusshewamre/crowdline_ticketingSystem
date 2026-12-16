@@ -142,7 +142,7 @@ The `api` binary runs two coordinated background workers started in [main.go](..
 | Worker | Configuration | Behavior & `slog` Signals |
 | :--- | :--- | :--- |
 | **Reservation Expiry Sweeper** (`internal/jobs/reservation_expiry_sweeper.go`) | `RESERVATION_TTL_MINUTES` (default `10`), `RESERVATION_SWEEPER_INTERVAL_SECONDS` (default `30`) | Releases expired `ACTIVE` holds cleanly. Logs `"expired overdue ticket reservations"` (`expired_count`) or `"reservation expiry sweep failed"` (`error`). |
-| **Orphan Storage Reconciliation Sweeper** (`internal/jobs/storage_orphan_sweeper.go`) | `STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES` (default `60`), `STORAGE_ORPHAN_MIN_AGE_HOURS` (default `24`) | Lists keys under `UPLOAD_DIR` older than `MinAge`, filters active keys across `organizer_documents`, `event_documents`, and `event_images`, and deletes at most 500 unreferenced old files per pass. Logs `"completed orphaned storage key reconciliation"` (`scanned_count`, `deleted_count`, `failed_count`) or `"storage orphan sweep failed"` (`error`). |
+| **Orphan Storage Reconciliation Sweeper** (`internal/jobs/storage_orphan_sweeper.go`) | `STORAGE_PROVIDER` (`local` or `r2`), `STORAGE_ORPHAN_SWEEPER_INTERVAL_MINUTES` (default `60`), `STORAGE_ORPHAN_MIN_AGE_HOURS` (default `24`) | Lists keys from the configured storage backend (`UPLOAD_DIR` for `local`, `ListObjectsV2` for `r2`) older than `MinAge`, filters active keys across `organizer_documents`, `event_documents`, and `event_images` in PostgreSQL, and deletes at most 500 unreferenced old objects per pass. Logs `"completed orphaned storage key reconciliation"` (`scanned_count`, `deleted_count`, `failed_count`) or `"storage orphan sweep failed"` (`error`). |
 
 Inspect live structured JSON logs:
 ```bash
@@ -172,3 +172,71 @@ Complete all items below before switching `SKYPAY_MODE=mock` to `SKYPAY_MODE=liv
 - [ ] **`UR-05`:** Confirm commission precedence (`EVENT > ORGANIZER > GLOBAL`), default `DEFAULT_GLOBAL_COMMISSION_RATE`, and whether future effective-date rule scheduling is required.
 - [ ] **`UR-07`:** Confirm policy on post-approval edits (`start_date`, `location`, `capacity`) before first ticket sale (`PENDING_REVIEW` re-approval vs. locked fields).
 - [ ] **`UR-09`:** Confirm permanent event cancellation workflow (`SUSPENDED -> CANCELLED`), customer refund request/SLA policy, and manual `POST /api/v1/admin/orders/:id/resolve-refund` operating procedures.
+
+---
+
+## 7. Production Cloud File Storage (Cloudflare R2) & Vercel Deployment
+
+### 7.1 Storage Architecture (`local` vs. `r2`)
+The backend uses a provider-switched storage abstraction in [`internal/integrations/storage/`](../../backend/internal/integrations/storage/storage.go) wired via [`NewManagedStorage`](../../backend/internal/integrations/storage/factory.go) in [`cmd/api/main.go`](../../backend/cmd/api/main.go):
+- **Development / Docker (`STORAGE_PROVIDER=local`):** Uses `LocalStorageService` rooted at `UPLOAD_DIR` (default `./uploads`). No cloud credentials are required.
+- **Production / Vercel (`STORAGE_PROVIDER=r2`):** Uses `R2StorageService` integrated with Cloudflare R2 via AWS SDK for Go v2 (`service/s3` + `feature/s3/transfermanager`). Initializing `r2` never creates or touches `UPLOAD_DIR` on the read-only `/var/task` serverless filesystem.
+- **Database:** Neon PostgreSQL (`DATABASE_URL`) continues storing file metadata and `storage_key` references across `organizer_documents`, `event_documents`, and `event_images`.
+- **Orphan Reconciliation:** `StorageOrphanSweeper` uses the active `ManagedStorage` instance (`ListKeysOlderThan` + `Delete`) so production orphan sweeps paginate R2 via `ListObjectsV2` and reconcile against Neon PostgreSQL without accessing local disk.
+
+### 7.2 Creating & Configuring a Cloudflare R2 Bucket
+1. In the Cloudflare dashboard, navigate to **R2 Object Storage** and create a bucket (e.g., `daftech-prod-media`).
+2. **Keep the bucket private:** Do **not** enable unrestricted `r2.dev` public access or attach an unfiltered public domain to the bucket, because private organizer verification documents and event legal permits reside in this bucket.
+3. Under **Manage R2 API Tokens**, create an **Object Read & Write** token scoped strictly to that bucket, and record:
+   - `R2_ACCOUNT_ID` (Cloudflare account ID)
+   - `R2_ACCESS_KEY_ID`
+   - `R2_SECRET_ACCESS_KEY`
+   - `R2_BUCKET_NAME`
+   - `R2_ENDPOINT` (optional; defaults to `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com`)
+
+### 7.3 Object Access & Security Model
+- **Private Organizer Documents & Event Permits:** Stored privately in R2 (`<uuid>.<ext>` and `events/<event_id>/documents/<uuid>.<ext>`). Never exposed via `R2_PUBLIC_BASE_URL`. Downloaded exclusively through authenticated, role- and ownership-checked backend routes (`/api/v1/organizers/me/documents/:docId`, `/api/v1/admin/organizers/:id/documents/:docId`, `/api/v1/events/:id/documents/:docId`) with `X-Content-Type-Options: nosniff` and `Cache-Control: no-store, no-cache, must-revalidate, private`.
+- **Promotional Event Images (`events/<event_id>/images/<uuid>.<ext>`):**
+  - Unapproved events (`DRAFT`, `PENDING_REVIEW`, `CHANGES_REQUESTED`, `REJECTED`, `SUSPENDED`) remain restricted to the owning organizer and active admins and are streamed via backend authorization (`Cache-Control: private, no-cache`).
+  - Approved events (`APPROVED`) are publicly accessible at `GET /api/v1/events/:id/images/:imgId`.
+  - **Recommended (Private Bucket):** Leave `R2_PUBLIC_BASE_URL` empty; the backend streams approved images from R2 with `Cache-Control: public, max-age=3600`.
+  - **Optional CDN Redirect (`R2_PUBLIC_BASE_URL`):** Only configure `R2_PUBLIC_BASE_URL` if fronted by a Cloudflare Worker/WAF rule that strictly allows `GET /events/*/images/*` and denies all other paths. When set, `GET /api/v1/events/:id/images/:imgId` issues a `307 Temporary Redirect` to `<R2_PUBLIC_BASE_URL>/events/<event_id>/images/<uuid>.<ext>` **only** for `APPROVED` events.
+
+### 7.4 Required Vercel Environment Variables
+Configure the following in the Vercel project settings (never commit real secrets):
+
+| Variable | Value / Notes |
+| :--- | :--- |
+| `APP_ENV` | `production` |
+| `COOKIE_SECURE` | `true` |
+| `ENABLE_SWAGGER` | `false` |
+| `DATABASE_URL` | Neon PostgreSQL pooled connection string (`sslmode=require`) |
+| `JWT_SECRET` | Random secret >= 32 characters |
+| `QR_HMAC_SECRETS` | Versioned HMAC keys, e.g. `v1:<secret>` |
+| `CORS_ALLOWED_ORIGINS` | Exact HTTPS frontend origin(s), e.g. `https://your-app.vercel.app` |
+| `STORAGE_PROVIDER` | `r2` |
+| `R2_ACCOUNT_ID` | Your Cloudflare account ID |
+| `R2_ACCESS_KEY_ID` | Scoped R2 API token access key |
+| `R2_SECRET_ACCESS_KEY` | Scoped R2 API token secret key |
+| `R2_BUCKET_NAME` | Target R2 bucket name |
+| `R2_ENDPOINT` | Optional; defaults to `https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com` |
+| `R2_PUBLIC_BASE_URL` | Optional; leave empty for private-bucket streaming, or set to path-restricted HTTPS CDN base URL |
+| `SKYPAY_MODE` | `live` (with `SKYPAY_BASE_URL`, `SKYPAY_MERCHANT_ID`, `SKYPAY_API_KEY`, `SKYPAY_CALLBACK_SECRET`) |
+
+> [!NOTE]
+> Vercel serverless functions enforce a 4.5 MB request/response payload limit. Keep `R2_PUBLIC_BASE_URL` path-restricted for large public images if needed, or ensure client uploads/downloads routed through Vercel functions stay within platform payload limits.
+
+### 7.5 Testing Uploads, Downloads & Deploying to Vercel
+1. **Local Verification:**
+   ```bash
+   cd backend
+   go test ./...
+   go vet ./...
+   ```
+   With `STORAGE_PROVIDER=local` and `UPLOAD_DIR=./uploads` in `backend/.env`, run `go run ./cmd/api` and test:
+   - Organizer document upload (`POST /api/v1/organizers/me/documents`) and authorized download (`GET /api/v1/organizers/me/documents/:docId`).
+   - Event image upload (`POST /api/v1/events/:id/images`) and public retrieval after approval (`GET /api/v1/events/:id/images/:imgId`).
+2. **Deploy to Vercel:**
+   - Ensure all environment variables in §7.4 are configured in Vercel (**Production** / **Preview** as applicable).
+   - Deploy using `vercel --prod` (or via Git integration using [`vercel.json`](../../vercel.json)).
+   - Verify startup logs show `database connected successfully` and `storage service initialized` (`provider=r2`) without any `/var/task/uploads` error, and confirm `GET /health` returns HTTP `200`.

@@ -73,6 +73,9 @@ cd backend
 go run ./cmd/api
 ```
 
+- **Local file storage (default):** `STORAGE_PROVIDER=local` and `UPLOAD_DIR=./uploads` store uploaded files on the local filesystem.
+- **Production object storage (Cloudflare R2 on Vercel):** Set `STORAGE_PROVIDER=r2` along with `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (and optional `R2_ENDPOINT` / `R2_PUBLIC_BASE_URL`). See [deployment-and-backup-runbook.md](docs/operations/deployment-and-backup-runbook.md#7-production-cloud-file-storage-cloudflare-r2--vercel-deployment) for full R2 bucket setup, security rules, and Vercel deployment instructions.
+
 - Health check: `GET http://127.0.0.1:8080/health`
 - Swagger UI (when `ENABLE_SWAGGER=true`): `http://127.0.0.1:8080/swagger/index.html`
 
