@@ -395,6 +395,11 @@ func TestNewR2StorageServiceValidationAndSecretSafety(t *testing.T) {
 			wantSub: "https",
 		},
 		{
+			name:    "endpoint with bucket path rejected",
+			cfg:     R2Config{AccessKeyID: "ak-123", SecretAccessKey: "secret-123", BucketName: "daftech-uploads", Endpoint: "https://acct.r2.cloudflarestorage.com/daftech-uploads"},
+			wantSub: "base origin URL",
+		},
+		{
 			name:    "public base url with query rejected",
 			cfg:     R2Config{AccessKeyID: "ak-123", SecretAccessKey: "secret-123", BucketName: "bkt", AccountID: "acc", PublicBaseURL: "https://cdn.example.com?foo=bar"},
 			wantSub: "R2_PUBLIC_BASE_URL",
@@ -657,5 +662,93 @@ func TestR2StorageServicePublicURLAndPresignIsolation(t *testing.T) {
 	}
 	if _, err := svc.PresignGetURL(ctx, "../bad.pdf", time.Minute); !errors.Is(err, domain.ErrValidation) {
 		t.Fatalf("expected ErrValidation for bad key, got %v", err)
+	}
+}
+
+type capturingHTTPClient struct {
+	req *http.Request
+}
+
+func (c *capturingHTTPClient) Do(req *http.Request) (*http.Response, error) {
+	c.req = req.Clone(req.Context())
+	return &http.Response{
+		StatusCode: http.StatusOK,
+		Header:     make(http.Header),
+		Body:       io.NopCloser(strings.NewReader(`<?xml version="1.0" encoding="UTF-8"?><ListBucketResult></ListBucketResult>`)),
+	}, nil
+}
+
+func TestNewR2StorageServiceClientConfigurationAndEnvIsolation(t *testing.T) {
+	t.Setenv("AWS_REGION", "us-east-1")
+	t.Setenv("AWS_DEFAULT_REGION", "eu-west-1")
+	t.Setenv("AWS_ACCESS_KEY_ID", "aws-wrong-access-key")
+	t.Setenv("AWS_SECRET_ACCESS_KEY", "aws-wrong-secret-key")
+	t.Setenv("AWS_SESSION_TOKEN", "aws-wrong-session-token")
+	t.Setenv("AWS_PROFILE", "nonexistent-profile")
+	t.Setenv("AWS_ENDPOINT_URL", "https://s3.us-east-1.amazonaws.com")
+	t.Setenv("AWS_ENDPOINT_URL_S3", "https://s3.us-east-1.amazonaws.com")
+	t.Setenv("AWS_AUTH_SCHEME_PREFERENCE", "sigv4a")
+	t.Setenv("AWS_USE_FIPS_ENDPOINT", "true")
+	t.Setenv("AWS_USE_DUALSTACK_ENDPOINT", "true")
+
+	ctx := context.Background()
+	svc, err := NewR2StorageService(ctx, R2Config{
+		AccountID:       "acct-r2-123",
+		AccessKeyID:     "r2-test-key-id",
+		SecretAccessKey: "r2-test-secret-key",
+		BucketName:      "daftech-uploads",
+	})
+	if err != nil {
+		t.Fatalf("NewR2StorageService: %v", err)
+	}
+
+	s3Client, ok := svc.client.(*s3.Client)
+	if !ok {
+		t.Fatalf("expected *s3.Client, got %T", svc.client)
+	}
+
+	opts := s3Client.Options()
+	if opts.Region != "auto" {
+		t.Fatalf("expected Region=auto, got %q", opts.Region)
+	}
+	if gotEndpoint := aws.ToString(opts.BaseEndpoint); gotEndpoint != "https://acct-r2-123.r2.cloudflarestorage.com" {
+		t.Fatalf("unexpected BaseEndpoint: %q", gotEndpoint)
+	}
+	if opts.UsePathStyle {
+		t.Fatal("expected UsePathStyle=false to match Cloudflare R2 official aws-sdk-go-v2 configuration")
+	}
+
+	creds, err := opts.Credentials.Retrieve(ctx)
+	if err != nil {
+		t.Fatalf("retrieve credentials: %v", err)
+	}
+	if creds.AccessKeyID != "r2-test-key-id" || creds.SecretAccessKey != "r2-test-secret-key" || creds.SessionToken != "" {
+		t.Fatal("credentials did not match configured R2 static credentials")
+	}
+
+	capture := &capturingHTTPClient{}
+	_, err = s3Client.ListObjectsV2(ctx, &s3.ListObjectsV2Input{
+		Bucket: aws.String(svc.Bucket()),
+	}, func(o *s3.Options) {
+		o.HTTPClient = capture
+	})
+	if err != nil {
+		t.Fatalf("ListObjectsV2 with capturing HTTPClient: %v", err)
+	}
+	if capture.req == nil {
+		t.Fatal("expected HTTP request to be captured")
+	}
+	if capture.req.URL.Host != "daftech-uploads.acct-r2-123.r2.cloudflarestorage.com" {
+		t.Fatalf("unexpected request host: %q", capture.req.URL.Host)
+	}
+	if capture.req.URL.Query().Get("list-type") != "2" {
+		t.Fatalf("expected list-type=2 query parameter, got %q", capture.req.URL.RawQuery)
+	}
+	if capture.req.Header.Get("X-Amz-Security-Token") != "" {
+		t.Fatal("unexpected AWS session token header on R2 request")
+	}
+	authHeader := capture.req.Header.Get("Authorization")
+	if !strings.HasPrefix(authHeader, "AWS4-HMAC-SHA256 Credential=r2-test-key-id/") || !strings.Contains(authHeader, "/auto/s3/aws4_request,") {
+		t.Fatalf("unexpected SigV4 Authorization header: %q", authHeader)
 	}
 }

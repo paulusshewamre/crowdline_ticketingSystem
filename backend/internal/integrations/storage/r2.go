@@ -15,7 +15,6 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	v4 "github.com/aws/aws-sdk-go-v2/aws/signer/v4"
-	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/feature/s3/transfermanager"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -98,6 +97,9 @@ func NewR2StorageService(ctx context.Context, cfg R2Config) (*R2StorageService, 
 		if err != nil {
 			return nil, err
 		}
+		if u, parseErr := url.Parse(parsed); parseErr != nil || (u.Path != "" && u.Path != "/") {
+			return nil, fmt.Errorf("R2_ENDPOINT must be a base origin URL without a bucket path")
+		}
 		endpoint = parsed
 	} else {
 		if accountID == "" {
@@ -132,21 +134,20 @@ func NewR2StorageService(ctx context.Context, cfg R2Config) (*R2StorageService, 
 		},
 	}
 
-	awsCfg, err := awsconfig.LoadDefaultConfig(
-		ctx,
-		awsconfig.WithRegion("auto"),
-		awsconfig.WithCredentialsProvider(credentials.NewStaticCredentialsProvider(accessKeyID, secretAccessKey, "")),
-		awsconfig.WithHTTPClient(httpClient),
-		awsconfig.WithRequestChecksumCalculation(aws.RequestChecksumCalculationWhenRequired),
-		awsconfig.WithResponseChecksumValidation(aws.ResponseChecksumValidationWhenRequired),
-	)
-	if err != nil {
-		return nil, fmt.Errorf("initialize R2 AWS SDK configuration: %w", err)
+	// Construct an isolated aws.Config rather than LoadDefaultConfig so ambient
+	// AWS_* environment variables (e.g., Lambda/Vercel runtime AWS_REGION,
+	// AWS_ACCESS_KEY_ID, AWS_SESSION_TOKEN, AWS_PROFILE, or auth/endpoint
+	// overrides) and ~/.aws files cannot interfere with R2 signing.
+	awsCfg := aws.Config{
+		Region:                     "auto",
+		Credentials:                credentials.NewStaticCredentialsProvider(accessKeyID, secretAccessKey, ""),
+		HTTPClient:                 httpClient,
+		RequestChecksumCalculation: aws.RequestChecksumCalculationWhenRequired,
+		ResponseChecksumValidation: aws.ResponseChecksumValidationWhenRequired,
 	}
 
 	client := s3.NewFromConfig(awsCfg, func(o *s3.Options) {
 		o.BaseEndpoint = aws.String(endpoint)
-		o.UsePathStyle = true
 		o.RequestChecksumCalculation = aws.RequestChecksumCalculationWhenRequired
 		o.ResponseChecksumValidation = aws.ResponseChecksumValidationWhenRequired
 	})
